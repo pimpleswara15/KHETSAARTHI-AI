@@ -1,0 +1,15 @@
+node_modules
+dist
+.env
+.env.local
+server/.env
+server/node_modules
+server/uploads/*
+!server/uploads/.gitkeep
+*.log
+.DS_Store
+
+# local audit artifacts
+.backup/
+dev.log
+server/server-run.log
