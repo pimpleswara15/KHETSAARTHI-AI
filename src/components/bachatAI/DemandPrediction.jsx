@@ -163,7 +163,7 @@ export default function DemandPrediction({ onStateChange }) {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-4">
           <div className="surface-card p-5 space-y-1.5">
-            <span className="inline-block rounded-full bg-[#EDF2EE] px-2.5 py-0.5 text-[11px] font-medium text-[#64748B]">
+            <span className="inline-block rounded-full bg-[#EDF2EE] px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
               {t('bachatAI.demand.demoEstimateTag')}
             </span>
             <p className="text-xs text-[#64748B] pt-1">{t('bachatAI.demand.estimatedDemand')}</p>

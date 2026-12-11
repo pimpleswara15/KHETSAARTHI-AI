@@ -1,7 +1,16 @@
 /**
- * Pure calculation utilities for BachatAI intelligence tools.
- * Note: All outputs are deterministic calculations from user inputs and clearly labelled demo benchmarks.
+ * Compatible frontend calculation wrappers backed directly by the shared pure engine (src/engine).
+ * Avoids duplicated business formulas between React client and Express backend.
  */
+
+import {
+  addInr,
+  analyzeSurplusRescue,
+  calculateDemandEstimate as sharedDemandEstimate,
+  multiplyInr,
+  roundInr,
+  subtractInr,
+} from '../engine/index.js';
 
 export function calculateSurplusAnalysis({
   harvestedQty = 0,
@@ -16,13 +25,10 @@ export function calculateSurplusAnalysis({
   const demand = Math.max(0, Number(expectedDemand) || 0);
   const price = Math.max(0, Number(estimatedPricePerKg) || 0);
 
-  // Never double-count committed produce as available stock
   const maxRemainingFromHarvest = harvested > 0 ? Math.max(0, harvested - committed) : rawAvailable;
   const effectiveAvailable = Math.min(rawAvailable, maxRemainingFromHarvest);
-
   const potentialSurplus = Math.max(0, effectiveAvailable - demand);
-  const potentialUnsold = potentialSurplus;
-  const valueAtRisk = potentialSurplus * price;
+  const valueAtRisk = roundInr(multiplyInr(potentialSurplus, price));
 
   let riskLevel = 'low';
   if (effectiveAvailable > 0) {
@@ -36,30 +42,14 @@ export function calculateSurplusAnalysis({
     committed,
     expectedDemand: demand,
     potentialSurplus,
-    potentialUnsold,
+    potentialUnsold: potentialSurplus,
     valueAtRisk,
     riskLevel,
   };
 }
 
-export function calculateDemandEstimate({
-  availableQty = 0,
-  baselineDailyDemand = 120,
-  periodDays = 7,
-  seasonalFactor = 1,
-}) {
-  const available = Math.max(0, Number(availableQty) || 0);
-  const days = Math.max(1, Number(periodDays) || 1);
-  const estimatedDemand = Math.round(baselineDailyDemand * days * seasonalFactor);
-  const potentialOversupply = Math.max(0, available - estimatedDemand);
-  const recommendedSellQty = Math.min(available, estimatedDemand);
-
-  return {
-    estimatedDemand,
-    potentialOversupply,
-    recommendedSellQty,
-    coveragePercent: available > 0 ? Math.min(100, Math.round((recommendedSellQty / available) * 100)) : 0,
-  };
+export function calculateDemandEstimate(params) {
+  return sharedDemandEstimate(params);
 }
 
 export function calculateSellingScenario({
@@ -72,15 +62,16 @@ export function calculateSellingScenario({
 }) {
   const qty = Math.max(0, Number(quantityToSell) || 0);
   const price = Math.max(0, Number(sellingPrice) || 0);
-  const prodCost = Math.max(0, Number(productionCost) || 0);
-  const transCost = Math.max(0, Number(transportCost) || 0);
-  const otherCost = Math.max(0, Number(otherSellingCost) || 0);
-  const legacySellCost = Math.max(0, Number(sellingCost) || 0);
+  const prodCost = roundInr(Math.max(0, Number(productionCost) || 0));
+  const transCost = roundInr(Math.max(0, Number(transportCost) || 0));
+  const otherCost = roundInr(Math.max(0, Number(otherSellingCost) || 0));
+  const legacySellCost = roundInr(Math.max(0, Number(sellingCost) || 0));
 
-  const combinedSellingCost = transCost + otherCost > 0 ? transCost + otherCost : legacySellCost;
-  const grossRevenue = qty * price;
-  const totalExpenses = prodCost + combinedSellingCost;
-  const netProfit = grossRevenue - totalExpenses;
+  const combinedSellingCost =
+    addInr(transCost, otherCost) > 0 ? addInr(transCost, otherCost) : legacySellCost;
+  const grossRevenue = multiplyInr(qty, price);
+  const totalExpenses = addInr(prodCost, combinedSellingCost);
+  const netProfit = subtractInr(grossRevenue, totalExpenses);
   const marginPercent = grossRevenue > 0 ? Math.round((netProfit / grossRevenue) * 1000) / 10 : 0;
 
   return {
@@ -93,49 +84,79 @@ export function calculateSellingScenario({
   };
 }
 
-/**
- * Deterministic farm-wide surplus & potential revenue summary derived directly from My Farm crops.
- */
 export function computeFarmPortfolioSummary(farmerCrops = [], marketPrices = []) {
-  return farmerCrops.reduce(
-    (acc, crop) => {
-      const avail = Math.max(0, Number(crop.availableQtyKg) || 0);
-      const price = Math.max(0, Number(crop.sellingPricePerKg) || 0);
-      const marketMatch = marketPrices.find((m) => m.crop === crop.cropName);
-      const dailyBaseline = marketMatch ? marketMatch.baselineDailyDemandKg : 90;
-      const expected7dDemand = dailyBaseline * 7;
-
-      const surplusInfo = calculateSurplusAnalysis({
-        harvestedQty: crop.harvestedQtyKg,
-        availableQty: avail,
-        committedQty: crop.committedQtyKg || 0,
-        expectedDemand: expected7dDemand,
-        estimatedPricePerKg: price,
-      });
-
-      return {
-        totalAvailableKg: acc.totalAvailableKg + avail,
-        totalPotentialSurplusKg: acc.totalPotentialSurplusKg + surplusInfo.potentialSurplus,
-        totalValueAtRisk: acc.totalValueAtRisk + surplusInfo.valueAtRisk,
-        estimatedStockValue: acc.estimatedStockValue + avail * price,
-        flaggedCrop:
-          surplusInfo.potentialSurplus > acc.highestSurplusKg
-            ? {
-                cropName: crop.cropName,
-                surplusKg: surplusInfo.potentialSurplus,
-                valueAtRisk: surplusInfo.valueAtRisk,
-              }
-            : acc.flaggedCrop,
-        highestSurplusKg: Math.max(acc.highestSurplusKg, surplusInfo.potentialSurplus),
-      };
-    },
-    {
+  if (!Array.isArray(farmerCrops) || farmerCrops.length === 0) {
+    return {
       totalAvailableKg: 0,
       totalPotentialSurplusKg: 0,
       totalValueAtRisk: 0,
       estimatedStockValue: 0,
       flaggedCrop: null,
       highestSurplusKg: 0,
+    };
+  }
+
+  const adapted = farmerCrops.map((crop) => ({
+    _id: crop.id,
+    cropName: crop.cropName,
+    category: crop.category,
+    harvestDate: crop.harvestDate,
+    harvestedQuantity: crop.harvestedQtyKg,
+    committedQuantity: crop.committedQtyKg || 0,
+    availableQuantity: crop.availableQtyKg,
+    unit: crop.unit || 'kg',
+    expectedSellingPrice: crop.sellingPricePerKg,
+    availabilityStatus: crop.status || 'Available',
+  }));
+
+  const surplusResult = analyzeSurplusRescue(adapted, []);
+  let flaggedCrop = null;
+  let highestSurplusKg = 0;
+
+  for (const item of surplusResult.items) {
+    if (item.potentialUnsoldKg > highestSurplusKg) {
+      highestSurplusKg = item.potentialUnsoldKg;
+      flaggedCrop = {
+        cropName: item.cropName,
+        surplusKg: item.potentialUnsoldKg,
+        valueAtRisk: item.estimatedValueAtRisk,
+      };
     }
+  }
+
+  const estimatedStockValue = farmerCrops.reduce(
+    (sum, crop) => addInr(sum, multiplyInr(crop.availableQtyKg || 0, crop.sellingPricePerKg || 0)),
+    0
   );
+
+  if (marketPrices.length > 0 && highestSurplusKg === 0) {
+    for (const crop of farmerCrops) {
+      const m = marketPrices.find((mp) => mp.crop === crop.cropName);
+      const exp7d = (m ? m.baselineDailyDemandKg : 90) * 7;
+      const calc = calculateSurplusAnalysis({
+        harvestedQty: crop.harvestedQtyKg,
+        availableQty: crop.availableQtyKg,
+        committedQty: crop.committedQtyKg || 0,
+        expectedDemand: exp7d,
+        estimatedPricePerKg: crop.sellingPricePerKg,
+      });
+      if (calc.potentialSurplus > highestSurplusKg) {
+        highestSurplusKg = calc.potentialSurplus;
+        flaggedCrop = {
+          cropName: crop.cropName,
+          surplusKg: calc.potentialSurplus,
+          valueAtRisk: calc.valueAtRisk,
+        };
+      }
+    }
+  }
+
+  return {
+    totalAvailableKg: surplusResult.summary.totalAvailableKg,
+    totalPotentialSurplusKg: surplusResult.summary.totalPotentialUnsoldKg,
+    totalValueAtRisk: surplusResult.summary.totalEstimatedValueAtRisk,
+    estimatedStockValue,
+    flaggedCrop,
+    highestSurplusKg,
+  };
 }

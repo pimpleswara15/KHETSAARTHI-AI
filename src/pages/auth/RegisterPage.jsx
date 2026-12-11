@@ -78,11 +78,11 @@ export default function RegisterPage() {
   return (
     <div className="rounded-2xl border border-[#0F1F18]/10 bg-white p-6 sm:p-8 shadow-[0_8px_28px_rgba(15,31,24,0.06)] space-y-5">
       <div>
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
           Farmer Workspace Setup
         </span>
         <h1 className="mt-1 text-2xl font-bold text-[#0F1F18]">{t('auth.farmerRegisterTitle')}</h1>
-        <p className="mt-1 text-xs text-[#94A3B8]">{t('auth.farmerRegisterSubtitle')}</p>
+        <p className="mt-1 text-xs text-[#64748B]">{t('auth.farmerRegisterSubtitle')}</p>
       </div>
 
       {serverError && (
@@ -180,7 +180,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#94A3B8] hover:text-[#0F1F18]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F1F18]"
                 aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -205,7 +205,7 @@ export default function RegisterPage() {
           </FormField>
         </div>
 
-        <div className="rounded-xl bg-[#F6F8F5] px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-[#0F1F18]/80">
+        <div className="rounded-xl bg-[#F6F8F5] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#0F1F18]/80">
           <ShieldCheck className="h-4 w-4 text-[#173F2A] shrink-0 mt-0.5" />
           <span>{t('authRedesign.noMandatoryCard')}</span>
         </div>
@@ -222,7 +222,7 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      <div className="border-t border-[#0F1F18]/10 pt-4 text-xs text-center space-y-1.5 text-[#94A3B8]">
+      <div className="border-t border-[#0F1F18]/10 pt-4 text-xs text-center space-y-1.5 text-[#64748B]">
         <p>
           {t('auth.alreadyAccount')}{' '}
           <Link to="/login" className="font-semibold text-[#173F2A] hover:underline">

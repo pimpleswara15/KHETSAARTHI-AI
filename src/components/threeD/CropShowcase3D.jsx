@@ -72,7 +72,7 @@ export default function CropShowcase3D({ onSelectCrop }) {
           <Sprout className="h-4 w-4 text-[#286B45]" />
           <h3 className="text-sm font-semibold text-[#173F2A]">{t('ui.interactiveShowcase')}</h3>
         </div>
-        <span className="text-[11px] font-medium text-[#64748B] bg-[#EDF2EE] px-2.5 py-0.5 rounded-full">
+        <span className="text-xs font-medium text-[#64748B] bg-[#EDF2EE] px-2.5 py-0.5 rounded-full">
           6 Procedural 3D Models • Drag to rotate • Scroll to zoom
         </span>
       </div>
@@ -107,7 +107,7 @@ export default function CropShowcase3D({ onSelectCrop }) {
           <div className="rounded-xl border border-[#173F2A]/10 bg-[#EDF2EE]/60 p-4 text-xs space-y-2">
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold text-[#173F2A]">{activeInfo.name}</p>
-              <span className="rounded-full bg-white border border-[#173F2A]/10 px-2 py-0.5 text-[11px] text-[#64748B]">
+              <span className="rounded-full bg-white border border-[#173F2A]/10 px-2 py-0.5 text-xs text-[#64748B]">
                 {activeInfo.category}
               </span>
             </div>

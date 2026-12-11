@@ -36,7 +36,7 @@ export default function AdminVerificationsPage() {
       render: (r) => (
         <div>
           <p className="font-semibold text-[#0F1F18]">{r.farmerName}</p>
-          <p className="text-xs text-[#94A3B8]">
+          <p className="text-xs text-[#64748B]">
             {r.farmName} • {r.location}
           </p>
         </div>
@@ -48,7 +48,7 @@ export default function AdminVerificationsPage() {
       render: (r) => (
         <div>
           <p className="text-xs font-medium text-[#0F1F18]">{r.documentType}</p>
-          <p className="text-[11px] text-[#94A3B8]">{r.referenceMask}</p>
+          <p className="text-xs text-[#64748B]">{r.referenceMask}</p>
         </div>
       ),
     },

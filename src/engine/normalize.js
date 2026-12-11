@@ -109,6 +109,7 @@ export function fromClientCrop(crop = {}) {
     expectedSellingPrice: crop.sellingPricePerKg,
     estimatedProductionCost: crop.estimatedProductionCost,
     availabilityStatus: crop.status || 'Available',
+    location: crop.location,
     description: crop.description,
   });
 }

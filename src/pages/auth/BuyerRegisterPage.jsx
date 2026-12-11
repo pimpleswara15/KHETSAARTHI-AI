@@ -86,11 +86,11 @@ export default function BuyerRegisterPage() {
   return (
     <div className="rounded-2xl border border-[#0F1F18]/10 bg-white p-6 sm:p-8 shadow-[0_8px_28px_rgba(15,31,24,0.06)] space-y-5">
       <div>
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
           Buyer Discovery Setup
         </span>
         <h1 className="mt-1 text-2xl font-bold text-[#0F1F18]">{t('auth.buyerRegisterTitle')}</h1>
-        <p className="mt-1 text-xs text-[#94A3B8]">{t('auth.buyerRegisterSubtitle')}</p>
+        <p className="mt-1 text-xs text-[#64748B]">{t('auth.buyerRegisterSubtitle')}</p>
       </div>
 
       {serverError && (
@@ -205,7 +205,7 @@ export default function BuyerRegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#94A3B8] hover:text-[#0F1F18]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F1F18]"
                 aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -242,7 +242,7 @@ export default function BuyerRegisterPage() {
         </button>
       </form>
 
-      <div className="border-t border-[#0F1F18]/10 pt-4 text-xs text-center text-[#94A3B8]">
+      <div className="border-t border-[#0F1F18]/10 pt-4 text-xs text-center text-[#64748B]">
         {t('auth.alreadyAccount')}{' '}
         <Link to="/login" className="font-semibold text-[#173F2A] hover:underline">
           {t('nav.login')}

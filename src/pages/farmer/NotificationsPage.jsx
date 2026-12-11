@@ -99,10 +99,10 @@ export default function NotificationsPage() {
                 </div>
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-white border border-[#173F2A]/15 px-2 py-0.5 text-[11px] font-medium text-[#173F2A]/80">
+                    <span className="rounded-full bg-white border border-[#173F2A]/15 px-2 py-0.5 text-xs font-medium text-[#173F2A]/80">
                       {n.category}
                     </span>
-                    <span className="text-[11px] text-[#173F2A]/55">
+                    <span className="text-xs text-[#173F2A]/55">
                       {formatDateTime(n.timestamp)}
                     </span>
                   </div>

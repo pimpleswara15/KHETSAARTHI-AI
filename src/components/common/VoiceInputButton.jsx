@@ -164,7 +164,7 @@ export default function VoiceInputButton({ onSendText, compact = false }) {
       </div>
 
       {!isSupported && (
-        <p className="text-[11px] text-[#64748B] flex items-center gap-1.5">
+        <p className="text-xs text-[#64748B] flex items-center gap-1.5">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           <span>{t('voice.unsupported')}</span>
         </p>
@@ -178,7 +178,7 @@ export default function VoiceInputButton({ onSendText, compact = false }) {
 
       {(transcript || !compact) && (
         <div className="rounded-lg border border-[#173F2A]/15 bg-[#EDF2EE]/70 p-2.5 space-y-2">
-          <p className="text-[11px] text-[#64748B]">{t('voice.editableHint')}</p>
+          <p className="text-xs text-[#64748B]">{t('voice.editableHint')}</p>
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="text"
@@ -207,7 +207,7 @@ export default function VoiceInputButton({ onSendText, compact = false }) {
               </button>
             )}
           </div>
-          <p className="text-[10px] text-[#64748B]">{t('voice.supportNote')}</p>
+          <p className="text-xs text-[#64748B]">{t('voice.supportNote')}</p>
         </div>
       )}
     </div>

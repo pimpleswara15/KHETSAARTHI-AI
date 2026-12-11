@@ -1,3 +1,4 @@
+import { addInr, multiplyInr, roundInr } from '../money.js';
 import { normalizeCropRecord } from '../normalize.js';
 
 /**
@@ -24,7 +25,7 @@ export function calculateImpactMeter({ crops = [], enquiries = [], surplusItems 
   const actualRevenue = completedEnquiries.reduce((sum, e) => {
     const qty = Math.max(0, Number(e.requestedQuantityKg) || 0);
     const price = Math.max(0, Number(e.proposedPricePerKg) || 0);
-    return sum + qty * price;
+    return addInr(sum, multiplyInr(qty, price));
   }, 0);
 
   const surplusCropIds = new Set([
@@ -55,14 +56,15 @@ export function calculateImpactMeter({ crops = [], enquiries = [], surplusItems 
     .filter((e) => surplusCropIds.has(String(e.cropId)))
     .reduce((sum, e) => sum + Math.max(0, Number(e.requestedQuantityKg) || 0), 0);
 
-  const estimatedRevenueOpportunity = Math.round(
-    normalizedCrops.reduce((sum, c) => sum + c.effectiveAvailableKg * c.unitPricePerKg, 0)
+  const estimatedRevenueOpportunity = normalizedCrops.reduce(
+    (sum, c) => addInr(sum, multiplyInr(c.effectiveAvailableKg, c.unitPricePerKg)),
+    0
   );
 
   return {
     actualMetrics: {
       produceSoldKg: Math.round(produceSoldKg),
-      actualRevenue: Math.round(actualRevenue),
+      actualRevenue: roundInr(actualRevenue),
       completedTransactionsCount: completedEnquiries.length,
       recordedWasteReductionKg: Math.round(recordedWasteReductionKg),
       evidenceCode:

@@ -97,7 +97,7 @@ export default function LoginPage() {
     <div className="rounded-2xl border border-[#0F1F18]/10 bg-white p-6 sm:p-8 shadow-[0_8px_28px_rgba(15,31,24,0.06)] space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold text-[#0F1F18]">{t('authRedesign.welcomeHeading')}</h1>
-        <p className="text-xs sm:text-sm text-[#94A3B8]">{t('authRedesign.welcomeSub')}</p>
+        <p className="text-xs sm:text-sm text-[#64748B]">{t('authRedesign.welcomeSub')}</p>
       </div>
 
       {/* Judge demo entry — the fastest path into a working cockpit */}
@@ -106,7 +106,7 @@ export default function LoginPage() {
           <Zap className="h-4 w-4 text-[#b45309]" aria-hidden="true" />
           <p className="text-xs font-bold text-[#7c2d12]">{t('demo.judgeMode')}</p>
         </div>
-        <p className="mt-1 text-[11px] leading-relaxed text-[#7c2d12]/80">
+        <p className="mt-1 text-xs leading-relaxed text-[#7c2d12]/80">
           {t('auth.offlinePreviewNote')}
         </p>
         <button
@@ -121,7 +121,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => handleOfflineDemo('buyer')}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b45309]/30 bg-white px-2 text-[11px] font-semibold text-[#7c2d12] hover:bg-[#fef3c7]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b45309]/30 bg-white px-2 text-xs font-semibold text-[#7c2d12] hover:bg-[#fef3c7]"
           >
             <Store className="h-3.5 w-3.5" aria-hidden="true" />
             {t('common.buyer')} · {t('demo.label')}
@@ -129,7 +129,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => handleOfflineDemo('admin')}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b45309]/30 bg-white px-2 text-[11px] font-semibold text-[#7c2d12] hover:bg-[#fef3c7]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b45309]/30 bg-white px-2 text-xs font-semibold text-[#7c2d12] hover:bg-[#fef3c7]"
           >
             <Shield className="h-3.5 w-3.5" aria-hidden="true" />
             {t('common.admin')}
@@ -139,7 +139,7 @@ export default function LoginPage() {
 
       {/* Role Selection */}
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">{t('auth.selectRole')}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">{t('auth.selectRole')}</p>
         <div className="grid grid-cols-3 gap-2">
           {[
             {
@@ -176,12 +176,12 @@ export default function LoginPage() {
               >
                 <Icon
                   className={`h-4 w-4 mt-0.5 shrink-0 ${
-                    active ? 'text-[#173F2A]' : 'text-[#94A3B8]'
+                    active ? 'text-[#173F2A]' : 'text-[#64748B]'
                   }`}
                 />
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-[#0F1F18] truncate">{role.label}</p>
-                  <p className="text-[10px] text-[#94A3B8] truncate">{role.sub}</p>
+                  <p className="text-xs text-[#64748B] truncate">{role.sub}</p>
                 </div>
               </button>
             );
@@ -232,7 +232,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-lg p-1 text-[#94A3B8] hover:text-[#0F1F18]"
+              className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-lg p-1 text-[#64748B] hover:text-[#0F1F18]"
               aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -250,7 +250,7 @@ export default function LoginPage() {
             />
             <span>{t('authRedesign.rememberMe')}</span>
           </label>
-          <span className="text-[11px] text-[#94A3B8]">{t('auth.demoEntryHint')}</span>
+          <span className="text-xs text-[#64748B]">{t('auth.demoEntryHint')}</span>
         </div>
 
         <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
@@ -272,7 +272,7 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <div className="border-t border-[#0F1F18]/10 pt-4 flex flex-col gap-1.5 text-xs text-center text-[#94A3B8]">
+      <div className="border-t border-[#0F1F18]/10 pt-4 flex flex-col gap-1.5 text-xs text-center text-[#64748B]">
         <p>
           {t('auth.needFarmerAccount')}{' '}
           <Link to="/register" className="inline-flex min-h-[44px] items-center font-semibold text-[#173F2A] hover:underline">

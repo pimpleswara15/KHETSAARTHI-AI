@@ -1,3 +1,4 @@
+import { addInr, multiplyInr } from '../money.js';
 import {
   daysSinceHarvest,
   findCropBenchmark,
@@ -55,7 +56,7 @@ export function analyzeSurplusRescue(crops = [], buyerProfiles = [], referenceDa
       crop.effectiveAvailableKg > 0
         ? Math.max(0, Math.round(crop.effectiveAvailableKg - expectedDemandKg))
         : 0;
-    const estimatedValueAtRisk = Math.round(potentialUnsoldKg * crop.unitPricePerKg);
+    const estimatedValueAtRisk = multiplyInr(potentialUnsoldKg, crop.unitPricePerKg);
 
     const reasons = [];
     const reasonCodes = [];
@@ -199,7 +200,7 @@ export function analyzeSurplusRescue(crops = [], buyerProfiles = [], referenceDa
       totalAvailableKg: acc.totalAvailableKg + item.availableQtyKg,
       totalCommittedKg: acc.totalCommittedKg + item.committedQtyKg,
       totalPotentialUnsoldKg: acc.totalPotentialUnsoldKg + item.potentialUnsoldKg,
-      totalEstimatedValueAtRisk: acc.totalEstimatedValueAtRisk + item.estimatedValueAtRisk,
+      totalEstimatedValueAtRisk: addInr(acc.totalEstimatedValueAtRisk, item.estimatedValueAtRisk),
       highRiskCount: acc.highRiskCount + (item.riskLevel === 'High Risk' ? 1 : 0),
       mediumRiskCount: acc.mediumRiskCount + (item.riskLevel === 'Medium Risk' ? 1 : 0),
       lowRiskCount: acc.lowRiskCount + (item.riskLevel === 'Low Risk' ? 1 : 0),

@@ -49,7 +49,7 @@ export default function LandingPage() {
               <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#7c2d12]/80">
                 {t('demo.subtitle')}
               </p>
-              <p className="mt-1 text-[11px] font-medium text-[#b45309]">{t('demo.noSignup')}</p>
+              <p className="mt-1 text-xs font-medium text-[#b45309]">{t('demo.noSignup')}</p>
             </div>
           </div>
           <button type="button" onClick={startDemo} className="btn-champagne w-full sm:w-auto min-h-[48px] px-5">
@@ -77,15 +77,15 @@ export default function LandingPage() {
             <div className="grid gap-3 sm:grid-cols-3 text-xs">
               <div className="rounded-xl bg-[#F6F8F5] p-3.5 border border-[#0F1F18]/10">
                 <p className="font-semibold text-[#0F1F18]">{t('landing.problems.p1Title')}</p>
-                <p className="mt-1 text-[#94A3B8]">{t('landing.problems.p1Desc')}</p>
+                <p className="mt-1 text-[#64748B]">{t('landing.problems.p1Desc')}</p>
               </div>
               <div className="rounded-xl bg-[#F6F8F5] p-3.5 border border-[#0F1F18]/10">
                 <p className="font-semibold text-[#0F1F18]">{t('landing.problems.p2Title')}</p>
-                <p className="mt-1 text-[#94A3B8]">{t('landing.problems.p2Desc')}</p>
+                <p className="mt-1 text-[#64748B]">{t('landing.problems.p2Desc')}</p>
               </div>
               <div className="rounded-xl bg-[#F6F8F5] p-3.5 border border-[#0F1F18]/10">
                 <p className="font-semibold text-[#0F1F18]">{t('landing.problems.p3Title')}</p>
-                <p className="mt-1 text-[#94A3B8]">{t('landing.problems.p3Desc')}</p>
+                <p className="mt-1 text-[#64748B]">{t('landing.problems.p3Desc')}</p>
               </div>
             </div>
           </div>
@@ -153,7 +153,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-[#0F1F18]">{exp.title}</h3>
-                    <p className="mt-1 text-xs text-[#94A3B8] leading-relaxed">{exp.subtitle}</p>
+                    <p className="mt-1 text-xs text-[#64748B] leading-relaxed">{exp.subtitle}</p>
                   </div>
                 </button>
               );
@@ -166,7 +166,7 @@ export default function LandingPage() {
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0F1F18]/10 pb-4">
                   <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
                       My Farm Workspace Preview (Demo Data)
                     </span>
                     <h3 className="text-xl font-bold text-[#0F1F18]">{t('ui.registeredHarvestLots')}</h3>
@@ -184,7 +184,7 @@ export default function LandingPage() {
                     >
                       <div>
                         <p className="font-bold text-[#0F1F18]">{crop.cropName}</p>
-                        <p className="text-[#94A3B8]">
+                        <p className="text-[#64748B]">
                           Harvested {formatQuantity(crop.harvestedQtyKg)} • Available{' '}
                           {formatQuantity(crop.availableQtyKg)}
                         </p>
@@ -205,7 +205,7 @@ export default function LandingPage() {
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0F1F18]/10 pb-4">
                   <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
                       BachatAI Studio Preview (Sample Estimates)
                     </span>
                     <h3 className="text-xl font-bold text-[#0F1F18]">
@@ -219,23 +219,23 @@ export default function LandingPage() {
 
                 <div className="grid gap-4 sm:grid-cols-3 text-xs">
                   <div className="rounded-xl bg-[#F6F8F5] p-4 space-y-1">
-                    <p className="text-[#94A3B8]">{t('ui.regionalBenchmarkSpread')}</p>
+                    <p className="text-[#64748B]">{t('ui.regionalBenchmarkSpread')}</p>
                     <p className="text-lg font-bold text-[#0F1F18]">₹23 → ₹27 / kg</p>
-                    <p className="text-[11px] text-[#94A3B8]">{t('ui.tomatoNashikPuneDemo')}</p>
+                    <p className="text-xs text-[#64748B]">{t('ui.tomatoNashikPuneDemo')}</p>
                   </div>
                   <div className="rounded-xl bg-[#FBF4E2] border border-[#F59E0B]/50 p-4 space-y-1">
                     <p className="text-[#8A5A00]">{t('ui.potential7dSurplus')}</p>
                     <p className="text-lg font-bold text-[#8A5A00]">
                       {formatQuantity(portfolio.totalPotentialSurplusKg)}
                     </p>
-                    <p className="text-[11px] text-[#8A5A00]">
+                    <p className="text-xs text-[#8A5A00]">
                       Est. {formatCurrency(portfolio.totalValueAtRisk)} at risk
                     </p>
                   </div>
                   <div className="rounded-xl bg-[#D1FAE5]/50 p-4 space-y-1">
                     <p className="text-[#0F1F18]/75">{t('ui.connectedTools')}</p>
                     <p className="text-lg font-bold text-[#173F2A]">6 Modules</p>
-                    <p className="text-[11px] text-[#0F1F18]/70">{t('ui.readsFromMyFarm')}</p>
+                    <p className="text-xs text-[#0F1F18]/70">{t('ui.readsFromMyFarm')}</p>
                   </div>
                 </div>
               </div>
@@ -245,7 +245,7 @@ export default function LandingPage() {
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0F1F18]/10 pb-4">
                   <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
                       Direct Buyer Discovery (Fictional Demo Buyers)
                     </span>
                     <h3 className="text-xl font-bold text-[#0F1F18]">
@@ -261,7 +261,7 @@ export default function LandingPage() {
                   {buyers.slice(0, 2).map((b) => (
                     <div key={b.id} className="rounded-xl bg-[#F6F8F5] p-4 space-y-1.5 text-xs">
                       <p className="font-bold text-[#0F1F18]">{b.businessName}</p>
-                      <p className="text-[#94A3B8] flex items-center gap-1">
+                      <p className="text-[#64748B] flex items-center gap-1">
                         <MapPin className="h-3 w-3 text-[#173F2A]" />
                         {b.location}
                       </p>
@@ -274,7 +274,7 @@ export default function LandingPage() {
               </div>
             )}
 
-            <p className="mt-5 text-[11px] text-[#94A3B8] border-t border-[#0F1F18]/10 pt-3">
+            <p className="mt-5 text-xs text-[#64748B] border-t border-[#0F1F18]/10 pt-3">
               Demo figures shown above update dynamically from your My Farm inventory in this browser session.
             </p>
           </div>
@@ -308,17 +308,17 @@ export default function LandingPage() {
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 space-y-8">
         <div className="rounded-2xl border border-[#F59E0B]/40 bg-white p-6 sm:p-8 grid gap-6 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-medium text-[#94A3B8]">{t('ui.produceRescuedDemo')}</p>
+            <p className="text-xs font-medium text-[#64748B]">{t('ui.produceRescuedDemo')}</p>
             <p className="mt-1 text-2xl font-bold text-[#173F2A]">{formatQuantity(demoSavedKg)}</p>
           </div>
           <div>
-            <p className="text-xs font-medium text-[#94A3B8]">{t('ui.buyerConnectionsDemo')}</p>
+            <p className="text-xs font-medium text-[#64748B]">{t('ui.buyerConnectionsDemo')}</p>
             <p className="mt-1 text-2xl font-bold text-[#0F1F18]">
               {buyers.length} Buyers • {completedEnquiries} Completed
             </p>
           </div>
           <div>
-            <p className="text-xs font-medium text-[#94A3B8]">{t('ui.estValueSoldDemo')}</p>
+            <p className="text-xs font-medium text-[#64748B]">{t('ui.estValueSoldDemo')}</p>
             <p className="mt-1 text-2xl font-bold text-[#F59E0B]">{formatCurrency(demoValueSold)}</p>
           </div>
         </div>

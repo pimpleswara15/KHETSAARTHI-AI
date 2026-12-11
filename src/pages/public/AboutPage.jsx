@@ -52,7 +52,7 @@ export default function AboutPage() {
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#0F1F18] max-w-3xl leading-[1.12]">
             {t('aboutPage.opening')}
           </h1>
-          <p className="text-base sm:text-lg text-[#94A3B8] max-w-2xl leading-relaxed">
+          <p className="text-base sm:text-lg text-[#64748B] max-w-2xl leading-relaxed">
             {t('about.missionText')}
           </p>
         </div>
@@ -70,7 +70,7 @@ export default function AboutPage() {
               <div key={idx} className="rounded-2xl border border-[#0F1F18]/10 bg-white p-6 space-y-2">
                 <span className="text-xs font-bold text-[#F59E0B]">0{idx + 1}</span>
                 <h3 className="text-base font-bold text-[#0F1F18]">{p.title}</h3>
-                <p className="text-sm text-[#94A3B8] leading-relaxed">{p.desc}</p>
+                <p className="text-sm text-[#64748B] leading-relaxed">{p.desc}</p>
               </div>
             ))}
           </div>
@@ -83,7 +83,7 @@ export default function AboutPage() {
               {t('aboutPage.approachTitle')}
             </p>
             <h2 className="text-2xl font-bold text-[#0F1F18]">{t('aboutPage.architectureTitle')}</h2>
-            <p className="text-sm text-[#94A3B8] leading-relaxed">
+            <p className="text-sm text-[#64748B] leading-relaxed">
               KhetSaarthi AI is the farmer-facing application; BachatAI is the analytical engine
               powering price comparison, surplus detection, demand estimates, and selling simulations.
             </p>
@@ -93,9 +93,9 @@ export default function AboutPage() {
           <div className="grid gap-4 lg:grid-cols-4 items-stretch">
             <div className="rounded-xl border border-[#0F1F18]/10 bg-[#F6F8F5] p-5 space-y-2">
               <Sprout className="h-5 w-5 text-[#173F2A]" />
-              <p className="text-xs font-semibold uppercase text-[#94A3B8]">Layer 1 • Input</p>
+              <p className="text-xs font-semibold uppercase text-[#64748B]">Layer 1 • Input</p>
               <h3 className="text-base font-bold text-[#0F1F18]">{t('ui.myFarmRecords')}</h3>
-              <p className="text-xs text-[#94A3B8]">
+              <p className="text-xs text-[#64748B]">
                 Harvested, committed, and available quantities + target selling prices.
               </p>
             </div>
@@ -111,9 +111,9 @@ export default function AboutPage() {
 
             <div className="rounded-xl border border-[#0F1F18]/10 bg-[#F6F8F5] p-5 space-y-2">
               <Layers className="h-5 w-5 text-[#173F2A]" />
-              <p className="text-xs font-semibold uppercase text-[#94A3B8]">Layer 3 • Platform</p>
+              <p className="text-xs font-semibold uppercase text-[#64748B]">Layer 3 • Platform</p>
               <h3 className="text-base font-bold text-[#0F1F18]">{t('ui.workspaceTitle')}</h3>
-              <p className="text-xs text-[#94A3B8]">
+              <p className="text-xs text-[#64748B]">
                 Multilingual farmer control center, insights, alerts, and optional verification.
               </p>
             </div>
@@ -141,7 +141,7 @@ export default function AboutPage() {
                 <CheckCircle2 className="h-5 w-5 text-[#173F2A] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <h3 className="text-base font-bold text-[#0F1F18]">{item.title}</h3>
-                  <p className="mt-1 text-sm text-[#94A3B8] leading-relaxed">{item.desc}</p>
+                  <p className="mt-1 text-sm text-[#64748B] leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             ))}

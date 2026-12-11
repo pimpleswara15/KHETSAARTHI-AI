@@ -139,7 +139,7 @@ export default function FarmToHomeExperience() {
         <p className="text-sm font-semibold text-[#0F1F18]">
           Farm-to-Home Visual Story (Lite / Non-WebGL View)
         </p>
-        <p className="text-xs text-[#94A3B8]">
+        <p className="text-xs text-[#64748B]">
           Scroll down through the five agricultural stages from harvest to table.
         </p>
       </div>
@@ -175,7 +175,7 @@ export default function FarmToHomeExperience() {
             <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
             <div className="text-xs">
               <span className="font-bold text-[#0F1F18]">KhetSaarthi AI</span>
-              <span className="mx-1.5 text-[#94A3B8]">•</span>
+              <span className="mx-1.5 text-[#64748B]">•</span>
               <span className="font-medium text-[#286B45]">Powered by BachatAI</span>
             </div>
           </div>
@@ -188,7 +188,7 @@ export default function FarmToHomeExperience() {
                   key={st.id}
                   type="button"
                   onClick={() => scrollToStage(idx)}
-                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                     activeStageIndex === idx
                       ? 'bg-[#0F1F18] text-[#F6F8F5]'
                       : 'text-[#0F1F18]/70 hover:text-[#0F1F18]'
@@ -202,7 +202,7 @@ export default function FarmToHomeExperience() {
             <button
               type="button"
               onClick={() => setLiteMode((v) => !v)}
-              className="rounded-full bg-white/90 backdrop-blur border border-[#0F1F18]/15 px-3 py-1.5 text-[11px] font-medium text-[#0F1F18] hover:bg-white"
+              className="rounded-full bg-white/90 backdrop-blur border border-[#0F1F18]/15 px-3 py-1.5 text-xs font-medium text-[#0F1F18] hover:bg-white"
             >
               {liteMode ? 'Enable 3D Scene' : 'Lite View'}
             </button>
@@ -216,11 +216,11 @@ export default function FarmToHomeExperience() {
             <div className="lg:col-span-7 pointer-events-auto">
               <div className="ivory-glass-panel p-5 sm:p-6 space-y-3 max-w-2xl">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0F1F18]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#0F1F18]">
                     <activeStage.icon className="h-3.5 w-3.5 text-[#286B45]" />
                     Stage {activeStage.num} — {activeStage.label}
                   </span>
-                  <span className="text-[11px] font-medium text-[#94A3B8]">
+                  <span className="text-xs font-medium text-[#64748B]">
                     {Math.round(scrollProgress * 100)}% Journey
                   </span>
                 </div>
@@ -245,7 +245,7 @@ export default function FarmToHomeExperience() {
                     <button
                       type="button"
                       onClick={() => scrollToStage(1)}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#0F1F18]/15 bg-white/80 px-3 py-1.5 text-[11px] font-medium text-[#0F1F18] hover:bg-white"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#0F1F18]/15 bg-white/80 px-3 py-1.5 text-xs font-medium text-[#0F1F18] hover:bg-white"
                     >
                       <span>{t('ui.scroll')}</span>
                       <ChevronDown className="h-3.5 w-3.5 animate-bounce" aria-hidden="true" />
@@ -259,7 +259,7 @@ export default function FarmToHomeExperience() {
             <div className="lg:col-span-5 lg:justify-self-end w-full max-w-md pointer-events-auto">
               <div className="white-glass-panel p-4 sm:p-5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     {activeStage.bachatTitle}
                   </span>
@@ -267,7 +267,7 @@ export default function FarmToHomeExperience() {
                 <p className="text-sm sm:text-base font-bold text-[#0F1F18]">
                   {activeStage.bachatMetric}
                 </p>
-                <p className="text-xs text-[#94A3B8]">{activeStage.bachatSub}</p>
+                <p className="text-xs text-[#64748B]">{activeStage.bachatSub}</p>
                 <div className="pt-1 flex items-center justify-between border-t border-[#0F1F18]/10">
                   <Link
                     to={activeStage.actionTo}
@@ -279,7 +279,7 @@ export default function FarmToHomeExperience() {
                     <button
                       type="button"
                       onClick={() => scrollToStage(activeStageIndex + 1)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F1F18]/70 hover:text-[#0F1F18]"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#0F1F18]/70 hover:text-[#0F1F18]"
                     >
                       <span>{t('ui.nextStage')}</span>
                       <ChevronDown className="h-3.5 w-3.5" />

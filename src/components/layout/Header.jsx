@@ -33,7 +33,7 @@ export default function Header() {
             <span className="block text-base font-bold tracking-tight text-[#0f1f18]">
               KhetSaarthi AI
             </span>
-            <span className="block text-[11px] font-medium text-[#b45309]">
+            <span className="block text-xs font-medium text-[#b45309]">
               {t('brand.poweredBy')}
             </span>
           </div>

@@ -1,3 +1,5 @@
+import { addInr, multiplyInr, perKgInr, roundInr, subtractInr } from './money.js';
+
 /**
  * Tempo / light-truck pooling estimates for the demo corridor network.
  * All fares are planning assumptions, never quoted freight rates.
@@ -101,10 +103,6 @@ export function findCorridor(from, to) {
   );
 }
 
-function roundMoney(value) {
-  return Math.round((Number(value) || 0) * 100) / 100;
-}
-
 /**
  * Estimate a single pickup/drop freight cost for a quantity.
  * Same-city movements use a short local haul instead of a corridor rate.
@@ -128,8 +126,8 @@ export function estimateFreight({ from = '', to = '', quantityKg = 0 } = {}) {
   const capacityKg = corridor?.capacityKg || TRANSPORT_ASSUMPTIONS.capacityKg;
 
   const trips = qty > 0 ? Math.max(1, Math.ceil(qty / capacityKg)) : 0;
-  const perTripCost = roundMoney(baseFare + perKm * distanceKm);
-  const totalCost = roundMoney(perTripCost * trips);
+  const perTripCost = addInr(baseFare, multiplyInr(perKm, distanceKm));
+  const totalCost = multiplyInr(trips, perTripCost);
 
   return {
     corridorId: corridor?.id || (sameCity ? 'local' : 'assumed-distance'),
@@ -140,7 +138,7 @@ export function estimateFreight({ from = '', to = '', quantityKg = 0 } = {}) {
     trips,
     perTripCost,
     totalCost,
-    costPerKg: qty > 0 ? roundMoney(totalCost / qty) : 0,
+    costPerKg: qty > 0 ? perKgInr(totalCost, qty) : 0,
     capacityKg,
     vehicle: TRANSPORT_ASSUMPTIONS.vehicle,
     sourceCode: TRANSPORT_ASSUMPTIONS.sourceCode,
@@ -172,7 +170,7 @@ export function planTempoPool(lots = []) {
     };
     current.lots.push({ ...lot, cost: freight.totalCost });
     current.quantityKg += Math.max(0, Number(lot.quantityKg) || 0);
-    current.separateCost = roundMoney(current.separateCost + freight.totalCost);
+    current.separateCost = addInr(current.separateCost, freight.totalCost);
     groups.set(key, current);
   }
 
@@ -186,7 +184,7 @@ export function planTempoPool(lots = []) {
       ...group,
       pooledCost: pooled.totalCost,
       trips: pooled.trips,
-      savedCost: roundMoney(Math.max(0, group.separateCost - pooled.totalCost)),
+      savedCost: roundInr(Math.max(0, subtractInr(group.separateCost, pooled.totalCost))),
       costPerKg: pooled.costPerKg,
       sourceCode: TRANSPORT_ASSUMPTIONS.sourceCode,
       sourceLabel: TRANSPORT_ASSUMPTIONS.sourceLabel,

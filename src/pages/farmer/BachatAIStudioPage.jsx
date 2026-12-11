@@ -51,7 +51,7 @@ export default function BachatAIStudioPage() {
       <div className="ai-dark-panel p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#34d399]">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#34d399]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>KhetSaarthi AI · {t('brand.poweredBy')}</span>
             </div>

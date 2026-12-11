@@ -1,3 +1,4 @@
+import { addInr, roundInr } from '../money.js';
 import { findCropBenchmark, normalizeCropRecord } from '../normalize.js';
 
 /**
@@ -32,9 +33,8 @@ export function adviseNegotiation({
     'Production cost is not recorded for this lot, so a reliable minimum profitable price cannot yet be calculated. Enter your actual production and transport costs to compute a break-even floor.';
 
   if (hasValidCostData) {
-    minimumProfitablePricePerKg = Number(
-      ((userProdCost + sellingCost) / totalLotQtyForCost).toFixed(2)
-    );
+    const totalCost = addInr(userProdCost, sellingCost);
+    minimumProfitablePricePerKg = roundInr(totalCost / totalLotQtyForCost);
     costNote = `Calculated strictly from recorded production cost (₹${Math.round(
       userProdCost
     )}) + selling/transport cost (₹${Math.round(sellingCost)}) divided across ${totalLotQtyForCost} kg.`;

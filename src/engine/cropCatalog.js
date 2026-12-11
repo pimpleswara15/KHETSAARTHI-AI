@@ -171,6 +171,97 @@ export function getShelfLife(cropName, category) {
   };
 }
 
+export const SUPPORTED_UNITS = Object.freeze(['kg', 'quintal', 'tonne']);
+export const SUPPORTED_CATEGORIES = Object.freeze([
+  'Vegetables',
+  'Fruits',
+  'Grains',
+  'Pulses',
+  'Leafy Greens',
+]);
+
+export function isSupportedUnit(unit) {
+  return SUPPORTED_UNITS.includes(String(unit || 'kg').trim().toLowerCase());
+}
+
+/**
+ * Pure validation helper for crop harvest records shared between client and backend.
+ */
+export function validateCropRecord(input = {}) {
+  const errors = [];
+  const cropName = String(input.cropName || '').trim();
+  if (!cropName) {
+    errors.push({ field: 'cropName', code: 'crop_name_required', message: 'Crop name is required.' });
+  }
+
+  const unit = String(input.unit || 'kg').trim().toLowerCase();
+  if (!isSupportedUnit(unit)) {
+    errors.push({
+      field: 'unit',
+      code: 'unsupported_unit',
+      message: `Unit must be one of: ${SUPPORTED_UNITS.join(', ')}.`,
+    });
+  }
+
+  const harvested = Number(
+    input.harvestedQuantity !== undefined ? input.harvestedQuantity : input.harvestedQtyKg
+  );
+  const available = Number(
+    input.availableQuantity !== undefined ? input.availableQuantity : input.availableQtyKg
+  );
+  const committed = Number(
+    input.committedQuantity !== undefined ? input.committedQuantity : input.committedQtyKg ?? 0
+  );
+  const price = Number(
+    input.expectedSellingPrice !== undefined ? input.expectedSellingPrice : input.sellingPricePerKg
+  );
+
+  if (!Number.isFinite(harvested) || harvested < 0) {
+    errors.push({ field: 'harvestedQuantity', code: 'invalid_harvested', message: 'Harvested quantity must be a non-negative number.' });
+  }
+  if (!Number.isFinite(available) || available < 0) {
+    errors.push({ field: 'availableQuantity', code: 'invalid_available', message: 'Available quantity must be a non-negative number.' });
+  }
+  if (!Number.isFinite(committed) || committed < 0) {
+    errors.push({ field: 'committedQuantity', code: 'invalid_committed', message: 'Committed quantity must be a non-negative number.' });
+  }
+  if (
+    Number.isFinite(harvested) &&
+    Number.isFinite(available) &&
+    Number.isFinite(committed) &&
+    available + committed > harvested
+  ) {
+    errors.push({
+      field: 'availableQuantity',
+      code: 'available_plus_committed_exceeds_harvested',
+      message: 'Available quantity plus committed quantity cannot exceed harvested quantity.',
+    });
+  }
+  if (!Number.isFinite(price) || price < 0) {
+    errors.push({ field: 'expectedSellingPrice', code: 'invalid_price', message: 'Expected selling price must be non-negative.' });
+  }
+
+  if (
+    input.estimatedProductionCost !== null &&
+    input.estimatedProductionCost !== undefined &&
+    input.estimatedProductionCost !== ''
+  ) {
+    const prodCost = Number(input.estimatedProductionCost);
+    if (!Number.isFinite(prodCost) || prodCost < 0) {
+      errors.push({
+        field: 'estimatedProductionCost',
+        code: 'invalid_production_cost',
+        message: 'Estimated production cost cannot be negative.',
+      });
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
+}
+
 export const DEMO_HISTORICAL_BENCHMARKS = CROP_CATALOG.map((entry) => ({
   crop: entry.crop,
   indicativePricePerKg: entry.indicativePricePerKg,

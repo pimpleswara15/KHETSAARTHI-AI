@@ -83,7 +83,7 @@ export default function AuthLayout() {
             <Sprout className="h-5 w-5 text-[#F59E0B]" />
             <div>
               <p className="text-sm font-bold">KhetSaarthi AI</p>
-              <p className="text-[11px] text-[#D1FAE5]">{t('brand.tagline')}</p>
+              <p className="text-xs text-[#D1FAE5]">{t('brand.tagline')}</p>
             </div>
           </div>
         </div>

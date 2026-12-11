@@ -112,7 +112,7 @@ export default function FeaturesPage() {
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#0F1F18] leading-[1.12]">
               {t('featuresPage.heading')}
             </h1>
-            <p className="text-base text-[#94A3B8] leading-relaxed">
+            <p className="text-base text-[#64748B] leading-relaxed">
               {t('featuresPage.subheading')}
             </p>
           </div>
@@ -123,7 +123,7 @@ export default function FeaturesPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
                 {t('featuresPage.demoPickerTitle')}
               </p>
-              <p className="text-xs text-[#94A3B8] mt-0.5">{t('featuresPage.demoPickerNote')}</p>
+              <p className="text-xs text-[#64748B] mt-0.5">{t('featuresPage.demoPickerNote')}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {demoCropOptions.map((c) => (
@@ -158,7 +158,7 @@ export default function FeaturesPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-[#0F1F18]">{t('featuresPage.myFarmTitle')}</h2>
-                  <p className="text-xs text-[#94A3B8]">
+                  <p className="text-xs text-[#64748B]">
                     Single source of harvest truth feeding BachatAI & Buyer Opportunities
                   </p>
                 </div>
@@ -170,30 +170,30 @@ export default function FeaturesPage() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 text-xs">
               <div className="rounded-xl bg-[#F6F8F5] p-4">
-                <p className="text-[#94A3B8]">{t('ui.selectedCrop')}</p>
+                <p className="text-[#64748B]">{t('ui.selectedCrop')}</p>
                 <p className="mt-1 text-base font-bold text-[#0F1F18]">{selectedCrop.cropName}</p>
-                <p className="text-[#94A3B8]">{selectedCrop.category}</p>
+                <p className="text-[#64748B]">{selectedCrop.category}</p>
               </div>
               <div className="rounded-xl bg-[#F6F8F5] p-4">
-                <p className="text-[#94A3B8]">{t('ui.harvestDate')}</p>
+                <p className="text-[#64748B]">{t('ui.harvestDate')}</p>
                 <p className="mt-1 text-base font-bold text-[#0F1F18]">
                   {formatDate(selectedCrop.harvestDate)}
                 </p>
               </div>
               <div className="rounded-xl bg-[#F6F8F5] p-4">
-                <p className="text-[#94A3B8]">{t('ui.committedSold')}</p>
+                <p className="text-[#64748B]">{t('ui.committedSold')}</p>
                 <p className="mt-1 text-base font-bold text-[#0F1F18]">
                   {formatQuantity(selectedCrop.committedQtyKg || 0)}
                 </p>
               </div>
               <div className="rounded-xl bg-[#F6F8F5] p-4">
-                <p className="text-[#94A3B8]">{t('ui.availableUncommitted')}</p>
+                <p className="text-[#64748B]">{t('ui.availableUncommitted')}</p>
                 <p className="mt-1 text-base font-bold text-[#173F2A]">
                   {formatQuantity(selectedCrop.availableQtyKg)}
                 </p>
               </div>
               <div className="rounded-xl bg-[#F6F8F5] p-4 flex flex-col justify-between">
-                <p className="text-[#94A3B8]">{t('ui.targetPriceStatus')}</p>
+                <p className="text-[#64748B]">{t('ui.targetPriceStatus')}</p>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <span className="text-base font-bold text-[#0F1F18]">
                     {formatCurrency(selectedCrop.sellingPricePerKg)}/kg
@@ -209,7 +209,7 @@ export default function FeaturesPage() {
         <section className="rounded-2xl border border-[#F59E0B]/40 bg-white overflow-hidden shadow-[0_8px_28px_rgba(15,31,24,0.06)]">
           <div className="bg-[#0F1F18] text-white p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
                 {t('brand.poweredBy')} • Interactive Sample Walkthrough
               </span>
               <h2 className="mt-1 text-2xl font-bold text-white">{t('featuresPage.studioTitle')}</h2>
@@ -256,26 +256,26 @@ export default function FeaturesPage() {
                     <h3 className="text-lg font-bold text-[#0F1F18]">
                       Market Price Comparison — {marketMatch.crop}
                     </h3>
-                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#94A3B8]">
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
                       Demo Benchmark
                     </span>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2 text-xs">
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10">
-                      <p className="text-[#94A3B8]">{marketMatch.market}</p>
+                      <p className="text-[#64748B]">{marketMatch.market}</p>
                       <p className="mt-1 text-xl font-bold text-[#0F1F18]">
                         {formatCurrency(marketMatch.indicativePricePerKg)} / kg
                       </p>
-                      <p className="mt-1 text-[#94A3B8]">
+                      <p className="mt-1 text-[#64748B]">
                         Suggested Range: ₹{marketMatch.suggestedRange[0]}–₹{marketMatch.suggestedRange[1]}/kg
                       </p>
                     </div>
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10">
-                      <p className="text-[#94A3B8]">{t('ui.topDemoBuyerOffer')}</p>
+                      <p className="text-[#64748B]">{t('ui.topDemoBuyerOffer')}</p>
                       <p className="mt-1 text-xl font-bold text-[#173F2A]">
                         {formatCurrency(marketMatch.buyerOffers[0]?.offeredPrice || marketMatch.indicativePricePerKg)} / kg
                       </p>
-                      <p className="mt-1 text-[#94A3B8]">
+                      <p className="mt-1 text-[#64748B]">
                         {marketMatch.buyerOffers[0]?.buyerName}
                       </p>
                     </div>
@@ -293,7 +293,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3 text-xs">
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10">
-                      <p className="text-[#94A3B8]">{t('ui.uncommittedStock')}</p>
+                      <p className="text-[#64748B]">{t('ui.uncommittedStock')}</p>
                       <p className="mt-1 text-lg font-bold text-[#0F1F18]">
                         {formatQuantity(sampleSurplus.effectiveAvailable)}
                       </p>
@@ -305,13 +305,13 @@ export default function FeaturesPage() {
                       </p>
                     </div>
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10">
-                      <p className="text-[#94A3B8]">{t('ui.estValueAtRisk')}</p>
+                      <p className="text-[#64748B]">{t('ui.estValueAtRisk')}</p>
                       <p className="mt-1 text-lg font-bold text-[#173F2A]">
                         {formatCurrency(sampleSurplus.valueAtRisk)}
                       </p>
                     </div>
                   </div>
-                  <p className="text-xs text-[#94A3B8]">
+                  <p className="text-xs text-[#64748B]">
                     Formula: max(0, {sampleSurplus.effectiveAvailable} kg available −{' '}
                     {sampleSurplus.expectedDemand} kg sample demand) = {sampleSurplus.potentialSurplus} kg.
                   </p>
@@ -324,25 +324,25 @@ export default function FeaturesPage() {
                     <h3 className="text-lg font-bold text-[#0F1F18]">
                       7-Day Demand Estimation — {selectedCrop?.cropName}
                     </h3>
-                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#94A3B8]">
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
                       Demo Heuristic (Not Live ML)
                     </span>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3 text-xs">
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10">
-                      <p className="text-[#94A3B8]">{t('ui.estRegionalDemand')}</p>
+                      <p className="text-[#64748B]">{t('ui.estRegionalDemand')}</p>
                       <p className="mt-1 text-lg font-bold text-[#0F1F18]">
                         {formatQuantity(sampleDemand.estimatedDemand)}
                       </p>
                     </div>
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10">
-                      <p className="text-[#94A3B8]">{t('ui.recommendedToSell')}</p>
+                      <p className="text-[#64748B]">{t('ui.recommendedToSell')}</p>
                       <p className="mt-1 text-lg font-bold text-[#173F2A]">
                         {formatQuantity(sampleDemand.recommendedSellQty)}
                       </p>
                     </div>
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10">
-                      <p className="text-[#94A3B8]">{t('ui.potentialOversupply')}</p>
+                      <p className="text-[#64748B]">{t('ui.potentialOversupply')}</p>
                       <p className="mt-1 text-lg font-bold text-[#8A5A00]">
                         {formatQuantity(sampleDemand.potentialOversupply)}
                       </p>
@@ -359,14 +359,14 @@ export default function FeaturesPage() {
                   <div className="grid gap-3 sm:grid-cols-2 text-xs">
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10 space-y-1">
                       <p className="font-semibold text-[#0F1F18]">{t('ui.scenarioSellAllNow')}</p>
-                      <p className="text-[#94A3B8]">Gross: {formatCurrency(sampleSim.sellNow.grossRevenue)}</p>
+                      <p className="text-[#64748B]">Gross: {formatCurrency(sampleSim.sellNow.grossRevenue)}</p>
                       <p className="text-base font-bold text-[#173F2A]">
                         Est. Net: {formatCurrency(sampleSim.sellNow.netProfit)}
                       </p>
                     </div>
                     <div className="rounded-xl bg-white p-4 border border-[#F59E0B]/60 space-y-1">
                       <p className="font-semibold text-[#0F1F18]">Scenario B: Sell 65% @ +₹3/kg</p>
-                      <p className="text-[#94A3B8]">Gross: {formatCurrency(sampleSim.altOffer.grossRevenue)}</p>
+                      <p className="text-[#64748B]">Gross: {formatCurrency(sampleSim.altOffer.grossRevenue)}</p>
                       <p className="text-base font-bold text-[#F59E0B]">
                         Est. Net: {formatCurrency(sampleSim.altOffer.netProfit)}
                       </p>
@@ -380,13 +380,13 @@ export default function FeaturesPage() {
                   <h3 className="text-lg font-bold text-[#0F1F18]">{t('ui.profitSavingsInsightsDemo')}</h3>
                   <div className="grid gap-3 sm:grid-cols-2 text-xs">
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10">
-                      <p className="text-[#94A3B8]">{t('ui.totalRecordedRevenueDemo')}</p>
+                      <p className="text-[#64748B]">{t('ui.totalRecordedRevenueDemo')}</p>
                       <p className="mt-1 text-xl font-bold text-[#0F1F18]">
                         {formatCurrency(totalDemoRevenue)}
                       </p>
                     </div>
                     <div className="rounded-xl bg-white p-4 border border-[#0F1F18]/10">
-                      <p className="text-[#94A3B8]">{t('ui.estNetProfitDemo')}</p>
+                      <p className="text-[#64748B]">{t('ui.estNetProfitDemo')}</p>
                       <p className="mt-1 text-xl font-bold text-[#173F2A]">
                         {formatCurrency(totalDemoProfit)}
                       </p>
@@ -399,7 +399,7 @@ export default function FeaturesPage() {
                 <div className="space-y-3 text-xs">
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-bold text-[#0F1F18]">{t('ui.guidanceAssistant')}</h3>
-                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] text-[#94A3B8]">
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-xs text-[#64748B]">
                       Deterministic Demo Preview
                     </span>
                   </div>
@@ -414,7 +414,7 @@ export default function FeaturesPage() {
                 </div>
               )}
 
-              <p className="text-[11px] text-[#94A3B8] border-t border-[#0F1F18]/10 pt-3">
+              <p className="text-xs text-[#64748B] border-t border-[#0F1F18]/10 pt-3">
                 {t('common.estimateDisclaimer')}
               </p>
             </div>
@@ -430,7 +430,7 @@ export default function FeaturesPage() {
               </div>
               <div>
                 <h2 className="text-xl font-bold text-[#0F1F18]">{t('featuresPage.buyersTitle')}</h2>
-                <p className="text-xs text-[#94A3B8]">
+                <p className="text-xs text-[#64748B]">
                   Filter grocery shops and wholesale buyers by crop, location, and quantity — then track enquiries.
                 </p>
               </div>
@@ -449,7 +449,7 @@ export default function FeaturesPage() {
                     {b.businessType}
                   </span>
                 </div>
-                <p className="text-[#94A3B8]">{b.location} • {b.distanceHint}</p>
+                <p className="text-[#64748B]">{b.location} • {b.distanceHint}</p>
                 <p className="font-semibold text-[#0F1F18]">
                   Needs {formatQuantity(b.requiredQuantityKg)} • {b.indicativeOfferRange}
                 </p>
@@ -463,11 +463,11 @@ export default function FeaturesPage() {
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status="Pending" />
-              <span className="text-[#94A3B8]">→</span>
+              <span className="text-[#64748B]">→</span>
               <StatusBadge status="Accepted" />
-              <span className="text-[#94A3B8]">/</span>
+              <span className="text-[#64748B]">/</span>
               <StatusBadge status="Rejected" />
-              <span className="text-[#94A3B8]">→</span>
+              <span className="text-[#64748B]">→</span>
               <StatusBadge status="Completed" />
             </div>
           </div>

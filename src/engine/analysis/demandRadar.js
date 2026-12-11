@@ -159,3 +159,26 @@ export function analyzeDemandRadar(crops = [], buyerProfiles = []) {
       'Demand trends combine registered platform buyer interest with labelled historical demo benchmarks. They are decision aids, not guaranteed live market forecasts.',
   };
 }
+
+export function calculateDemandEstimate({
+  availableQty = 0,
+  baselineDailyDemand = 120,
+  periodDays = 7,
+  seasonalFactor = 1,
+} = {}) {
+  const available = Math.max(0, Number(availableQty) || 0);
+  const daily = Math.max(0, Number(baselineDailyDemand) || 0);
+  const days = Math.max(1, Number(periodDays) || 1);
+  const factor = Math.max(0, Number(seasonalFactor) || 0);
+  const estimatedDemand = Math.round(daily * days * factor);
+  const potentialOversupply = Math.max(0, available - estimatedDemand);
+  const recommendedSellQty = Math.min(available, estimatedDemand);
+
+  return {
+    estimatedDemand,
+    potentialOversupply,
+    recommendedSellQty,
+    coveragePercent:
+      available > 0 ? Math.min(100, Math.round((recommendedSellQty / available) * 100)) : 0,
+  };
+}

@@ -1,3 +1,4 @@
+import { addInr, multiplyInr, roundInr, subtractInr } from '../money.js';
 import { findCropBenchmark, normalizeCropRecord } from '../normalize.js';
 
 /**
@@ -34,7 +35,7 @@ export function detectProfitLeaks({
 
     const uncoveredKg = Math.max(0, crop.effectiveAvailableKg - buyerDemandKg);
     if (matchingBuyers.length === 0) {
-      const impact = Math.round(crop.effectiveAvailableKg * crop.unitPricePerKg);
+      const impact = multiplyInr(crop.effectiveAvailableKg, crop.unitPricePerKg);
       leaks.push({
         id: `leak-nobuyer-${crop.id}`,
         code: 'leak_no_buyers',
@@ -54,7 +55,7 @@ export function detectProfitLeaks({
         actionCode: 'split_lot_and_broaden_outreach',
       });
     } else if (uncoveredKg > 0 && uncoveredKg >= crop.effectiveAvailableKg * 0.25) {
-      const impact = Math.round(uncoveredKg * crop.unitPricePerKg);
+      const impact = multiplyInr(uncoveredKg, crop.unitPricePerKg);
       leaks.push({
         id: `leak-excess-${crop.id}`,
         code: 'leak_uncovered_excess',
@@ -76,8 +77,8 @@ export function detectProfitLeaks({
     }
 
     if (benchmark && crop.unitPricePerKg > 0 && crop.unitPricePerKg < benchmark.suggestedRange[0]) {
-      const gapPerKg = Number((benchmark.suggestedRange[0] - crop.unitPricePerKg).toFixed(2));
-      const potentialDiff = Math.round(gapPerKg * crop.effectiveAvailableKg);
+      const gapPerKg = subtractInr(benchmark.suggestedRange[0], crop.unitPricePerKg);
+      const potentialDiff = multiplyInr(gapPerKg, crop.effectiveAvailableKg);
       leaks.push({
         id: `leak-underprice-${crop.id}`,
         code: 'leak_underpriced',
@@ -98,7 +99,7 @@ export function detectProfitLeaks({
 
   const activeLotsCount = crops.filter((c) => normalizeCropRecord(c).effectiveAvailableKg > 0).length;
   if (dailyHolding > 0 && activeLotsCount > 0) {
-    const assumedHoldingDrag = Math.round(dailyHolding * holdDays);
+    const assumedHoldingDrag = multiplyInr(dailyHolding, holdDays);
     leaks.push({
       id: 'leak-holding-cost',
       code: 'leak_holding_cost',
@@ -117,7 +118,7 @@ export function detectProfitLeaks({
   }
 
   const totalCalculableExposure = leaks.reduce(
-    (sum, item) => sum + (item.estimatedFinancialImpact || 0),
+    (sum, item) => addInr(sum, item.estimatedFinancialImpact || 0),
     0
   );
 

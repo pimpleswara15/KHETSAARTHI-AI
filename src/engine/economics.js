@@ -1,13 +1,22 @@
 import { getShelfLife, findCropCatalogEntry } from './cropCatalog.js';
 import { getReferencePrice, getSnapshotOffers, snapshotMeta } from './market.js';
-import { estimateFreight, planTempoPool, TRANSPORT_ASSUMPTIONS } from './logistics.js';
+import { estimateFreight, TRANSPORT_ASSUMPTIONS } from './logistics.js';
 import { daysSinceHarvest } from './normalize.js';
+import { projectSpoilage } from './shelfLifeEngine.js';
+import { optimizeSplitAllocation } from './splitOptimizer.js';
+import { recommendSellingStrategy } from './recommendationRules.js';
+import {
+  addInr,
+  multiplyInr,
+  perKgInr,
+  percentOfInr,
+  roundInr,
+  subtractInr,
+} from './money.js';
 
 /**
- * Shared money math for the three selling paths.
- * Every assumption is explicit and returned with the result. No profit number
- * is hardcoded; all figures derive from recorded quantity, dated benchmark and
- * seeded buyer offers.
+ * Shared Three-Path P&L Engine for Mandi, Direct Buyer, and Split Selling.
+ * Uses integer-paise INR math via money.js and never claims guaranteed earnings.
  */
 
 export const ECONOMICS_ASSUMPTIONS = Object.freeze({
@@ -20,68 +29,28 @@ export const ECONOMICS_ASSUMPTIONS = Object.freeze({
     'Path comparisons are planning estimates. They use a dated demo benchmark and seeded demo buyer offers, not live mandi prices or confirmed orders.',
 });
 
-function roundMoney(value) {
-  return Math.round((Number(value) || 0) * 100) / 100;
-}
+export { projectSpoilage };
 
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
-
-export function projectSpoilage({
-  cropName,
-  category,
-  ageDays = 0,
-  horizonDays = 0,
-  referenceDate,
-  harvestDate,
-  storage = 'ambient',
-} = {}) {
-  const shelf = getShelfLife(cropName, category);
-  const age =
-    Number.isFinite(Number(ageDays)) && Number(ageDays) >= 0
-      ? Number(ageDays)
-      : daysSinceHarvest(harvestDate, referenceDate);
-
-  const effectiveDays = Math.max(
-    0,
-    age + Math.max(0, Number(horizonDays) || 0) - shelf.graceDays
-  );
-  const storageFactor = storage === 'cold' ? 0.35 : 1;
-  const lossFraction = clamp(
-    shelf.dailyLossRate * effectiveDays * storageFactor,
-    0,
-    shelf.maxLossFraction
-  );
-
-  return {
-    tier: shelf.tier,
-    shelfLifeDays: shelf.shelfLifeDays,
-    optimumSellDays: shelf.optimumSellDays,
-    ageDays: age,
-    horizonDays: Math.max(0, Number(horizonDays) || 0),
-    lossFraction: Math.round(lossFraction * 1000) / 1000,
-    lossPercent: Math.round(lossFraction * 100),
-    storage,
-    sourceCode: 'spoilage_linear_estimate',
-    sourceLabel:
-      'Estimated post-harvest loss from crop perishability tier and days since harvest — not a guaranteed spoilage date.',
-  };
-}
-
-function emptyPath(id, label, reasonCode) {
+function emptyPath(id, label, reasonCode, productionCost = 0) {
+  const prodCost = roundInr(productionCost);
   return {
     id,
     label,
     available: false,
     reasonCode,
     grossRevenue: 0,
+    productionCost: prodCost,
+    transportCost: 0,
+    sellingExpenses: 0,
     deductions: 0,
     netRevenue: 0,
-    netAfterProduction: 0,
+    netProceeds: roundInr(-prodCost),
+    netAfterProduction: roundInr(-prodCost),
     soldKg: 0,
     spoilageLossKg: 0,
+    perKgRealization: 0,
     unitNetPerKg: 0,
+    differenceVsMandi: 0,
     notes: [],
   };
 }
@@ -95,61 +64,83 @@ export function evaluateSellingPaths({
   farmerLocation = '',
   referenceDate = new Date(),
   location = '',
+  storage = 'ambient',
 } = {}) {
-  const qty = Math.max(0, Number(crop?.effectiveAvailableKg) || 0);
+  const rawAvail = Math.max(0, Number(crop?.effectiveAvailableKg ?? crop?.availableQtyKg) || 0);
+  const harvestedKg =
+    crop?.harvestedKg !== undefined ? Math.max(0, Number(crop.harvestedKg) || 0) : null;
+  const committedKg = Math.max(0, Number(crop?.committedKg) || 0);
+  const qty =
+    harvestedKg !== null && harvestedKg > 0
+      ? Math.min(rawAvail, Math.max(0, harvestedKg - committedKg))
+      : rawAvail;
+
   const ageDays = daysSinceHarvest(crop?.harvestDate, referenceDate);
   const spoilage = projectSpoilage({
     cropName: crop?.cropName,
     category: crop?.category,
     ageDays,
+    storage,
   });
   const sellableRatio = 1 - spoilage.lossFraction;
   const sellableKg = qty * sellableRatio;
 
   const reference = getReferencePrice(crop?.cropName, location || farmerLocation);
-  const fallbackPrice = Math.max(0, Number(crop?.unitPricePerKg) || 0);
+  const fallbackPrice = Math.max(0, Number(crop?.unitPricePerKg ?? crop?.sellingPricePerKg) || 0);
   const mandiPrice = reference?.pricePerKg || fallbackPrice;
-  const productionCost = Math.max(0, Number(crop?.estimatedProductionCost) || 0);
+  const productionCost = roundInr(Math.max(0, Number(crop?.estimatedProductionCost) || 0));
   const farm = farmerLocation || location;
   const localFreight = estimateFreight({ from: farm, to: farm, quantityKg: qty });
 
   const commissionPercent = ECONOMICS_ASSUMPTIONS.commissionPercent;
   const packagingPerKg = ECONOMICS_ASSUMPTIONS.packagingCostPerKg;
 
-  const mandiGross = mandiPrice * sellableKg;
-  const mandiCommission = mandiGross * (commissionPercent / 100);
-  const mandiNet = mandiGross - mandiCommission - localFreight.totalCost;
+  // Path A: Mandi / local wholesale
+  const mandiGross = multiplyInr(sellableKg, mandiPrice);
+  const mandiCommission = percentOfInr(mandiGross, commissionPercent);
+  const mandiTransport = roundInr(localFreight.totalCost);
+  const mandiSellingExpenses = roundInr(mandiCommission);
+  const mandiDeductions = addInr(mandiSellingExpenses, mandiTransport);
+  const mandiNet = subtractInr(mandiGross, mandiDeductions);
+  const mandiNetProceeds = subtractInr(mandiNet, productionCost);
+  const mandiPerKg = perKgInr(mandiNet, sellableKg);
 
   const paths = {
     mandi: {
       id: 'mandi',
       label: 'Mandi / local wholesale',
       available: mandiPrice > 0 && qty > 0,
-      pricePerKg: roundMoney(mandiPrice),
-      grossRevenue: roundMoney(mandiGross),
-      deductions: roundMoney(mandiCommission + localFreight.totalCost),
+      pricePerKg: roundInr(mandiPrice),
+      grossRevenue: mandiGross,
+      productionCost,
+      transportCost: mandiTransport,
+      sellingExpenses: mandiSellingExpenses,
+      deductions: mandiDeductions,
       deductionLines: [
         {
           code: 'mandi_commission',
-          amount: roundMoney(mandiCommission),
+          amount: mandiCommission,
           note: `${commissionPercent}% commission assumption`,
         },
         {
           code: 'local_transport',
-          amount: roundMoney(localFreight.totalCost),
+          amount: mandiTransport,
           note: `${localFreight.distanceKm} km local haul`,
         },
       ],
-      netRevenue: roundMoney(mandiNet),
-      netAfterProduction: roundMoney(mandiNet - productionCost),
+      netRevenue: mandiNet,
+      netProceeds: mandiNetProceeds,
+      netAfterProduction: mandiNetProceeds,
       soldKg: Math.round(sellableKg),
       spoilageLossKg: Math.round(qty - sellableKg),
-      unitNetPerKg: sellableKg > 0 ? roundMoney(mandiNet / sellableKg) : 0,
+      perKgRealization: mandiPerKg,
+      unitNetPerKg: mandiPerKg,
+      differenceVsMandi: 0,
       sourceCode: reference?.sourceCode || 'farmer_asking_price',
       notes: ['Mandi rate is the dated demo benchmark, not a live quote.'],
     },
-    direct: emptyPath('direct', 'Direct to buyer', 'no_buyer_offer'),
-    split: emptyPath('split', 'Split across buyers + mandi', 'fewer_than_two_offers'),
+    direct: emptyPath('direct', 'Direct to buyer', 'no_buyer_offer', productionCost),
+    split: emptyPath('split', 'Split across buyers + mandi', 'fewer_than_two_offers', productionCost),
   };
 
   const offers = (Array.isArray(buyerOffers) ? buyerOffers : [])
@@ -168,7 +159,7 @@ export function evaluateSellingPaths({
         price,
         capacity,
         pickup,
-        deliveryCost: pickup ? 0 : delivery.totalCost,
+        deliveryCost: pickup ? 0 : roundInr(delivery.totalCost),
         freightPerKg,
         effectiveUnit: price - freightPerKg - packagingPerKg,
       };
@@ -176,24 +167,35 @@ export function evaluateSellingPaths({
     .filter((offer) => offer.price > 0 && offer.capacity > 0)
     .sort((a, b) => b.effectiveUnit - a.effectiveUnit);
 
+  let splitOptimization = null;
+
   if (offers.length > 0 && qty > 0) {
+    // Path B: Direct to best buyer (+ mandi remainder if stock exceeds single buyer capacity)
     const bestOffer = offers[0];
     const directPhysical = Math.min(qty, bestOffer.capacity);
     const directSold = directPhysical * sellableRatio;
-    const remainderPhysical = qty - directPhysical;
+    const remainderPhysical = Math.max(0, qty - directPhysical);
     const remainderSold = remainderPhysical * sellableRatio;
 
-    const directGross = directSold * bestOffer.price + remainderSold * mandiPrice;
-    const packaging = directSold * packagingPerKg;
-    const remainderCommission = remainderSold * mandiPrice * (commissionPercent / 100);
-    const remainderFreight = estimateFreight({
-      from: farm,
-      to: farm,
-      quantityKg: remainderPhysical,
-    });
+    const directBuyerGross = multiplyInr(directSold, bestOffer.price);
+    const remainderMandiGross = multiplyInr(remainderSold, mandiPrice);
+    const directGross = addInr(directBuyerGross, remainderMandiGross);
+
+    const packaging = multiplyInr(directSold, packagingPerKg);
+    const remainderCommission = percentOfInr(remainderMandiGross, commissionPercent);
+    const directSellingExpenses = addInr(packaging, remainderCommission);
+
+    const remainderFreight =
+      remainderPhysical > 0
+        ? estimateFreight({ from: farm, to: farm, quantityKg: remainderPhysical })
+        : { totalCost: 0 };
     const directDelivery = bestOffer.pickup ? 0 : bestOffer.deliveryCost;
-    const directNet =
-      directGross - packaging - remainderCommission - remainderFreight.totalCost - directDelivery;
+    const directTransportCost = addInr(remainderFreight.totalCost, directDelivery);
+    const directDeductions = addInr(directSellingExpenses, directTransportCost);
+    const directNet = subtractInr(directGross, directDeductions);
+    const directNetProceeds = subtractInr(directNet, productionCost);
+    const directSoldTotal = directSold + remainderSold;
+    const directPerKg = perKgInr(directNet, directSoldTotal);
 
     paths.direct = {
       id: 'direct',
@@ -201,32 +203,36 @@ export function evaluateSellingPaths({
       available: true,
       buyerName: bestOffer.buyerName,
       buyerLocation: bestOffer.location,
-      pricePerKg: roundMoney(bestOffer.price),
-      grossRevenue: roundMoney(directGross),
-      deductions: roundMoney(
-        packaging + remainderCommission + remainderFreight.totalCost + directDelivery
-      ),
+      pricePerKg: roundInr(bestOffer.price),
+      grossRevenue: directGross,
+      productionCost,
+      transportCost: directTransportCost,
+      sellingExpenses: directSellingExpenses,
+      deductions: directDeductions,
       deductionLines: [
-        { code: 'buyer_packaging', amount: roundMoney(packaging), note: 'Sorting/packaging assumption' },
+        { code: 'buyer_packaging', amount: packaging, note: 'Sorting/packaging assumption' },
         {
           code: 'mandi_commission_remainder',
-          amount: roundMoney(remainderCommission),
+          amount: remainderCommission,
           note: 'Commission on any remainder sold in mandi',
         },
         {
           code: 'local_transport_remainder',
-          amount: roundMoney(remainderFreight.totalCost),
+          amount: roundInr(remainderFreight.totalCost),
           note: 'Local haul for the remainder',
         },
         ...(directDelivery > 0
-          ? [{ code: 'buyer_delivery', amount: roundMoney(directDelivery), note: 'Corridor freight if you deliver' }]
+          ? [{ code: 'buyer_delivery', amount: roundInr(directDelivery), note: 'Corridor freight if you deliver' }]
           : []),
       ],
-      netRevenue: roundMoney(directNet),
-      netAfterProduction: roundMoney(directNet - productionCost),
-      soldKg: Math.round(directSold + remainderSold),
-      spoilageLossKg: Math.round(qty - (directSold + remainderSold)),
-      unitNetPerKg: sellableKg > 0 ? roundMoney(directNet / sellableKg) : 0,
+      netRevenue: directNet,
+      netProceeds: directNetProceeds,
+      netAfterProduction: directNetProceeds,
+      soldKg: Math.round(directSoldTotal),
+      spoilageLossKg: Math.round(qty - directSoldTotal),
+      perKgRealization: directPerKg,
+      unitNetPerKg: directPerKg,
+      differenceVsMandi: subtractInr(directNet, mandiNet),
       directQtyKg: Math.round(directPhysical),
       remainderQtyKg: Math.round(remainderPhysical),
       buyerPickup: bestOffer.pickup,
@@ -239,76 +245,53 @@ export function evaluateSellingPaths({
       ],
     };
 
-    if (offers.length >= 2) {
-      let remaining = qty;
-      const allocations = [];
-      for (const offer of offers) {
-        if (remaining <= 0) break;
-        const take = Math.min(remaining, offer.capacity);
-        if (take <= 0) continue;
-        allocations.push({ ...offer, takeKg: take });
-        remaining -= take;
-      }
-      const splitSold = allocations.reduce((sum, a) => sum + a.takeKg * sellableRatio, 0);
-      const remainderPhysical = Math.max(0, remaining);
-      const remainderSold = remainderPhysical * sellableRatio;
-      const splitGross =
-        allocations.reduce((sum, a) => sum + a.takeKg * sellableRatio * a.price, 0) +
-        remainderSold * mandiPrice;
-      const packaging = splitSold * packagingPerKg;
-      const delivery = allocations.reduce((sum, a) => sum + a.deliveryCost, 0);
-      const remainderCommission = remainderSold * mandiPrice * (commissionPercent / 100);
-      const remainderFreight = estimateFreight({
-        from: farm,
-        to: farm,
-        quantityKg: remainderPhysical,
-      });
-      const splitNet =
-        splitGross - packaging - delivery - remainderCommission - remainderFreight.totalCost;
+    // Path C: Multi-buyer split optimization via splitOptimizer.js
+    splitOptimization = optimizeSplitAllocation({
+      availableKg: qty,
+      harvestedKg,
+      committedKg,
+      sellableRatio,
+      offers,
+      mandiPricePerKg: mandiPrice,
+      commissionPercent,
+      packagingCostPerKg: packagingPerKg,
+      productionCost,
+      farmLocation: farm,
+    });
 
-      const corridors = allocations
-        .filter((a) => !a.pickup)
-        .map((a) => ({ from: farm, to: a.location, quantityKg: a.takeKg }));
-      const pooled = corridors.length >= 2 ? planTempoPool(corridors) : [];
-
+    if (offers.length >= 2 && splitOptimization.bestMultiBuyerSplit) {
+      const splitWin = splitOptimization.bestMultiBuyerSplit;
+      const splitDiff = subtractInr(splitWin.netRevenue, mandiNet);
       paths.split = {
         id: 'split',
         label: 'Split across buyers + mandi',
         available: true,
-        allocations: allocations.map((a) => ({
-          buyerName: a.buyerName,
-          pricePerKg: roundMoney(a.price),
-          takeKg: Math.round(a.takeKg),
-          location: a.location,
-          pickup: a.pickup,
-        })),
-        remainderMandiKg: Math.round(remainderPhysical),
-        grossRevenue: roundMoney(splitGross),
-        deductions: roundMoney(
-          packaging + delivery + remainderCommission + remainderFreight.totalCost
-        ),
+        strategyId: splitWin.strategyId,
+        strategyLabel: splitWin.strategyLabel,
+        allocations: splitWin.allocations,
+        remainderMandiKg: splitWin.remainderMandiKg,
+        grossRevenue: splitWin.grossRevenue,
+        productionCost: splitWin.productionCost,
+        transportCost: splitWin.transportCost,
+        sellingExpenses: splitWin.sellingExpenses,
+        deductions: splitWin.deductions,
         deductionLines: [
-          { code: 'buyer_packaging', amount: roundMoney(packaging), note: 'Sorting/packaging assumption' },
-          { code: 'buyer_delivery', amount: roundMoney(delivery), note: 'Corridor freight for delivery lots' },
-          {
-            code: 'mandi_commission_remainder',
-            amount: roundMoney(remainderCommission),
-            note: 'Commission on mandi remainder',
-          },
-          {
-            code: 'local_transport_remainder',
-            amount: roundMoney(remainderFreight.totalCost),
-            note: 'Local haul for the remainder',
-          },
+          { code: 'buyer_packaging_and_commission', amount: splitWin.sellingExpenses, note: 'Sorting/packaging + remainder mandi commission' },
+          { code: 'split_transport', amount: splitWin.transportCost, note: 'Delivery + remainder local haul' },
         ],
-        netRevenue: roundMoney(splitNet),
-        netAfterProduction: roundMoney(splitNet - productionCost),
-        soldKg: Math.round(splitSold + remainderSold),
-        spoilageLossKg: Math.round(qty - (splitSold + remainderSold)),
-        unitNetPerKg: sellableKg > 0 ? roundMoney(splitNet / sellableKg) : 0,
-        tempoPool: pooled,
+        netRevenue: splitWin.netRevenue,
+        netProceeds: splitWin.netProceeds,
+        netAfterProduction: splitWin.netProceeds,
+        soldKg: splitWin.soldKg,
+        spoilageLossKg: splitWin.spoilageLossKg,
+        perKgRealization: splitWin.perKgRealization,
+        unitNetPerKg: splitWin.perKgRealization,
+        differenceVsMandi: splitDiff,
+        tempoPool: splitWin.tempoPool,
         sourceCode: 'demo_buyer_offers',
-        notes: ['Greedy allocation by best net unit price; no order is reserved automatically.'],
+        notes: [
+          `Selected ${splitWin.strategyLabel} (${splitOptimization.candidatesEvaluated} candidate allocations compared; harvest ceiling respected).`,
+        ],
       };
     }
   }
@@ -317,13 +300,23 @@ export function evaluateSellingPaths({
     .filter((path) => path.available)
     .sort((a, b) => b.netRevenue - a.netRevenue);
   const best = ranked[0] || paths.mandi;
-  const savingsVsMandi = roundMoney(best.netRevenue - paths.mandi.netRevenue);
+  const savingsVsMandi = subtractInr(best.netRevenue, paths.mandi.netRevenue);
 
-  let recommendationCode = 'sell_mandi';
-  if (best.id === 'direct') recommendationCode = 'sell_direct';
-  else if (best.id === 'split') recommendationCode = 'split_lots';
-  if (offers.length === 0) recommendationCode = 'find_buyers_first';
-  if (ageDays >= spoilage.shelfLifeDays) recommendationCode = 'sell_immediately';
+  const assumptions = [
+    `Mandi commission ${commissionPercent}% and local haul included.`,
+    `Packaging ₹${packagingPerKg}/kg for buyer lots.`,
+    'Direct offers are seeded demo offers assumed to be farm-gate unless marked otherwise.',
+    'The same estimated spoilage is applied to every path so the comparison is like-for-like.',
+  ];
+
+  const recommendation = recommendSellingStrategy({
+    cropName: crop?.cropName || '',
+    paths,
+    offersCount: offers.length,
+    ageDays,
+    shelfLifeDays: spoilage.shelfLifeDays,
+    assumptions,
+  });
 
   return {
     cropId: crop?.id || '',
@@ -344,21 +337,21 @@ export function evaluateSellingPaths({
         }
       : null,
     paths,
+    splitOptimization,
     bestPathId: best.id,
     bestPathLabel: best.label,
     bestNetRevenue: best.netRevenue,
+    bestNetProceeds: best.netProceeds,
     savingsVsMandi,
+    differenceInEarningsVsMandi: savingsVsMandi,
     savingsPercent:
       paths.mandi.netRevenue > 0
         ? Math.round((savingsVsMandi / paths.mandi.netRevenue) * 1000) / 10
         : 0,
-    recommendationCode,
-    assumptions: [
-      `Mandi commission ${commissionPercent}% and local haul included.`,
-      `Packaging ₹${packagingPerKg}/kg for buyer lots.`,
-      'Direct offers are seeded demo offers assumed to be farm-gate unless marked otherwise.',
-      'The same estimated spoilage is applied to every path so the comparison is like-for-like.',
-    ],
+    recommendationCode: recommendation.recommendationCode,
+    recommendation,
+    assumptions,
+    isGuaranteed: false,
     disclaimer: ECONOMICS_ASSUMPTIONS.disclaimer,
     sourceCode: ECONOMICS_ASSUMPTIONS.sourceCode,
     isLive: false,
@@ -402,7 +395,7 @@ export function buildSellingPlan({
   const summary = plans.reduce(
     (acc, plan) => ({
       totalAvailableKg: acc.totalAvailableKg + plan.availableKg,
-      totalSavingsVsMandi: roundMoney(acc.totalSavingsVsMandi + plan.savingsVsMandi),
+      totalSavingsVsMandi: addInr(acc.totalSavingsVsMandi, plan.savingsVsMandi),
       directRecommended: acc.directRecommended + (plan.bestPathId === 'direct' ? 1 : 0),
       splitRecommended: acc.splitRecommended + (plan.bestPathId === 'split' ? 1 : 0),
       mandiRecommended: acc.mandiRecommended + (plan.bestPathId === 'mandi' ? 1 : 0),
@@ -426,4 +419,4 @@ export function buildSellingPlan({
   };
 }
 
-export { findCropCatalogEntry };
+export { findCropCatalogEntry, getShelfLife };

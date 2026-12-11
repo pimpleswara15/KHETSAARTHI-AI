@@ -19,7 +19,7 @@ export default function Footer() {
               </div>
               <div>
                 <p className="text-sm font-bold text-[#173f2a]">KhetSaarthi AI</p>
-                <p className="text-[11px] font-medium text-[#b45309]">{t('brand.poweredBy')}</p>
+                <p className="text-xs font-medium text-[#b45309]">{t('brand.poweredBy')}</p>
               </div>
             </div>
             <p className="mt-3 text-xs text-[#173f2a]/70 leading-relaxed">

@@ -1,8 +1,10 @@
+import { addInr, multiplyInr, roundInr, subtractInr } from '../money.js';
+
 /**
  * Smart Price Simulator (4 scenarios) and What-If Selling Lab.
  *
  * Waiting/discount scenarios require user-editable assumptions and never claim
- * to predict guaranteed future prices.
+ * to predict guaranteed future prices. Uses INR paise precision via money.js.
  */
 
 function computeScenarioResult({
@@ -20,9 +22,9 @@ function computeScenarioResult({
   assumptionCode,
 }) {
   const soldQtyKg = Math.max(0, availableQtyKg - Math.min(availableQtyKg, unsoldQtyKg));
-  const expectedGrossRevenue = Math.round(soldQtyKg * proposedPricePerKg);
-  const estimatedCosts = Math.round(productionCost + transportCost + additionalHoldingCost);
-  const estimatedNetRevenue = expectedGrossRevenue - estimatedCosts;
+  const expectedGrossRevenue = multiplyInr(soldQtyKg, proposedPricePerKg);
+  const estimatedCosts = addInr(productionCost, transportCost, additionalHoldingCost);
+  const estimatedNetRevenue = subtractInr(expectedGrossRevenue, estimatedCosts);
 
   return {
     id,
@@ -31,11 +33,11 @@ function computeScenarioResult({
     availableQtyKg,
     soldQtyKg: Math.round(soldQtyKg),
     unsoldQtyKg: Math.round(Math.min(availableQtyKg, unsoldQtyKg)),
-    sellingPricePerKg: Number(proposedPricePerKg.toFixed(2)),
-    askingPricePerKg: Number(askingPricePerKg.toFixed(2)),
+    sellingPricePerKg: roundInr(proposedPricePerKg),
+    askingPricePerKg: roundInr(askingPricePerKg),
     expectedGrossRevenue,
     estimatedCosts,
-    additionalHoldingCost: Math.round(additionalHoldingCost),
+    additionalHoldingCost: roundInr(additionalHoldingCost),
     estimatedNetRevenue,
     assumptionNote,
     assumptionCode,
@@ -154,10 +156,10 @@ export function simulateSellingScenarios(input = {}) {
   });
 
   const scenarios = [scenarioA, scenarioB, scenarioC, scenarioD].map((s) => {
-    const netDifferenceVsNow = s.estimatedNetRevenue - scenarioA.estimatedNetRevenue;
+    const netDifferenceVsNow = subtractInr(s.estimatedNetRevenue, scenarioA.estimatedNetRevenue);
     return {
       ...s,
-      revenueDifferenceVsNow: s.expectedGrossRevenue - scenarioA.expectedGrossRevenue,
+      revenueDifferenceVsNow: subtractInr(s.expectedGrossRevenue, scenarioA.expectedGrossRevenue),
       potentialGainOrLossVsNow: netDifferenceVsNow,
       outcomeTag:
         netDifferenceVsNow > 0
@@ -214,8 +216,8 @@ export function runWhatIfLab(input = {}) {
 
   const beforeSoldKg = Math.round((availableQtyKg * currentSellSharePercent) / 100);
   const beforeUnsoldKg = Math.max(0, availableQtyKg - beforeSoldKg);
-  const beforeGrossRevenue = Math.round(beforeSoldKg * currentPricePerKg);
-  const beforeNetRevenue = Math.round(beforeGrossRevenue - productionCost - transportCost);
+  const beforeGrossRevenue = multiplyInr(beforeSoldKg, currentPricePerKg);
+  const beforeNetRevenue = subtractInr(beforeGrossRevenue, productionCost, transportCost);
 
   const outreachBoostPercent = Math.min(
     25,
@@ -224,13 +226,16 @@ export function runWhatIfLab(input = {}) {
   const effectiveAfterShare = Math.min(100, targetSellSharePercent + outreachBoostPercent);
 
   const adjustedPrice = currentPricePerKg * (1 + priceChangePercent / 100);
-  const afterPricePerKg = Number((adjustedPrice * (1 - bulkDiscountPercent / 100)).toFixed(2));
+  const afterPricePerKg = roundInr(adjustedPrice * (1 - bulkDiscountPercent / 100));
   const afterSoldKg = Math.round((availableQtyKg * effectiveAfterShare) / 100);
   const afterUnsoldKg = Math.max(0, availableQtyKg - afterSoldKg);
   const extraSplitPackagingCost = splitLotsCount > 1 ? (splitLotsCount - 1) * 150 : 0;
-  const afterGrossRevenue = Math.round(afterSoldKg * afterPricePerKg);
-  const afterNetRevenue = Math.round(
-    afterGrossRevenue - productionCost - transportCost - extraSplitPackagingCost
+  const afterGrossRevenue = multiplyInr(afterSoldKg, afterPricePerKg);
+  const afterNetRevenue = subtractInr(
+    afterGrossRevenue,
+    productionCost,
+    transportCost,
+    extraSplitPackagingCost
   );
 
   return {
@@ -242,7 +247,7 @@ export function runWhatIfLab(input = {}) {
       sellSharePercent: currentSellSharePercent,
       soldQtyKg: beforeSoldKg,
       unsoldQtyKg: beforeUnsoldKg,
-      effectivePricePerKg: Number(currentPricePerKg.toFixed(2)),
+      effectivePricePerKg: roundInr(currentPricePerKg),
       grossRevenue: beforeGrossRevenue,
       netRevenue: beforeNetRevenue,
     },
@@ -256,8 +261,8 @@ export function runWhatIfLab(input = {}) {
       netRevenue: afterNetRevenue,
     },
     delta: {
-      revenueChange: afterGrossRevenue - beforeGrossRevenue,
-      netRevenueChange: afterNetRevenue - beforeNetRevenue,
+      revenueChange: subtractInr(afterGrossRevenue, beforeGrossRevenue),
+      netRevenueChange: subtractInr(afterNetRevenue, beforeNetRevenue),
       unsoldReductionKg: beforeUnsoldKg - afterUnsoldKg,
     },
     explanation: `Splitting ${availableQtyKg} kg into ${splitLotsCount} lot(s) (~${

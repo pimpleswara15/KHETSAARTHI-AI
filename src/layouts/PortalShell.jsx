@@ -43,13 +43,13 @@ export default function PortalShell({
             </button>
             <div className="flex items-center gap-2">
               <span
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold border ${
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold border ${
                   isAuthenticated
                     ? 'bg-[#d1fae5]/70 border-[#173f2a]/25 text-[#173f2a]'
                     : 'bg-[#fef3c7] border-[#f59e0b]/45 text-[#7c2d12]'
                 }`}
               >
-                {isAuthenticated ? t('common.authenticatedSession') : t('common.demoBadge')}
+                {isAuthenticated ? t('common.authenticatedSession') : t('common.demoSession')}
               </span>
               {userDisplayName && (
                 <span className="hidden sm:inline text-sm font-medium text-[#0f1f18]/75">
@@ -71,7 +71,7 @@ export default function PortalShell({
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#f59e0b] px-1 text-[10px] font-bold text-[#0f1f18]">
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#f59e0b] px-1 text-xs font-bold text-[#0f1f18]">
                     {unreadCount}
                   </span>
                 )}
@@ -100,7 +100,7 @@ export default function PortalShell({
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-[10.5px] font-medium leading-none transition-colors ${
+                    `flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-medium leading-none transition-colors ${
                       isActive ? 'text-[#059669]' : 'text-[#64748b] hover:text-[#173f2a]'
                     }`
                   }
@@ -117,12 +117,12 @@ export default function PortalShell({
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-[10.5px] font-medium leading-none text-[#64748b] hover:text-[#173f2a]"
+              className="relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-medium leading-none text-[#64748b] hover:text-[#173f2a]"
             >
               <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
               <span>{t('common.more')}</span>
               {unreadCount > 0 && (
-                <span className="absolute right-4 top-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#f59e0b] px-1 text-[10px] font-bold text-[#0f1f18]">
+                <span className="absolute right-4 top-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#f59e0b] px-1 text-xs font-bold text-[#0f1f18]">
                   {unreadCount}
                 </span>
               )}

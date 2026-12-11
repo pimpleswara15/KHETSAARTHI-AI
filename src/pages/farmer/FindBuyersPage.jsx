@@ -206,7 +206,7 @@ export default function FindBuyersPage() {
                           </div>
                         </div>
                         {matchedCropLot && (
-                          <span className="rounded-full bg-[#D1FAE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#173F2A]">
+                          <span className="rounded-full bg-[#D1FAE5] px-2.5 py-0.5 text-xs font-semibold text-[#173F2A]">
                             Matches {matchedCropLot.cropName}
                           </span>
                         )}

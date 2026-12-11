@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Edit2, Eye, Plus, ShieldCheck, Trash2, User } from 'lucide-react';
+import { BadgeCheck, Edit2, Eye, Plus, ShieldCheck, Trash2, User } from 'lucide-react';
 import { CROP_CATEGORIES, CROP_STATUSES } from '../../data/demoCrops';
 import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
@@ -15,6 +15,7 @@ import ConfirmModal from '../../components/common/ConfirmModal';
 import FormField from '../../components/common/FormField';
 import LoadingState from '../../components/common/LoadingState';
 import ErrorState from '../../components/common/ErrorState';
+import QualityPassport from '../../components/farmer/QualityPassport';
 
 const UNITS = ['kg', 'quintal', 'tonne'];
 
@@ -58,6 +59,7 @@ export default function MyFarmPage() {
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [editingCropId, setEditingCropId] = useState(null);
   const [viewingCrop, setViewingCrop] = useState(null);
+  const [passportCrop, setPassportCrop] = useState(null);
   const [cropToDelete, setCropToDelete] = useState(null);
   const [cropForm, setCropForm] = useState(EMPTY_CROP);
   const [cropError, setCropError] = useState('');
@@ -199,7 +201,7 @@ export default function MyFarmPage() {
       render: (r) => (
         <div>
           <p className="font-semibold text-[#0F1F18]">{r.cropName}</p>
-          <p className="text-xs text-[#94A3B8]">{r.category}</p>
+          <p className="text-xs text-[#64748B]">{r.category}</p>
         </div>
       ),
     },
@@ -248,19 +250,28 @@ export default function MyFarmPage() {
       label: t('common.actions'),
       align: 'right',
       render: (r) => (
-        <div className="inline-flex items-center gap-1.5">
+        <div className="inline-flex items-center gap-1">
           <button
             type="button"
             onClick={() => setViewingCrop(r)}
-            className="rounded-lg p-1.5 text-[#0F1F18]/70 hover:bg-[#F6F8F5] hover:text-[#0F1F18]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#0F1F18]/70 hover:bg-[#F6F8F5] hover:text-[#0F1F18]"
             aria-label={`View ${r.cropName}`}
           >
             <Eye className="h-4 w-4" />
           </button>
           <button
             type="button"
+            onClick={() => setPassportCrop(r)}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#173F2A] hover:bg-[#D1FAE5]/50"
+            aria-label={`${t('farmerDashboard.openPassport')} — ${r.cropName}`}
+            title={t('farmerDashboard.openPassport')}
+          >
+            <BadgeCheck className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
             onClick={() => openEditModal(r)}
-            className="rounded-lg p-1.5 text-[#173F2A] hover:bg-[#D1FAE5]/50"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#173F2A] hover:bg-[#D1FAE5]/50"
             aria-label={`Edit ${r.cropName}`}
           >
             <Edit2 className="h-4 w-4" />
@@ -268,7 +279,7 @@ export default function MyFarmPage() {
           <button
             type="button"
             onClick={() => setCropToDelete(r)}
-            className="rounded-lg p-1.5 text-[#B91C1C] hover:bg-[#FEF2F2]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#B91C1C] hover:bg-[#FEF2F2]"
             aria-label={`Delete ${r.cropName}`}
           >
             <Trash2 className="h-4 w-4" />
@@ -408,12 +419,12 @@ export default function MyFarmPage() {
             <StatusBadge status={farmerProfile.verificationStatus} />
           </div>
 
-          <p className="text-xs text-[#94A3B8] leading-relaxed">
+          <p className="text-xs text-[#64748B] leading-relaxed">
             {t('myFarm.verificationNotice')}
           </p>
 
           {verificationDetails?.submittedAt && (
-            <p className="text-[11px] text-[#0F1F18]/75">
+            <p className="text-xs text-[#0F1F18]/75">
               Last submitted: {formatDate(verificationDetails.submittedAt)}
               {verificationDetails.hasSubmittedDocument ? ' (Private file stored securely)' : ''}
             </p>
@@ -428,10 +439,10 @@ export default function MyFarmPage() {
               type="file"
               accept=".pdf,.jpg,.jpeg,.png,.webp"
               onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              className="block w-full text-xs text-[#94A3B8] file:mr-3 file:rounded-md file:border file:border-[#0F1F18]/20 file:bg-white file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#0F1F18]"
+              className="block w-full text-xs text-[#64748B] file:mr-3 file:rounded-md file:border file:border-[#0F1F18]/20 file:bg-white file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#0F1F18]"
             />
             {selectedFile && (
-              <p className="text-[11px] text-[#173F2A]">Selected: {selectedFile.name}</p>
+              <p className="text-xs text-[#173F2A]">Selected: {selectedFile.name}</p>
             )}
           </div>
 
@@ -452,7 +463,7 @@ export default function MyFarmPage() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-[#0F1F18]">{t('myFarm.cropsSection')}</h2>
-          <span className="text-xs text-[#94A3B8]">
+          <span className="text-xs text-[#64748B]">
             {isAuthenticated ? 'Synced with MongoDB Atlas' : 'Local demo state'}
           </span>
         </div>
@@ -648,46 +659,57 @@ export default function MyFarmPage() {
         {viewingCrop && (
           <div className="space-y-2.5 text-sm text-[#0F1F18]">
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">{t('ui.category')}</span>
+              <span className="text-[#64748B]">{t('ui.category')}</span>
               <span className="font-medium">{viewingCrop.category}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">{t('ui.harvestDate')}</span>
+              <span className="text-[#64748B]">{t('ui.harvestDate')}</span>
               <span className="font-medium">{formatDate(viewingCrop.harvestDate)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">{t('ui.harvested')}</span>
+              <span className="text-[#64748B]">{t('ui.harvested')}</span>
               <span className="font-medium">
                 {viewingCrop.harvestedQtyKg} {viewingCrop.unit || 'kg'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">{t('ui.committedSold')}</span>
+              <span className="text-[#64748B]">{t('ui.committedSold')}</span>
               <span className="font-medium">
                 {viewingCrop.committedQtyKg || 0} {viewingCrop.unit || 'kg'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">{t('ui.availableUnsold')}</span>
+              <span className="text-[#64748B]">{t('ui.availableUnsold')}</span>
               <span className="font-semibold text-[#173F2A]">
                 {viewingCrop.availableQtyKg} {viewingCrop.unit || 'kg'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">{t('ui.expectedSellingPrice')}</span>
+              <span className="text-[#64748B]">{t('ui.expectedSellingPrice')}</span>
               <span className="font-semibold">
                 {formatCurrency(viewingCrop.sellingPricePerKg)} / {viewingCrop.unit || 'kg'}
               </span>
             </div>
             {viewingCrop.description && (
-              <p className="text-xs text-[#94A3B8] border-t border-[#0F1F18]/10 pt-2">
+              <p className="text-xs text-[#64748B] border-t border-[#0F1F18]/10 pt-2">
                 {viewingCrop.description}
               </p>
             )}
             <div className="flex justify-between items-center pt-1">
-              <span className="text-[#94A3B8]">{t('ui.status')}</span>
+              <span className="text-[#64748B]">{t('ui.status')}</span>
               <StatusBadge status={viewingCrop.status} />
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPassportCrop(viewingCrop);
+                setViewingCrop(null);
+              }}
+              className="btn-secondary mt-2 w-full text-xs"
+            >
+              <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+              {t('farmerDashboard.openPassport')}
+            </button>
           </div>
         )}
       </Modal>
@@ -708,6 +730,8 @@ export default function MyFarmPage() {
         }
         confirmLabel={t('common.delete')}
       />
+
+      <QualityPassport crop={passportCrop} onClose={() => setPassportCrop(null)} />
     </div>
   );
 }

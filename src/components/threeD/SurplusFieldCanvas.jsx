@@ -100,7 +100,7 @@ function SurplusFieldRows({
 
       {potentialSurplus > 0 && (
         <Html position={[0, 1.0, 0]} center distanceFactor={8} zIndexRange={[10, 0]}>
-          <div className="rounded-lg border border-[#F59E0B] bg-[#0B291E]/90 px-2.5 py-1 text-[11px] font-semibold text-[#FBE5B0] whitespace-nowrap shadow">
+          <div className="rounded-lg border border-[#F59E0B] bg-[#0B291E]/90 px-2.5 py-1 text-xs font-semibold text-[#FBE5B0] whitespace-nowrap shadow">
             Surplus Highlight: {potentialSurplus} kg
           </div>
         </Html>

@@ -21,10 +21,10 @@ export default function BachatAIVisualizer({ aiState = 'idle', activeToolLabel }
   return (
     <div className="rounded-2xl border border-[#34d399]/25 bg-[#0B1F14] p-4 text-white space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#34d399]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#34d399]">
           {t('bachatAI.coreTitle')}
         </span>
-        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.badgeClass}`}>
+        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${meta.badgeClass}`}>
           <Icon className="h-3 w-3" aria-hidden="true" />
           <span>{label}</span>
         </span>
@@ -51,7 +51,7 @@ export default function BachatAIVisualizer({ aiState = 'idle', activeToolLabel }
           </p>
         )}
         <p className="text-white/70 leading-relaxed">{t(meta.descKey)}</p>
-        <p className="text-[10px] text-white/50">{t('bachatAI.coreDisclaimer')}</p>
+        <p className="text-xs text-white/50">{t('bachatAI.coreDisclaimer')}</p>
       </div>
     </div>
   );

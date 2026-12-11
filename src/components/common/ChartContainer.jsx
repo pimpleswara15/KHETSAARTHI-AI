@@ -7,7 +7,7 @@ export default function ChartContainer({ title, subtitle, badge, children, heigh
           {subtitle && <p className="mt-0.5 text-xs text-[#173F2A]/65">{subtitle}</p>}
         </div>
         {badge && (
-          <span className="rounded-full bg-[#EDF2EE] px-2.5 py-0.5 text-[11px] font-medium text-[#173F2A]/75">
+          <span className="rounded-full bg-[#EDF2EE] px-2.5 py-0.5 text-xs font-medium text-[#173F2A]/75">
             {badge}
           </span>
         )}
