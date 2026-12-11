@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node utils/seedDemo.js",
-    "test": "node tests/phase2.test.mjs && node tests/phase3.test.mjs",
+    "test": "node tests/engine.test.mjs && node tests/phase2.test.mjs && node tests/phase3.test.mjs",
+    "test:engine": "node tests/engine.test.mjs",
     "test:phase2": "node tests/phase2.test.mjs",
     "test:phase3": "node tests/phase3.test.mjs"
   },

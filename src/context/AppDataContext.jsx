@@ -13,7 +13,7 @@ import { DEMO_PREVIOUS_ANALYSES, DEMO_PROFIT_RECORDS } from '../data/demoMarketP
 import { useAuth } from './AuthContext';
 import { API_CONFIG } from '../services/apiConfig';
 import { apiRequest } from '../services/apiClient';
-import { buildOfflineIntelligenceOverview } from '../utils/offlineIntelligenceFallback';
+import { buildIntelligenceOverview } from '../engine/overview';
 
 const AppDataContext = createContext(null);
 
@@ -208,7 +208,7 @@ export function AppDataProvider({ children }) {
   const activeIntelligence =
     isAuthenticated && user?.role === 'farmer' && intelligenceOverview
       ? intelligenceOverview
-      : buildOfflineIntelligenceOverview({
+      : buildIntelligenceOverview({
           farmerCrops,
           buyers,
           enquiries,

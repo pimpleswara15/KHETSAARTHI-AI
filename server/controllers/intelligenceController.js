@@ -14,6 +14,7 @@ import { adviseNegotiation } from '../services/intelligence/negotiationCoachServ
 import { detectProfitLeaks } from '../services/intelligence/profitLeakService.js';
 import { calculateImpactMeter } from '../services/intelligence/impactMeterService.js';
 import { askBachatCopilot } from '../services/intelligence/copilotService.js';
+import { buildSellingPlan } from '../../src/engine/economics.js';
 
 async function loadFarmerIntelligenceBundle(user, options = {}) {
   const [farmerProfile, crops, buyerProfiles, enquiries] = await Promise.all([
@@ -41,6 +42,12 @@ async function loadFarmerIntelligenceBundle(user, options = {}) {
     enquiries,
     surplusItems: surplusRescue.items,
   });
+  const sellingPlan = buildSellingPlan({
+    crops,
+    buyerProfiles,
+    farmerLocation: farmerProfile?.farmLocation || '',
+    useSnapshotOffers: false,
+  });
 
   return {
     farmerProfile,
@@ -53,6 +60,7 @@ async function loadFarmerIntelligenceBundle(user, options = {}) {
     harvestClock,
     profitLeaks,
     impactMeter,
+    sellingPlan,
   };
 }
 
@@ -91,6 +99,7 @@ export async function getIntelligenceOverview(req, res, next) {
         harvestClock: bundle.harvestClock,
         profitLeaks: bundle.profitLeaks,
         impactMeter: bundle.impactMeter,
+        sellingPlan: bundle.sellingPlan,
         benchmarks: DEMO_HISTORICAL_BENCHMARKS,
         recentLogs,
         copilotStatus: {
