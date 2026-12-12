@@ -1,261 +1,313 @@
-KhetSaarthi AI 🌱
+🌾 KhetSaarthi AI
+Smart Agriculture. Intelligent Savings. Direct Farm-to-Home Connections.
 
-AI-Powered Smart Agriculture & Farm-to-Home Platform
+KhetSaarthi AI is an AI-powered agricultural platform designed to empower farmers, simplify agricultural management, and connect farmers directly with urban consumers. The platform combines smart farming tools, AI-powered assistance, interactive 3D experiences, and digital marketplace functionality to create a more transparent and accessible agricultural ecosystem.
 
-KhetSaarthi AI is an intelligent agricultural platform designed to connect farmers and buyers, simplify agricultural activities and improve the farm-to-market experience using AI-powered assistance.
+Our vision is to reduce the gap between farmers and consumers by making agricultural services smarter, more accessible, and more efficient.
 
-🚀 Project Objectives
+🌱 Project Overview
+Traditional agricultural systems often create challenges for farmers, including limited market access, difficulty managing crops, lack of digital assistance, and dependence on intermediaries.
 
-Help farmers manage their agricultural activities.
+KhetSaarthi AI aims to address these challenges through a unified digital platform where farmers can manage their agricultural activities, buyers can explore available products, and administrators can oversee platform operations.
 
-Connect farmers directly with buyers.
+The platform brings together technology and agriculture through AI-powered features and an interactive user experience.
 
-Simplify crop management and order handling.
+✨ Key Features
+1. 👨‍🌾 Farmer Dashboard
 
-Provide AI-powered assistance.
+A dedicated dashboard that helps farmers manage their agricultural activities.
 
-Improve accessibility through voice-based interaction.
+Farmer registration and authentication.
 
-Deliver a responsive and user-friendly experience.
+Farmer profile management.
+
+Crop management and crop information.
+
+Access to orders and relevant marketplace activities.
+
+Easy access to AI-powered assistance.
+
+Organized dashboard for managing farming activities.
+
+2. 🛒 Buyer Marketplace
+A dedicated experience for buyers to explore agricultural products and connect with farmers.
+
+Buyer registration and login.
+
+Browse available agricultural products.
+
+Explore crop information and product details.
+
+Place and manage orders.
+
+Access relevant order and payment information.
+
+3. 🤖 Bachat AI – Intelligent Savings Assistant
+Bachat AI is an AI-powered assistance feature designed to help users make smarter and more informed decisions within the KhetSaarthi ecosystem.
+
+The name Bachat represents savings and better resource management.
+
+Its purpose is to make agricultural and marketplace interactions more convenient by providing intelligent assistance.
+
+Key objectives include:
+
+AI-powered guidance and assistance.
+
+Helping users understand relevant agricultural and marketplace information.
+
+Supporting smarter decisions and cost-conscious practices.
+
+Making information easier to access through a conversational experience.
+
+Improving the overall user experience with intelligent support.
+
+Bachat AI represents the platform's focus on combining artificial intelligence with practical agricultural needs.
+
+4. 🌍 Interactive 3D Farm-to-Home Experience
+KhetSaarthi AI includes an interactive 3D experience that represents the journey from farms to consumers.
+
+Visual representation of the farm-to-home concept.
+
+Interactive 3D environment.
+
+Engaging visual storytelling.
+
+Stage-based information about the agricultural journey.
+
+Responsive experience for desktop and mobile devices.
+
+5. 🔐 Authentication and User Management
+Secure user registration and login.
+
+Role-based access for Farmers, Buyers, and Administrators.
+
+Authentication using backend APIs.
+
+User profile management.
+
+Protected application routes.
+
+6. 💳 Orders and Payment Management
+Order-related functionality.
+
+Payment-related information and workflows.
+
+User-specific order access.
+
+Organized marketplace interactions.
+
+7. 📱 Responsive User Interface
+Responsive layouts for different screen sizes.
+
+Dedicated user dashboards.
+
+Accessible navigation.
+
+Mobile-friendly interface.
+
+Interactive components and visual elements.
 
 👥 User Roles
 
-Farmer: Manage crops, view orders, update crop details and access relevant agricultural features.
+Role
 
-Buyer: Explore available products and use existing purchasing features.
+Description
 
-Admin: Access administrative functionality and manage the platform according to assigned permissions.
+Farmer
 
-✨ Key Features
+Manages crops, profile, and farming-related activities.
 
-Farmer and buyer registration and authentication.
+Buyer
 
-Role-based dashboards.
+Explores agricultural products and manages purchases.
 
-Crop management.
+Admin
 
-Buyer and farmer connectivity.
-
-Order management.
-
-Payment-related functionality.
-
-AI-powered agricultural assistance.
-
-Interactive 3D farm experience.
-
-Responsive desktop and mobile interface.
-
-The exact available features should be determined from the existing source code. Do not claim unsupported features.
-
-🎤 Global Voice Assistant – Planned Final Enhancement
-
-The final development enhancement includes a global voice assistant.
-
-Design requirements:
-
-A small microphone emoji/icon on every relevant page.
-
-No permanent large assistant card.
-
-Simple and accessible interface.
-
-Support English, Hindi and Marathi wherever technically supported.
-
-Expected capabilities:
-
-Voice-based website navigation.
-
-Open dashboards, crops, orders and profile pages.
-
-Add crops using voice.
-
-Edit crop information using voice.
-
-Delete crops only after confirmation.
-
-Perform other supported actions through existing APIs.
-
-Respect user roles, authentication and permissions.
-
-The assistant must execute real supported actions and provide accurate feedback.
-
-📱 Mobile 3D Experience
-
-The mobile interface should provide:
-
-Clearly visible 3D farm scenery.
-
-Compact information cards.
-
-Responsive positioning.
-
-Smooth rendering and interaction.
-
-No unnecessary obstruction of the 3D scene.
-
-The existing desktop design must be preserved.
+Oversees platform users and administrative operations.
 
 🛠️ Technology Stack
+The project uses a modern web development architecture.
 
-Refer to the actual project configuration for the exact versions and dependencies.
+Technology
 
-The project includes:
+Purpose
 
-Frontend application.
+React.js
 
-Backend API.
+Frontend development
 
-MongoDB Atlas database.
+Vite
 
-Authentication and role-based access.
+Frontend development server and build tool
 
-Interactive 3D components.
+JavaScript
 
-AI-related integrations.
+Application functionality
+
+Tailwind CSS
+
+Responsive styling
+
+Node.js
+
+Backend runtime
+
+Express.js
+
+Backend API development
+
+MongoDB Atlas
+
+Cloud database
+
+JWT
+
+Authentication
+
+AI Integration
+
+Intelligent assistance and AI-powered features
+
+Three.js / React Three Fiber
+
+Interactive 3D experience, where configured
+
+Refer to the project configuration files for the exact dependencies and versions.
 
 📂 Project Structure
 
-The repository contains the frontend and backend application.
+KhetSaarthi/
+│
+├── public/                 # Static assets
+│
+├── src/                    # Frontend application
+│   ├── components/         # Reusable UI components
+│   ├── pages/              # Application pages
+│   ├── layouts/            # Page layouts
+│   ├── context/            # Application contexts
+│   ├── services/           # API and service logic
+│   ├── hooks/              # Custom hooks
+│   └── assets/             # Images and other assets
+│
+├── server/                 # Backend application
+│   ├── config/             # Database and configuration
+│   ├── controllers/        # Request controllers
+│   ├── middleware/         # Backend middleware
+│   ├── models/             # Database models
+│   ├── routes/             # API routes
+│   └── server.js           # Backend entry point
+│
+├── package.json            # Frontend dependencies and scripts
+├── README.md               # Project documentation
+└── .gitignore              # Git ignored files
 
-src/ – Frontend source code.
+⚙️ Installation and Setup
 
-server/ – Backend application.
+Prerequisites
 
-public/ – Public assets.
+Install the following before running the project:
 
-package.json – Project dependencies and scripts.
+Node.js
 
-.gitignore – Git exclusion rules.
+npm
 
-Refer to the actual repository for the complete structure.
+MongoDB Atlas account or configured MongoDB connection
 
-🔐 Environment Configuration
+Git (optional)
 
-Keep all secrets in environment files and hosting-provider environment settings.
+Step 1: Clone the Repository
 
-Never commit:
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd KhetSaarthi
 
-.env files.
+Step 2: Install Frontend Dependencies
 
-Database credentials.
+npm install
 
-JWT secrets.
+Step 3: Install Backend Dependencies
 
-API keys.
+cd server
+npm install
 
-Private tokens.
+Step 4: Configure Environment Variables
 
-Use the existing environment-variable configuration. Do not overwrite existing credentials.
+Create the required environment files using the variable names expected by the application.
 
-⚙️ Development Instructions
+Typical backend configuration:
 
-Before modifying the project:
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_jwt_secret
+CLIENT_URL=http://localhost:5173
 
-Inspect the existing implementation.
+Configure frontend variables as required by the project:
 
-Understand existing components and APIs.
+VITE_API_BASE_URL=/api
 
-Identify the actual root cause of reported problems.
+Important: Never upload .env files, passwords, database credentials, API keys, or JWT secrets to GitHub.
 
-Reuse working functionality.
+Step 5: Start the Backend
 
-Make only necessary changes.
+From the server directory:
 
-Preserve existing UI and features.
+npm start
 
-📋 Final Development Roadmap
+Step 6: Start the Frontend
 
-Execute the following tasks in order:
+Open a separate terminal in the project root:
 
-Fix mobile 3D visibility.
+npm run dev
 
-Fix login and authentication errors.
+Open the local URL displayed by Vite in your browser.
 
-Implement the global microphone-based voice assistant.
+🔒 Security and Privacy
 
-Connect voice commands to supported website actions.
+KhetSaarthi AI follows important application security practices:
 
-Complete the production build.
+Protected authentication routes.
 
-Perform complete testing.
+Role-based access control.
 
-Prepare and complete final deployment.
+Secure handling of environment variables.
 
-⚡ Antigravity Working Instructions
+Backend validation of user requests.
 
-IMPORTANT: Continuous Execution Mode
+Restricted access to user-specific information.
 
-Work continuously through the complete roadmap.
+🚀 Project Goals
 
-Do not stop after every task to request approval.
+The main goals of KhetSaarthi AI are:
 
-After each completed task or correction, provide a short progress update.
+Empower farmers through accessible digital tools.
 
-Immediately move to the next task without waiting for my response.
+Improve direct connections between farmers and consumers.
 
-Avoid repeated analysis and unnecessary file changes.
+Encourage smarter agricultural and marketplace decisions.
 
-Do not redesign existing pages.
+Make AI-powered assistance accessible to agricultural users.
 
-Do not remove existing features.
+Improve transparency in farm-to-home interactions.
 
-Do not duplicate existing functionality.
+Build an engaging and responsive digital agricultural ecosystem.
 
-Do not claim success without verification.
+🔮 Future Enhancements
+Potential areas for further development include:
 
-If a task is blocked, explain the blocker briefly and continue with other possible work.
+Enhanced multilingual AI assistance.
 
-Progress Update Format
+More advanced agricultural recommendations.
 
-✅ Mobile 3D corrected. Moving to authentication.
+Improved voice-based navigation and interaction.
 
-✅ Authentication fixed. Moving to voice assistant.
+Additional smart savings and cost-analysis capabilities.
 
-✅ Voice assistant implemented. Moving to production build.
+Expanded marketplace and delivery integrations.
 
-✅ Build completed. Moving to testing.
+Further improvements to mobile accessibility.
 
-✅ Testing completed. Moving to deployment.
+❤️ Our Vision
+KhetSaarthi AI is more than an agricultural marketplace. It is a step towards a smarter, more connected, and farmer-friendly agricultural ecosystem.
 
-✅ Deployment completed. Final report ready.
+By combining artificial intelligence, digital marketplace capabilities, and interactive technology, we aim to make the journey from farm to home more accessible, efficient, and meaningful.
 
-These are reporting examples, not predetermined results.
-
-🚀 Deployment
-
-Deployment is the final stage.
-
-Preserve the existing GitHub repository and branch.
-
-Protect environment variables and credentials.
-
-Verify production API and database configuration.
-
-Build the frontend successfully.
-
-Push intended changes safely.
-
-Deploy using the existing hosting configuration.
-
-Verify the live website and backend health endpoint.
-
-Never force-push, delete production data or perform destructive operations without explicit approval.
-
-🎯 Final Goal
-
-Deliver a stable, responsive and fully functional KhetSaarthi AI platform with:
-
-A visible and immersive mobile 3D farm experience.
-
-Reliable farmer, buyer and admin authentication.
-
-A global microphone-based voice assistant.
-
-Secure voice-controlled website actions.
-
-All existing features preserved.
-
-Successful production build, testing and deployment.
-
-KhetSaarthi AI – Empowering Farmers Through Technology. 🌱
+🌾 KhetSaarthi AI – Empowering Farmers, Connecting Markets, Growing Together.
