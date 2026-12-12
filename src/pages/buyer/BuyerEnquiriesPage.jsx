@@ -3,7 +3,6 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatCurrency, formatDate, formatQuantity } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
 
@@ -52,7 +51,6 @@ export default function BuyerEnquiriesPage() {
         title={t('buyerPortal.enquiriesTitle')}
         subtitle={t('buyerPortal.enquiriesSubtitle')}
       />
-      <DemoBanner />
       <DataTable
         columns={columns}
         rows={buyerEnquiries}

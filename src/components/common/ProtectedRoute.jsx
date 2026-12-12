@@ -25,7 +25,7 @@ export default function ProtectedRoute({ allowedRoles = [], children }) {
   if (allowedRoles.length > 0 && !allowedRoles.includes(activeRole)) {
     if (activeRole === 'buyer') return <Navigate to="/buyer/dashboard" replace />;
     if (activeRole === 'admin') return <Navigate to="/admin/dashboard" replace />;
-    return <Navigate to="/farmer/dashboard" replace />;
+    return <Navigate to="/farmer/decide" replace />;
   }
 
   return children;

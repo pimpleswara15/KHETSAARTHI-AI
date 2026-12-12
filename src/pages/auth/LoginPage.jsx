@@ -51,7 +51,7 @@ export default function LoginPage() {
     }
     if (role === 'buyer') navigate('/buyer/dashboard', { replace: true });
     else if (role === 'admin') navigate('/admin/dashboard', { replace: true });
-    else navigate('/farmer/dashboard', { replace: true });
+    else navigate('/farmer/decide', { replace: true });
   };
 
   const handleSubmit = async (e) => {
@@ -88,7 +88,7 @@ export default function LoginPage() {
     enterOfflineDemo(role);
     if (role === 'buyer') navigate('/buyer/dashboard');
     else if (role === 'admin') navigate('/admin/dashboard');
-    else navigate('/farmer/dashboard');
+    else navigate('/farmer/decide');
   };
 
   const displayedError = formBanner || authError;

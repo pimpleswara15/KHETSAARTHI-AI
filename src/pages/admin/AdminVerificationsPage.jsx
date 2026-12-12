@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
-import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatDate } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
 import LoadingState from '../../components/common/LoadingState';
@@ -14,7 +12,6 @@ import ErrorState from '../../components/common/ErrorState';
 
 export default function AdminVerificationsPage() {
   const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
   const { verifications, reviewVerification, dataLoading, dataError, syncFromBackend } = useAppData();
   const [notesById, setNotesById] = useState({});
   const [actionError, setActionError] = useState('');
@@ -101,7 +98,6 @@ export default function AdminVerificationsPage() {
         subtitle={t('adminPortal.verificationsSubtitle')}
       />
 
-      {!isAuthenticated && <DemoBanner />}
       {dataError && <ErrorState message={dataError} onRetry={syncFromBackend} />}
       {actionError && (
         <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-2.5 text-xs text-[#B91C1C]">

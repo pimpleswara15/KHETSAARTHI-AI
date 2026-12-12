@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import DemoBanner from '../../components/common/DemoBanner';
 import BachatAIVisualizer from '../../components/threeD/BachatAIVisualizer';
 import MarketPriceIntelligence from '../../components/bachatAI/MarketPriceIntelligence';
 import SurplusLossDetection from '../../components/bachatAI/SurplusLossDetection';
@@ -102,7 +101,7 @@ export default function BachatAIStudioPage() {
             <p className="eyebrow !text-[#34d399]">{t('bachatAI.studioContext')}</p>
             <p className="text-white/85 leading-relaxed">{t('bachatAI.studioContextBody')}</p>
             <Link
-              to="/farmer/my-farm"
+              to="/farmer/harvest"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#34d399]/40 bg-white/5 px-3 py-2 font-semibold text-white hover:bg-white/10"
             >
               <Sprout className="h-4 w-4 text-[#34d399]" aria-hidden="true" />
@@ -112,8 +111,6 @@ export default function BachatAIStudioPage() {
           </div>
         </div>
       </div>
-
-      <DemoBanner />
 
       <div>
         {activeTab === 'prices' && <MarketPriceIntelligence />}

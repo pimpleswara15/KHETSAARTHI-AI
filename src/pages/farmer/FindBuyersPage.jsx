@@ -1,18 +1,18 @@
 import { useMemo, useState } from 'react';
-import { MapPin, Send, Store } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, MapPin, Send, Store } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatCurrency, formatDate, formatQuantity } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import StatusBadge from '../../components/common/StatusBadge';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 import ConfirmModal from '../../components/common/ConfirmModal';
 import FormField from '../../components/common/FormField';
 
-export default function FindBuyersPage() {
+export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuyers' }) {
   const { t } = useTranslation();
   const {
     buyers,
@@ -22,9 +22,15 @@ export default function FindBuyersPage() {
     createEnquiry,
     updateEnquiryStatus,
   } = useAppData();
-  useDocumentTitle(t('findBuyers.title'));
+  useDocumentTitle(
+    view === 'deals' ? t('deals.title') : view === 'buyers' ? t('buyers.title') : t('findBuyers.title')
+  );
 
-  const [activeTab, setActiveTab] = useState('buyers');
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const navigate = useNavigate();
+  const focused = view === 'buyers' || view === 'deals';
+  const showBuyers = focused ? view === 'buyers' : activeTab === 'buyers';
+  const showDeals = focused ? view === 'deals' : activeTab === 'enquiries';
   const [search, setSearch] = useState('');
   const [cropFilter, setCropFilter] = useState('All');
   const [locationFilter, setLocationFilter] = useState('All');
@@ -103,37 +109,79 @@ export default function FindBuyersPage() {
       message: enqForm.message,
     });
     setEnquiryModalBuyer(null);
-    setActiveTab('enquiries');
+    if (focused) {
+      navigate('/farmer/deals');
+    } else {
+      setActiveTab('enquiries');
+    }
   };
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('findBuyers.title')} subtitle={t('findBuyers.subtitle')} />
+      <PageHeader
+        title={
+          view === 'deals'
+            ? t('deals.title')
+            : view === 'buyers'
+            ? t('buyers.title')
+            : t('findBuyers.title')
+        }
+        subtitle={
+          view === 'deals'
+            ? t('deals.subtitle')
+            : view === 'buyers'
+            ? t('buyers.subtitle')
+            : t('findBuyers.subtitle')
+        }
+      />
 
-      <DemoBanner message="All grocery shops and wholesale buyers below are clearly labelled demo records. This is a buyer connection workflow — no shopping cart, checkout, or payment gateway." />
+      {view === 'buyers' && (
+        <p className="rounded-xl border border-[#0F1F18]/10 bg-white px-4 py-2.5 text-xs text-[#64748B]">
+          {t('buyers.demoNote')}
+        </p>
+      )}
+      {view === 'deals' && (
+        <p className="rounded-xl border border-[#0F1F18]/10 bg-white px-4 py-2.5 text-xs text-[#64748B]">
+          {t('deals.negotiationNote')}
+        </p>
+      )}
 
-      <div className="inline-flex rounded-xl border border-[#173F2A]/10 bg-white p-1.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab('buyers')}
-          className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
-            activeTab === 'buyers' ? 'bg-[#286B45] text-white' : 'text-[#173F2A]/75 hover:bg-[#EDF2EE]'
-          }`}
+      {!focused && (
+        <div className="inline-flex rounded-xl border border-[#173F2A]/10 bg-white p-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('buyers')}
+            className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
+              activeTab === 'buyers' ? 'bg-[#286B45] text-white' : 'text-[#173F2A]/75 hover:bg-[#EDF2EE]'
+            }`}
+          >
+            {t('findBuyers.buyersTab')} ({filteredBuyers.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('enquiries')}
+            className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
+              activeTab === 'enquiries' ? 'bg-[#286B45] text-white' : 'text-[#173F2A]/75 hover:bg-[#EDF2EE]'
+            }`}
+          >
+            {t('findBuyers.enquiriesTab')} ({farmerEnquiries.length})
+          </button>
+        </div>
+      )}
+
+      {focused && (
+        <Link
+          to={view === 'buyers' ? '/farmer/deals' : '/farmer/buyers'}
+          className="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[#173F2A] underline underline-offset-2"
         >
-          {t('findBuyers.buyersTab')} ({filteredBuyers.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('enquiries')}
-          className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
-            activeTab === 'enquiries' ? 'bg-[#286B45] text-white' : 'text-[#173F2A]/75 hover:bg-[#EDF2EE]'
-          }`}
-        >
-          {t('findBuyers.enquiriesTab')} ({farmerEnquiries.length})
-        </button>
-      </div>
+          {view === 'buyers'
+            ? `${t('deals.title')} · ${farmerEnquiries.length} ${t('nav.enquiries')}`
+            : t('deals.findBuyers')}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      )}
 
-      {activeTab === 'buyers' && (
+      {showBuyers && (
         <div className="space-y-5">
           <div className="surface-card p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <input
@@ -147,7 +195,7 @@ export default function FindBuyersPage() {
             <select
               value={cropFilter}
               onChange={(e) => setCropFilter(e.target.value)}
-              aria-label="Filter by crop"
+              aria-label={t('buyers.filterCrop')}
               className="input-base"
             >
               {allCropOptions.map((c) => (
@@ -159,7 +207,7 @@ export default function FindBuyersPage() {
             <select
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
-              aria-label="Filter by location"
+              aria-label={t('buyers.filterLocation')}
               className="input-base"
             >
               {allLocations.map((loc) => (
@@ -181,8 +229,8 @@ export default function FindBuyersPage() {
 
           {filteredBuyers.length === 0 ? (
             <EmptyState
-              title="No matching demo buyers"
-              description="Try clearing the crop, location, or minimum quantity filters."
+              title={t('buyers.noResultsTitle')}
+              description={t('buyers.noResultsBody')}
             />
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
@@ -202,12 +250,12 @@ export default function FindBuyersPage() {
                             <h3 className="text-base font-semibold text-[#173F2A]">
                               {buyer.businessName}
                             </h3>
-                            <p className="text-xs text-[#64748B]">{buyer.businessType} (Demo)</p>
+                            <p className="text-xs text-[#64748B]">{buyer.businessType}</p>
                           </div>
                         </div>
                         {matchedCropLot && (
                           <span className="rounded-full bg-[#D1FAE5] px-2.5 py-0.5 text-xs font-semibold text-[#173F2A]">
-                            Matches {matchedCropLot.cropName}
+                            {t('buyers.matchesCrop').replace('{crop}', matchedCropLot.cropName)}
                           </span>
                         )}
                       </div>
@@ -260,10 +308,10 @@ export default function FindBuyersPage() {
         </div>
       )}
 
-      {activeTab === 'enquiries' && (
+      {showDeals && (
         <div className="space-y-4">
           {farmerEnquiries.length === 0 ? (
-            <EmptyState title="No buyer enquiries yet" />
+            <EmptyState title={t('deals.emptyTitle')} description={t('deals.emptyBody')} />
           ) : (
             farmerEnquiries.map((enq) => (
               <div key={enq.id} className="surface-card p-5 space-y-3">
@@ -278,7 +326,10 @@ export default function FindBuyersPage() {
                     <p className="mt-0.5 text-xs text-[#64748B]">
                       {enq.cropName} • {formatQuantity(enq.requestedQtyKg)}
                       {enq.proposedPricePerKg
-                        ? ` • Proposed: ${formatCurrency(enq.proposedPricePerKg)}/kg`
+                        ? ` • ${t('deals.proposedPrice').replace(
+                            '{price}',
+                            formatCurrency(enq.proposedPricePerKg)
+                          )}`
                         : ''}
                       {' • '}
                       {formatDate(enq.date)}
@@ -329,8 +380,12 @@ export default function FindBuyersPage() {
       <Modal
         isOpen={Boolean(enquiryModalBuyer)}
         onClose={() => setEnquiryModalBuyer(null)}
-        title={enquiryModalBuyer ? `Send Enquiry to ${enquiryModalBuyer.businessName}` : ''}
-        subtitle="Recorded in local demo state — live buyer messaging connects in backend phase."
+        title={
+          enquiryModalBuyer
+            ? t('deals.sendTitle').replace('{buyer}', enquiryModalBuyer.businessName)
+            : ''
+        }
+        subtitle={t('deals.sendSubtitle')}
       >
         <form onSubmit={handleSubmitEnquiry} className="space-y-4">
           {enqError && (

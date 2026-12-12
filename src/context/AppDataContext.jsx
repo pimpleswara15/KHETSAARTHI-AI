@@ -450,7 +450,7 @@ export function AppDataProvider({ children }) {
       title: `Enquiry Recorded (Demo): ${enqInput.cropName} (${newEnq.requestedQtyKg} kg)`,
       description: `${enqInput.buyerName} ↔ ${enqInput.farmerName}`,
       actionLabel: 'View Enquiries',
-      actionRoute: '/farmer/find-buyers',
+      actionRoute: '/farmer/buyers',
     });
     return newEnq;
   };

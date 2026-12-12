@@ -163,7 +163,7 @@ export default function FeaturesPage() {
                   </p>
                 </div>
               </div>
-              <Link to="/farmer/my-farm" className="btn-secondary text-xs">
+              <Link to="/farmer/harvest" className="btn-secondary text-xs">
                 Open My Farm <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -435,7 +435,7 @@ export default function FeaturesPage() {
                 </p>
               </div>
             </div>
-            <Link to="/farmer/find-buyers" className="btn-primary text-xs">
+            <Link to="/farmer/buyers" className="btn-primary text-xs">
               Explore Find Buyers <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

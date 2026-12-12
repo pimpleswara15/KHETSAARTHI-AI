@@ -67,7 +67,7 @@ export default function RegisterPage() {
         preferredLanguage: form.preferredLanguage,
       });
       setLanguage(form.preferredLanguage);
-      navigate('/farmer/dashboard', { replace: true });
+      navigate('/farmer/decide', { replace: true });
     } catch (err) {
       setServerError(err.message || 'Registration failed. Please try again.');
     } finally {

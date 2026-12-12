@@ -4,9 +4,12 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import PortalShell from './PortalShell';
+import DemoBanner from '../components/common/DemoBanner';
+import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../hooks/useTranslation';
 
 export default function AdminLayout() {
+  const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
 
   const navItems = [
@@ -19,7 +22,8 @@ export default function AdminLayout() {
     <PortalShell
       role="admin"
       navItems={navItems}
-      userDisplayName="Platform Admin (Phase 1 Demo)"
+      userDisplayName="Platform Admin"
+      banner={!isAuthenticated ? <DemoBanner /> : null}
     />
   );
 }

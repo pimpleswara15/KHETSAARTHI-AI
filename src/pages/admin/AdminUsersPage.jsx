@@ -4,7 +4,6 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatDate } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
 
@@ -46,7 +45,6 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t('adminPortal.usersTitle')} subtitle={t('adminPortal.usersSubtitle')} />
-      <DemoBanner />
 
       <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3">
         <input

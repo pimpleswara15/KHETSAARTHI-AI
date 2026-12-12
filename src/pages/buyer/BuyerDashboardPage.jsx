@@ -5,7 +5,6 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatDate, formatQuantity } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import SummaryCard from '../../components/common/SummaryCard';
 import StatusBadge from '../../components/common/StatusBadge';
 
@@ -30,7 +29,9 @@ export default function BuyerDashboardPage() {
         }
       />
 
-      <DemoBanner message="Buyer portal displays clearly labelled demo crop lots and enquiry states. No shopping cart, online checkout, or payments are included." />
+      <p className="text-xs text-[#64748B]">
+        Buyer portal shows demo crop lots and enquiry states. No shopping cart, online checkout, or payments are included.
+      </p>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <SummaryCard

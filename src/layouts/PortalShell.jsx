@@ -13,6 +13,7 @@ export default function PortalShell({
   secondaryNavItems = [],
   userDisplayName,
   notificationsLink,
+  banner = null,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { notifications } = useAppData();
@@ -83,7 +84,8 @@ export default function PortalShell({
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:pb-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 min-w-0 px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:pb-8 max-w-7xl w-full mx-auto">
+          {banner && <div className="mb-5">{banner}</div>}
           <Outlet />
         </main>
 

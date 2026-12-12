@@ -8,7 +8,7 @@ const en = {
   common: {
     demoBadge: 'Demo Data Active',
     demoNotice:
-      'Sample market benchmarks, buyer listings, and historical records are clearly labelled demo data. Live database persistence and external APIs connect in later backend integration.',
+      'This demo session uses sample market benchmarks, buyer listings and recorded lots. All figures are planning estimates, not live prices or confirmed orders.',
     loading: 'Loading...',
     errorTitle: 'Something went wrong',
     retry: 'Try Again',
@@ -361,7 +361,7 @@ const en = {
     minQty: 'Min Required Qty (kg)',
     sendEnquiry: 'Send Enquiry',
     enquiriesTab: 'Buyer Enquiries',
-    buyersTab: 'Matched Demo Buyers',
+    buyersTab: 'Matched buyers',
     proposedPrice: 'Proposed Price (₹/kg)',
     requestedQty: 'Requested Quantity (kg)',
     message: 'Enquiry Message',
@@ -372,7 +372,7 @@ const en = {
   insights: {
     title: 'Insights & Food Waste Impact',
     subtitle: 'Review BachatAI analyses, recorded selling history, buyer connections, and produce rescued.',
-    produceSaved: 'Produce Rescued From Waste (Demo)',
+    produceSaved: 'Produce Rescued From Waste',
     lossesAvoided: 'Potential Losses Avoided (Demo)',
     analysesRun: 'Recorded Analyses',
     avgNetMargin: 'Recorded Est. Profit (Demo)',

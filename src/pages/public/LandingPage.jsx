@@ -22,7 +22,7 @@ export default function LandingPage() {
 
   const startDemo = () => {
     enterOfflineDemo('farmer');
-    navigate('/farmer/dashboard');
+    navigate('/farmer/decide');
   };
 
   const portfolio = computeFarmPortfolioSummary(farmerCrops, DEMO_MARKET_PRICES);
@@ -171,7 +171,7 @@ export default function LandingPage() {
                     </span>
                     <h3 className="text-xl font-bold text-[#0F1F18]">{t('ui.registeredHarvestLots')}</h3>
                   </div>
-                  <Link to="/farmer/my-farm" className="btn-primary py-2 px-4 text-xs">
+                  <Link to="/farmer/harvest" className="btn-primary py-2 px-4 text-xs">
                     Open My Farm
                   </Link>
                 </div>
@@ -252,7 +252,7 @@ export default function LandingPage() {
                       Grocery Shops & Wholesale Buyers
                     </h3>
                   </div>
-                  <Link to="/farmer/find-buyers" className="btn-primary py-2 px-4 text-xs">
+                  <Link to="/farmer/buyers" className="btn-primary py-2 px-4 text-xs">
                     Open Find Buyers
                   </Link>
                 </div>
@@ -341,7 +341,7 @@ export default function LandingPage() {
               {t('landing.heroPrimaryCta')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link to="/farmer/dashboard" className="btn-secondary px-5 py-3 text-sm">
+            <Link to="/farmer/decide" className="btn-secondary px-5 py-3 text-sm">
               Farmer Dashboard
             </Link>
           </div>

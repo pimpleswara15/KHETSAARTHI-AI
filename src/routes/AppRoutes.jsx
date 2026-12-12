@@ -71,14 +71,20 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="/farmer/dashboard" replace />} />
-        <Route path="dashboard" element={<FarmerDashboardPage />} />
+        <Route index element={<Navigate to="/farmer/decide" replace />} />
+        <Route path="decide" element={<FarmerDashboardPage />} />
+        <Route path="harvest" element={<MyFarmPage />} />
+        <Route path="buyers" element={<FindBuyersPage initialTab="buyers" view="buyers" />} />
+        <Route path="deals" element={<FindBuyersPage initialTab="enquiries" view="deals" />} />
         <Route path="bachat-ai" element={<BachatAIStudioPage />} />
-        <Route path="my-farm" element={<MyFarmPage />} />
-        <Route path="find-buyers" element={<FindBuyersPage />} />
         <Route path="insights" element={<MyInsightsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings" element={<SettingsPage />} />
+
+        {/* Legacy paths kept as redirects so old bookmarks keep working. */}
+        <Route path="dashboard" element={<Navigate to="/farmer/decide" replace />} />
+        <Route path="my-farm" element={<Navigate to="/farmer/harvest" replace />} />
+        <Route path="find-buyers" element={<Navigate to="/farmer/buyers" replace />} />
       </Route>
 
       {/* Protected Buyer Routes */}

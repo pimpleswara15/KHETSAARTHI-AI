@@ -23,7 +23,7 @@ export default function Sidebar({
     if (onCloseMobile) onCloseMobile();
     if (isDemoMode) {
       enterOfflineDemo(nextRole);
-      if (nextRole === 'farmer') navigate('/farmer/dashboard');
+      if (nextRole === 'farmer') navigate('/farmer/decide');
       else if (nextRole === 'buyer') navigate('/buyer/dashboard');
       else if (nextRole === 'admin') navigate('/admin/dashboard');
     }

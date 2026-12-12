@@ -70,7 +70,7 @@ export default function FarmToHomeExperience() {
         : `${farmerCrops.length} farm lots tracked`,
       bachatSub: `Available stock: ${formatQuantity(portfolio.totalAvailableKg)}`,
       actionLabel: 'Manage in My Farm',
-      actionTo: '/farmer/my-farm',
+      actionTo: '/farmer/harvest',
     },
     {
       id: 'stage-2',
@@ -112,7 +112,7 @@ export default function FarmToHomeExperience() {
       bachatMetric: `${buyers.length} regional grocery & wholesale buyers matched`,
       bachatSub: `${activeEnqCount} active direct enquiries in progress`,
       actionLabel: 'Explore Find Buyers',
-      actionTo: '/farmer/find-buyers',
+      actionTo: '/farmer/buyers',
     },
     {
       id: 'stage-5',

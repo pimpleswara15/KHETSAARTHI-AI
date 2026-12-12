@@ -6,7 +6,6 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { API_CONFIG } from '../../services/apiConfig';
 import { apiRequest } from '../../services/apiClient';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import FormField from '../../components/common/FormField';
 
 export default function BuyerProfilePage() {
@@ -69,7 +68,6 @@ export default function BuyerProfilePage() {
         title={t('buyerPortal.profileTitle')}
         subtitle={t('buyerPortal.profileSubtitle')}
       />
-      <DemoBanner />
 
       <form onSubmit={handleSubmit} className="surface-card p-6 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">

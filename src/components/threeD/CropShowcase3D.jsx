@@ -143,7 +143,7 @@ export default function CropShowcase3D({ onSelectCrop }) {
             <Link to="/farmer/bachat-ai?tab=prices" className="btn-secondary py-1.5 px-3 text-xs">
               Compare Prices
             </Link>
-            <Link to="/farmer/my-farm" className="btn-primary py-1.5 px-3 text-xs">
+            <Link to="/farmer/harvest" className="btn-primary py-1.5 px-3 text-xs">
               Manage in My Farm
             </Link>
           </div>

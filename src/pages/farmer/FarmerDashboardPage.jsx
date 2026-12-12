@@ -1,45 +1,32 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  AlertTriangle,
-  ArrowRight,
-  BadgeCheck,
-  CheckCircle2,
-  Clock3,
-  Sprout,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, BadgeCheck, Handshake, Info, Sprout } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatCurrency, formatQuantity } from '../../utils/formatters';
-import DemoBanner from '../../components/common/DemoBanner';
-import StatusBadge from '../../components/common/StatusBadge';
+import Modal from '../../components/common/Modal';
+import HarvestSimulator from '../../components/farmer/HarvestSimulator';
+import Demand72HourChart from '../../components/farmer/Demand72HourChart';
 import QualityPassport from '../../components/farmer/QualityPassport';
-
-const PATH_LABEL_KEYS = {
-  mandi: 'farmerDashboard.pathMandi',
-  direct: 'farmerDashboard.pathDirect',
-  split: 'farmerDashboard.pathSplit',
-};
-
-function pathLabel(t, id) {
-  return t(PATH_LABEL_KEYS[id] || 'farmerDashboard.pathMandi');
-}
+import HarvestQuickAdd from '../../components/farmer/HarvestQuickAdd';
+import BachatAIChatAssistant from '../../components/bachatAI/BachatAIChatAssistant';
 
 export default function FarmerDashboardPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { farmerProfile, farmerCrops, enquiries, intelligenceOverview } = useAppData();
-  useDocumentTitle(t('nav.overview'));
+  useDocumentTitle(t('decide.title'));
 
   const [passportCrop, setPassportCrop] = useState(null);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddPrefill, setQuickAddPrefill] = useState(null);
+  const [lockedPlan, setLockedPlan] = useState(null);
 
   const sellingPlan = intelligenceOverview?.sellingPlan;
   const harvestClock = intelligenceOverview?.harvestClock;
   const surplusRescue = intelligenceOverview?.surplusRescue;
   const demandRadar = intelligenceOverview?.demandRadar;
-  const buyerMatches = intelligenceOverview?.buyerMatches;
 
   const farmerEnquiries = enquiries.filter((e) => e.farmerId === farmerProfile.id);
   const pendingEnquiries = farmerEnquiries.filter((e) => e.status === 'Pending');
@@ -56,335 +43,191 @@ export default function FarmerDashboardPage() {
     )[0];
   }, [plans]);
 
-  const individualCrop = topPlan
-    ? farmerCrops.find((crop) => String(crop.id) === String(topPlan.cropId))
-    : null;
+  const priorityCropId = harvestClock?.topPriorityCrop?.cropId || topPlan?.cropId;
+  const chartCrop =
+    farmerCrops.find((crop) => String(crop.id) === String(priorityCropId)) ||
+    farmerCrops.find((crop) => Number(crop.availableQtyKg) > 0) ||
+    farmerCrops[0] ||
+    null;
+  const chartDemandItem = (demandRadar?.items || []).find(
+    (item) => String(item.cropId) === String(chartCrop?.id)
+  );
 
-  const demandItem = topPlan
-    ? (demandRadar?.items || []).find((item) => String(item.cropId) === String(topPlan.cropId))
-    : null;
+  const handleLockDeal = (crop, plan) => {
+    setLockedPlan({ crop, plan });
+  };
 
-  const matchedBuyerNames = topPlan?.matchingBuyerNames || [];
-  const savings = Math.max(0, Math.round(topPlan?.savingsVsMandi || 0));
-  const hasSavings = savings > 0;
-  const bestPathId = topPlan?.bestPathId || 'mandi';
-
-  const nextActions = [];
-  if (harvestClock?.topPriorityCrop) {
-    nextActions.push({
-      key: 'priority',
-      icon: Clock3,
-      title: t('farmerDashboard.contactBuyers'),
-      detail: `${harvestClock.topPriorityCrop.cropName} · ${harvestClock.topPriorityCrop.daysSinceHarvest} ${t('qualityPassport.days')}`,
-      to: '/farmer/find-buyers',
+  const handleSaveHarvest = (crop) => {
+    setQuickAddPrefill({
+      cropName: crop.cropName,
+      availableQtyKg: crop.availableQtyKg,
+      harvestDate: crop.harvestDate,
+      sellingPricePerKg: crop.sellingPricePerKg,
+      estimatedProductionCost: crop.estimatedProductionCost,
     });
-  }
-  const surplusItem = (surplusRescue?.items || []).find((item) => item.potentialUnsoldKg > 0);
-  if (surplusItem) {
-    nextActions.push({
-      key: 'surplus',
-      icon: AlertTriangle,
-      title: t('bachatAI.tabs.surplus'),
-      detail: `${surplusItem.cropName} · ~${formatQuantity(surplusItem.potentialUnsoldKg)} · ${formatCurrency(surplusItem.estimatedValueAtRisk)}`,
-      to: '/farmer/bachat-ai?tab=surplus',
-    });
-  }
-  if (topPlan?.reference) {
-    nextActions.push({
-      key: 'benchmark',
-      icon: TrendingUp,
-      title: t('bachatAI.tabs.prices'),
-      detail: `${topPlan.reference.pricePerKg != null ? `₹${topPlan.reference.pricePerKg}/kg` : ''} · ${topPlan.reference.asOf || ''}`,
-      to: '/farmer/bachat-ai?tab=prices',
-    });
-  }
+    setQuickAddOpen(true);
+  };
 
-  const statCards = [
+  const statItems = [
     {
       key: 'produce',
-      label: t('farmerDashboard.statProduce'),
+      label: t('decide.totalAvailable'),
       value: formatQuantity(sellingPlan?.summary?.totalAvailableKg || 0),
-      icon: Sprout,
-      tone: 'default',
     },
     {
       key: 'risk',
-      label: t('farmerDashboard.statAtRisk'),
+      label: t('decide.atRisk'),
       value: formatCurrency(surplusRescue?.summary?.totalEstimatedValueAtRisk || 0),
-      icon: AlertTriangle,
-      tone: (surplusRescue?.summary?.totalEstimatedValueAtRisk || 0) > 0 ? 'warn' : 'ok',
     },
     {
-      key: 'enquiries',
-      label: t('farmerDashboard.statEnquiries'),
+      key: 'deals',
+      label: t('decide.pendingEnquiries'),
       value: pendingEnquiries.length,
-      icon: Users,
-      tone: 'default',
     },
   ];
 
   return (
-    <div className="space-y-6">
-      <DemoBanner />
+    <div className="space-y-5">
+      <header className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#286B45]">
+          {t('decide.title')} · {farmerProfile.farmName || farmerProfile.location}
+        </p>
+        <h1 className="text-2xl font-bold leading-tight text-[#0F1F18] sm:text-3xl">
+          {t('decide.heading')}
+        </h1>
+        <p className="max-w-2xl text-sm text-[#64748B]">{t('decide.subtitle')}</p>
+      </header>
 
-      {!topPlan && farmerCrops.length > 0 ? (
-        <section className="rounded-2xl border border-[#0F1F18]/10 bg-white p-8 text-center text-sm text-[#64748B]">
-          {t('farmerDashboard.analysing')}
-        </section>
-      ) : !topPlan ? (
-        <section className="rounded-2xl border border-[#0F1F18]/10 bg-white p-8 text-center space-y-3">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D1FAE5] text-[#173F2A]">
-            <Sprout className="h-6 w-6" aria-hidden="true" />
+      {/* Dominant element: harvest input plus the rupee difference between paths. */}
+      <HarvestSimulator
+        savedCrops={farmerCrops}
+        farmerLocation={farmerProfile.location}
+        onLockDeal={handleLockDeal}
+        onPassport={(crop) => setPassportCrop(crop)}
+        onSaveHarvest={handleSaveHarvest}
+      />
+
+      {pendingEnquiries.length > 0 && (
+        <Link
+          to="/farmer/deals"
+          className="flex min-h-[52px] items-center gap-3 rounded-xl border border-[#F59E0B]/45 bg-[#FBF4E2] px-4 py-3 text-sm text-[#713F12] hover:bg-[#FDF6E3]"
+        >
+          <Handshake className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1 font-medium">
+            {t('decide.pendingDeals').replace('{count}', String(pendingEnquiries.length))}
           </span>
-          <h1 className="text-xl font-bold text-[#0F1F18]">{t('farmerDashboard.noCropsTitle')}</h1>
-          <p className="mx-auto max-w-md text-sm text-[#64748B]">{t('farmerDashboard.noCropsBody')}</p>
-          <Link to="/farmer/my-farm" className="btn-primary inline-flex">
-            {t('farmerDashboard.addFirstCrop')}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </section>
-      ) : (
-        <>
-          {/* Decision hero: one dominant recommendation, honest basis, one tap to act */}
-          <section className="overflow-hidden rounded-2xl border border-[#0F1F18]/15 bg-[#0B291E] text-white">
-            <div className="p-5 sm:p-7 space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1.5">
-                  <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#34D399]">
-                    <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t('farmerDashboard.decisionEyebrow')}
-                  </p>
-                  <h1 className="text-xl font-bold leading-tight sm:text-2xl">
-                    {topPlan.cropName}
-                    <span className="text-white/60"> · </span>
-                    {pathLabel(t, bestPathId)}
-                  </h1>
-                </div>
-                <span className="rounded-full border border-[#34D399]/40 bg-[#173F2A] px-3 py-1 text-xs font-medium text-[#34D399]">
-                  {t('farmerDashboard.today')}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
-                <p className="text-3xl font-bold tracking-tight text-[#34D399] sm:text-4xl">
-                  {hasSavings
-                    ? `+${formatCurrency(savings)}`
-                    : formatCurrency(topPlan.bestNetRevenue)}
-                </p>
-                <p className="pb-1 text-sm text-white/80">
-                  {hasSavings
-                    ? t('farmerDashboard.decisionAmountLabel')
-                    : t('farmerDashboard.noSavings')}
-                </p>
-              </div>
-
-              <p className="max-w-2xl text-xs leading-relaxed text-white/65">
-                {t('farmerDashboard.decisionBasis')}{' '}
-                <span className="text-white/50">{t('farmerDashboard.decisionNotLive')}</span>
-              </p>
-
-              <div className="flex flex-wrap gap-2.5">
-                {individualCrop && (
-                  <button
-                    type="button"
-                    onClick={() => setPassportCrop(individualCrop)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#34D399] px-4 py-2 text-sm font-semibold text-[#0B291E] hover:bg-[#6EE7B7]"
-                  >
-                    <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-                    {t('farmerDashboard.openPassport')}
-                  </button>
-                )}
-                <a
-                  href="#selling-plan"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
-                >
-                  {t('farmerDashboard.viewPlan')}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <Link
-                  to="/farmer/find-buyers"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
-                >
-                  <Users className="h-4 w-4" aria-hidden="true" />
-                  {t('farmerDashboard.contactBuyers')}
-                </Link>
-              </div>
-            </div>
-
-            {/* Compact three-path comparison, always labelled with the demo basis */}
-            <div
-              id="selling-plan"
-              className="grid scroll-mt-24 gap-px bg-white/10 sm:grid-cols-3"
-            >
-              {['mandi', 'direct', 'split'].map((pathId) => {
-                const path = topPlan.paths?.[pathId];
-                const isBest = pathId === bestPathId;
-                return (
-                  <div key={pathId} className="bg-[#0B291E] p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-white/70">{pathLabel(t, pathId)}</p>
-                      {isBest && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#34D399]/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-[#34D399]">
-                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                          {t('farmerDashboard.bestPath')}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-2 text-lg font-bold text-white">
-                      {path?.available ? formatCurrency(path.netRevenue) : '—'}
-                    </p>
-                    <p className="text-xs text-white/55">{t('farmerDashboard.netAfterCosts')}</p>
-                    {!path?.available && (
-                      <p className="mt-1 text-xs text-white/45">
-                        {path?.reasonCode === 'no_buyer_offer'
-                          ? t('copilot.qBuyers')
-                          : path?.reasonCode === 'fewer_than_two_offers'
-                          ? t('farmerDashboard.contactBuyers')
-                          : ''}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Three honest facts */}
-          <div className="grid gap-3 sm:grid-cols-3">
-            {statCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <div
-                  key={card.key}
-                  className={`rounded-2xl border bg-white p-4 ${
-                    card.tone === 'warn' ? 'border-[#F59E0B]/50 bg-[#FBF4E2]' : 'border-[#0F1F18]/10'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
-                      {card.label}
-                    </p>
-                    <Icon
-                      className={`h-4 w-4 ${card.tone === 'warn' ? 'text-[#B45309]' : 'text-[#173F2A]'}`}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <p className="mt-2 text-xl font-bold text-[#0F1F18]">{card.value}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="grid gap-5 lg:grid-cols-12">
-            {/* Do these next */}
-            <section className="rounded-2xl border border-[#0F1F18]/10 bg-white p-5 lg:col-span-7">
-              <h2 className="text-sm font-bold text-[#0F1F18]">{t('farmerDashboard.nextActions')}</h2>
-              <div className="mt-3 divide-y divide-[#0F1F18]/10">
-                {nextActions.length === 0 && (
-                  <p className="py-3 text-sm text-[#64748B]">{t('farmerDashboard.noSavings')}</p>
-                )}
-                {nextActions.map((action) => {
-                  const Icon = action.icon;
-                  return (
-                    <Link
-                      key={action.key}
-                      to={action.to}
-                      className="flex min-h-[52px] items-center gap-3 py-3 text-sm hover:text-[#173F2A]"
-                    >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EDF2EE] text-[#173F2A]">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-[#0F1F18]">{action.title}</span>
-                        <span className="block truncate text-xs text-[#64748B]">{action.detail}</span>
-                      </span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Why this recommendation */}
-            <section className="rounded-2xl border border-[#0F1F18]/10 bg-white p-5 lg:col-span-5">
-              <h2 className="text-sm font-bold text-[#0F1F18]">{t('farmerDashboard.whyTitle')}</h2>
-              <dl className="mt-3 space-y-2.5 text-sm">
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#64748B]">{t('farmerDashboard.ageDays')}</dt>
-                  <dd className="font-semibold text-[#0F1F18]">{topPlan.ageDays}</dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#64748B]">{t('farmerDashboard.spoilageLoss')}</dt>
-                  <dd className="font-semibold text-[#0F1F18]">{topPlan.spoilage.lossPercent}%</dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#64748B]">{t('farmerDashboard.matchedDemand')}</dt>
-                  <dd className="font-semibold text-[#0F1F18]">
-                    {formatQuantity(demandItem?.platformBuyerDemandKg || 0)}
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#64748B]">{t('farmerDashboard.benchmarkNote')}</dt>
-                  <dd className="text-right font-semibold text-[#0F1F18]">
-                    {topPlan.reference?.pricePerKg != null
-                      ? `₹${topPlan.reference.pricePerKg}/kg`
-                      : '—'}
-                    {topPlan.reference?.asOf && (
-                      <span className="block text-xs font-normal text-[#64748B]">
-                        {topPlan.reference.asOf}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              </dl>
-              {matchedBuyerNames.length > 0 && (
-                <p className="mt-3 border-t border-[#0F1F18]/10 pt-3 text-xs text-[#64748B]">
-                  <span className="font-semibold text-[#0F1F18]">
-                    {t('farmerDashboard.matchedBuyers')}:
-                  </span>{' '}
-                  {matchedBuyerNames.join(', ')}
-                </p>
-              )}
-            </section>
-          </div>
-        </>
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Link>
       )}
 
-      {/* Recent enquiries */}
-      <section className="rounded-2xl border border-[#0F1F18]/10 bg-white p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F1F18]">
-            <Users className="h-4 w-4 text-[#173F2A]" aria-hidden="true" />
-            {t('farmerDashboard.recentEnquiries')}
-          </h2>
-          <Link to="/farmer/find-buyers" className="text-xs font-semibold text-[#173F2A] hover:underline">
-            {t('farmerDashboard.viewAll')}
-          </Link>
-        </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {farmerEnquiries.slice(0, 3).map((enq) => (
-            <div
-              key={enq.id}
-              className="rounded-xl border border-[#0F1F18]/10 bg-[#F6F8F5]/60 p-3.5 space-y-1.5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-xs font-bold text-[#0F1F18]">{enq.buyerName}</p>
-                <StatusBadge status={enq.status} />
-              </div>
-              <p className="text-xs text-[#64748B]">
-                {enq.cropName} • {formatQuantity(enq.requestedQtyKg)}
-              </p>
-              {enq.proposedPricePerKg && (
-                <p className="text-xs font-semibold text-[#173F2A]">
-                  {formatCurrency(enq.proposedPricePerKg)} / kg
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
+      {/* Supporting facts, deliberately quieter than the hero number. */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        {statItems.map((item) => (
+          <div
+            key={item.key}
+            className="flex items-center justify-between gap-3 rounded-xl border border-[#0F1F18]/10 bg-white px-4 py-3"
+          >
+            <p className="text-xs font-medium uppercase tracking-wide text-[#64748B]">
+              {item.label}
+            </p>
+            <p className="text-base font-bold text-[#0F1F18]">{item.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* One compact 72-hour chart only: no duplicate secondary chart on mobile. */}
+      {chartCrop && (
+        <Demand72HourChart crop={chartCrop} demandItem={chartDemandItem} />
+      )}
+
+      {!topPlan && farmerCrops.length === 0 && (
+        <section className="rounded-xl border border-[#0F1F18]/10 bg-white px-5 py-4 text-sm text-[#64748B]">
+          <p className="flex items-start gap-2">
+            <Sprout className="mt-0.5 h-4 w-4 shrink-0 text-[#286B45]" aria-hidden="true" />
+            <span>
+              {t('decide.noCropsBody')}{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setQuickAddPrefill(null);
+                  setQuickAddOpen(true);
+                }}
+                className="font-semibold text-[#173F2A] underline"
+              >
+                {t('decide.addFirstCrop')}
+              </button>
+            </span>
+          </p>
+        </section>
+      )}
+
+      {/* Copilot sits on the decision screen, with the hero microphone. */}
+      <section className="space-y-2">
+        <h2 className="text-lg font-bold text-[#0F1F18]">{t('decide.copilotTitle')}</h2>
+        <BachatAIChatAssistant />
       </section>
 
       <QualityPassport crop={passportCrop} onClose={() => setPassportCrop(null)} />
+
+      <HarvestQuickAdd
+        isOpen={quickAddOpen}
+        prefill={quickAddPrefill}
+        onClose={() => setQuickAddOpen(false)}
+      />
+
+      <Modal
+        isOpen={Boolean(lockedPlan)}
+        onClose={() => setLockedPlan(null)}
+        title={t('decide.lockTitle')}
+        subtitle={t('decide.lockSubtitle')}
+        maxWidth="max-w-md"
+      >
+        {lockedPlan && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-[#34D399]/50 bg-[#F1F7F3] px-4 py-3">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#286B45]">
+                <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                {t(`decide.${lockedPlan.plan.bestPathId || 'mandi'}`)}
+              </p>
+              <p className="mt-1 text-2xl font-bold text-[#0F1F18]">
+                {formatCurrency(lockedPlan.plan.bestNetRevenue)}
+              </p>
+              <p className="text-xs text-[#64748B]">{t('common.netEarnings')}</p>
+              <p className="mt-2 text-xs text-[#475569]">
+                {lockedPlan.crop.cropName} · {formatQuantity(lockedPlan.crop.availableQtyKg)}
+              </p>
+            </div>
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-[#64748B]">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#286B45]" aria-hidden="true" />
+              <span>{t('decide.lockBody')}</span>
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setLockedPlan(null)}
+                className="btn-secondary order-2 sm:order-1"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/farmer/buyers')}
+                className="btn-primary order-1 sm:order-2"
+              >
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                {t('decide.lockSend')}
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/farmer/deals')}
+              className="w-full text-center text-xs font-semibold text-[#173F2A] underline"
+            >
+              {t('decide.lockViewDeals')}
+            </button>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

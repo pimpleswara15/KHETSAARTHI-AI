@@ -7,7 +7,6 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatCurrency, formatDate, formatQuantity } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
@@ -16,6 +15,7 @@ import FormField from '../../components/common/FormField';
 import LoadingState from '../../components/common/LoadingState';
 import ErrorState from '../../components/common/ErrorState';
 import QualityPassport from '../../components/farmer/QualityPassport';
+import HarvestQuickAdd from '../../components/farmer/HarvestQuickAdd';
 
 const UNITS = ['kg', 'quintal', 'tonne'];
 
@@ -57,6 +57,7 @@ export default function MyFarmPage() {
   const [profileError, setProfileError] = useState('');
 
   const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [editingCropId, setEditingCropId] = useState(null);
   const [viewingCrop, setViewingCrop] = useState(null);
   const [passportCrop, setPassportCrop] = useState(null);
@@ -71,6 +72,10 @@ export default function MyFarmPage() {
   const [verErr, setVerErr] = useState('');
 
   const openAddModal = () => {
+    setQuickAddOpen(true);
+  };
+
+  const openDetailedAdd = () => {
     setEditingCropId(null);
     setCropForm(EMPTY_CROP);
     setCropError('');
@@ -255,7 +260,7 @@ export default function MyFarmPage() {
             type="button"
             onClick={() => setViewingCrop(r)}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#0F1F18]/70 hover:bg-[#F6F8F5] hover:text-[#0F1F18]"
-            aria-label={`View ${r.cropName}`}
+            aria-label={t('myFarm.viewCrop').replace('{crop}', r.cropName)}
           >
             <Eye className="h-4 w-4" />
           </button>
@@ -272,7 +277,7 @@ export default function MyFarmPage() {
             type="button"
             onClick={() => openEditModal(r)}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#173F2A] hover:bg-[#D1FAE5]/50"
-            aria-label={`Edit ${r.cropName}`}
+            aria-label={t('myFarm.editCrop').replace('{crop}', r.cropName)}
           >
             <Edit2 className="h-4 w-4" />
           </button>
@@ -280,7 +285,7 @@ export default function MyFarmPage() {
             type="button"
             onClick={() => setCropToDelete(r)}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#B91C1C] hover:bg-[#FEF2F2]"
-            aria-label={`Delete ${r.cropName}`}
+            aria-label={t('myFarm.deleteCrop').replace('{crop}', r.cropName)}
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -295,14 +300,17 @@ export default function MyFarmPage() {
         title={t('myFarm.title')}
         subtitle={t('myFarm.subtitle')}
         actions={
-          <button type="button" onClick={openAddModal} className="btn-primary">
-            <Plus className="h-4 w-4" />
-            <span>{t('myFarm.addCrop')}</span>
-          </button>
+          <>
+            <button type="button" onClick={openAddModal} className="btn-primary">
+              <Plus className="h-4 w-4" />
+              <span>{t('quickAdd.title')}</span>
+            </button>
+            <button type="button" onClick={openDetailedAdd} className="btn-secondary text-xs">
+              {t('myFarm.addCrop')}
+            </button>
+          </>
         }
       />
-
-      {!isAuthenticated && <DemoBanner />}
 
       {dataError && <ErrorState message={dataError} onRetry={syncFromBackend} />}
 
@@ -469,14 +477,103 @@ export default function MyFarmPage() {
         </div>
 
         {dataLoading ? (
-          <LoadingState message="Loading your registered crops..." />
+          <LoadingState message={t('myFarm.loadingCrops')} />
+        ) : farmerCrops.length === 0 ? (
+          <div className="surface-card p-6 text-center">
+            <p className="text-sm font-semibold text-[#0F1F18]">{t('decide.noCropsTitle')}</p>
+            <p className="mx-auto mt-1 max-w-sm text-xs text-[#64748B]">{t('decide.noCropsBody')}</p>
+            <button type="button" onClick={openAddModal} className="btn-primary mt-4">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t('decide.addFirstCrop')}
+            </button>
+          </div>
         ) : (
-          <DataTable
-            columns={columns}
-            rows={farmerCrops}
-            emptyTitle="No crops registered yet"
-            emptyDescription="Add your first crop lot to store it in your farm inventory."
-          />
+          <>
+            {/* Mobile: stacked cards keep every action thumb-reachable. */}
+            <div className="space-y-3 sm:hidden">
+              {farmerCrops.map((crop) => (
+                <article
+                  key={crop.id}
+                  className="rounded-xl border border-[#0F1F18]/10 bg-white p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-[#0F1F18]">{crop.cropName}</p>
+                      <p className="text-xs text-[#64748B]">{crop.category}</p>
+                    </div>
+                    <StatusBadge status={crop.status} />
+                  </div>
+                  <dl className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <dt className="text-[#64748B]">{t('myFarm.availableQty')}</dt>
+                      <dd className="font-semibold text-[#0F1F18]">
+                        {formatQuantity(crop.availableQtyKg)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[#64748B]">{t('myFarm.sellingPrice')}</dt>
+                      <dd className="font-semibold text-[#0F1F18]">
+                        {formatCurrency(crop.sellingPricePerKg)} / kg
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[#64748B]">{t('myFarm.harvestDate')}</dt>
+                      <dd className="font-medium text-[#0F1F18]">{formatDate(crop.harvestDate)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[#64748B]">{t('myFarm.harvestedQty')}</dt>
+                      <dd className="font-medium text-[#0F1F18]">
+                        {formatQuantity(crop.harvestedQtyKg)}
+                      </dd>
+                    </div>
+                  </dl>
+                  <div className="flex flex-wrap items-center gap-1 border-t border-[#0F1F18]/10 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setViewingCrop(crop)}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#0F1F18]/70 hover:bg-[#F6F8F5]"
+                      aria-label={t('myFarm.viewCrop').replace('{crop}', crop.cropName)}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPassportCrop(crop)}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#173F2A] hover:bg-[#D1FAE5]/50"
+                      aria-label={`${t('farmerDashboard.openPassport')} — ${crop.cropName}`}
+                    >
+                      <BadgeCheck className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(crop)}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#173F2A] hover:bg-[#D1FAE5]/50"
+                      aria-label={t('myFarm.editCrop').replace('{crop}', crop.cropName)}
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCropToDelete(crop)}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#B91C1C] hover:bg-[#FEF2F2]"
+                      aria-label={t('myFarm.deleteCrop').replace('{crop}', crop.cropName)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="hidden sm:block">
+              <DataTable
+                columns={columns}
+                rows={farmerCrops}
+                emptyTitle={t('decide.noCropsTitle')}
+                emptyDescription={t('decide.noCropsBody')}
+              />
+            </div>
+          </>
         )}
       </div>
 
@@ -732,6 +829,7 @@ export default function MyFarmPage() {
       />
 
       <QualityPassport crop={passportCrop} onClose={() => setPassportCrop(null)} />
+      <HarvestQuickAdd isOpen={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
     </div>
   );
 }

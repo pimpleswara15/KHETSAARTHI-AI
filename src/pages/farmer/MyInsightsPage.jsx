@@ -12,7 +12,6 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatCurrency, formatDate, formatQuantity } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import SummaryCard from '../../components/common/SummaryCard';
 import ChartContainer from '../../components/common/ChartContainer';
 import DataTable from '../../components/common/DataTable';
@@ -43,8 +42,6 @@ export default function MyInsightsPage() {
     <div className="space-y-6">
       <PageHeader title={t('insights.title')} subtitle={t('insights.subtitle')} />
 
-      <DemoBanner message="Impact figures below reflect recorded demo transactions and current session enquiry states — no savings are fabricated without supporting records." />
-
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SummaryCard
           label={t('insights.produceSaved')}
@@ -53,9 +50,9 @@ export default function MyInsightsPage() {
           highlight
         />
         <SummaryCard
-          label="Recorded Est. Value Sold (Demo)"
+          label="Recorded Est. Value Sold"
           value={formatCurrency(totalValueSold)}
-          helper={`Across ${profitRecords.length} demo selling records`}
+          helper={`Across ${profitRecords.length} selling records`}
         />
         <SummaryCard
           label={t('insights.completedEnquiries')}
@@ -71,7 +68,7 @@ export default function MyInsightsPage() {
 
       <ChartContainer
         title={t('insights.trendTitle')}
-        badge="Demo Records"
+        badge="Recorded records"
         heightClass="h-64"
       >
         <ResponsiveContainer width="100%" height="100%">

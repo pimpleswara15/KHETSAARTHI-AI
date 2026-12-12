@@ -1,0 +1,126 @@
+import { useMemo } from 'react';
+import { Clock3, Droplets, TrendingDown } from 'lucide-react';
+import { useTranslation } from '../../hooks/useTranslation';
+import { formatQuantity } from '../../utils/formatters';
+import {
+  daysSinceHarvest,
+  findCropCatalogEntry,
+  projectSpoilage,
+} from '../../engine/index.js';
+
+const HORIZONS = [0, 1, 2, 3];
+
+function fill(template, vars) {
+  return String(template || '').replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '');
+}
+
+export default function Demand72HourChart({ crop, demandItem }) {
+  const { t } = useTranslation();
+
+  const data = useMemo(() => {
+    if (!crop) return null;
+    const availableKg = Math.max(0, Number(crop.availableQtyKg) || 0);
+    const category = findCropCatalogEntry(crop.cropName)?.category || crop.category || 'Vegetables';
+    const ageDays = daysSinceHarvest(crop.harvestDate);
+    const weeklyDemand = Number(demandItem?.benchmarkWeeklyDemandKg) || 0;
+    const platformDemand = Number(demandItem?.platformBuyerDemandKg) || 0;
+    const dailyDemand = platformDemand > 0 ? platformDemand / 7 : weeklyDemand / 7;
+
+    return HORIZONS.map((day) => {
+      const spoilage = projectSpoilage({
+        cropName: crop.cropName,
+        category,
+        ageDays,
+        horizonDays: day,
+      });
+      const sellable = Math.max(0, availableKg * (1 - spoilage.lossFraction));
+      const demand = dailyDemand * day;
+      return {
+        day,
+        sellable,
+        demand,
+        surplus: Math.max(0, sellable - demand),
+        riskPercent: spoilage.lossPercent,
+      };
+    });
+  }, [crop, demandItem]);
+
+  if (!data) return null;
+
+  const maxValue = Math.max(
+    1,
+    ...data.map((point) => Math.max(point.sellable, point.demand))
+  );
+  const last = data[data.length - 1];
+  const hasDemand = data.some((point) => point.demand > 0);
+  const atRiskKg = Math.round(last.surplus);
+  const summary = !hasDemand
+    ? t('chart72.noDemand')
+    : atRiskKg > 0
+    ? fill(t('chart72.summary'), { kg: formatQuantity(atRiskKg), hours: 72 })
+    : t('chart72.ok');
+
+  const labels = ['chart72.now', 'chart72.h24', 'chart72.h48', 'chart72.h72'];
+
+  return (
+    <section className="rounded-2xl border border-[#0F1F18]/10 bg-white p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F1F18]">
+            <Clock3 className="h-4 w-4 text-[#173F2A]" aria-hidden="true" />
+            {t('chart72.title')}
+          </h2>
+          <p className="mt-0.5 text-xs text-[#64748B]">{t('chart72.subtitle')}</p>
+        </div>
+        <span className="rounded-full border border-[#0F1F18]/10 bg-[#F6F8F5] px-2.5 py-1 text-xs font-medium text-[#475569]">
+          {t('chart72.source')}
+        </span>
+      </div>
+
+      <div
+        className="mt-4 grid grid-cols-4 items-end gap-2"
+        role="img"
+        aria-label={`${t('chart72.title')}. ${summary}`}
+      >
+        {data.map((point, index) => (
+          <div key={point.day} className="flex h-40 flex-col justify-end gap-1">
+            <div className="flex h-28 items-end justify-center gap-1">
+              <div
+                className="w-1/2 max-w-[26px] rounded-t bg-[#34D399]"
+                style={{ height: `${Math.max(2, (point.sellable / maxValue) * 100)}%` }}
+                title={`${t('chart72.stock')}: ${formatQuantity(point.sellable)}`}
+              />
+              <div
+                className="w-1/2 max-w-[26px] rounded-t bg-[#F59E0B]"
+                style={{ height: `${Math.max(2, (point.demand / maxValue) * 100)}%` }}
+                title={`${t('chart72.demand')}: ${formatQuantity(point.demand)}`}
+              />
+            </div>
+            <p className="text-center text-xs font-semibold text-[#0F1F18]">{t(labels[index])}</p>
+            <p className="text-center text-xs text-[#64748B]">{point.riskPercent}%</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#475569]">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#34D399]" aria-hidden="true" />
+          {t('chart72.stock')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]" aria-hidden="true" />
+          {t('chart72.demand')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <TrendingDown className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
+          {t('chart72.risk')}
+        </span>
+      </div>
+
+      <p className="mt-3 flex items-start gap-2 rounded-lg bg-[#FBF4E2] px-3 py-2 text-xs leading-relaxed text-[#713F12]">
+        <Droplets className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>{summary}</span>
+      </p>
+    </section>
+  );
+}

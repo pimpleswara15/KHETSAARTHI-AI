@@ -6,7 +6,6 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatDateTime } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import EmptyState from '../../components/common/EmptyState';
 
 const CATEGORIES = [
@@ -44,8 +43,6 @@ export default function NotificationsPage() {
           </button>
         }
       />
-
-      <DemoBanner message="Sample price benchmark alerts and initial notifications are demo data; live background price monitoring is not active until external market feeds are connected." />
 
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">

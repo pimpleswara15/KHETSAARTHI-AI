@@ -18,7 +18,7 @@ export const INITIAL_DEMO_NOTIFICATIONS = [
     timestamp: '2026-12-10T16:40:00',
     read: false,
     actionLabel: 'Review Enquiries',
-    actionRoute: '/farmer/find-buyers',
+    actionRoute: '/farmer/buyers',
   },
   {
     id: 'notif-3',
@@ -51,6 +51,6 @@ export const INITIAL_DEMO_NOTIFICATIONS = [
     timestamp: '2026-12-08T10:00:00',
     read: true,
     actionLabel: 'View My Farm',
-    actionRoute: '/farmer/my-farm',
+    actionRoute: '/farmer/harvest',
   },
 ];

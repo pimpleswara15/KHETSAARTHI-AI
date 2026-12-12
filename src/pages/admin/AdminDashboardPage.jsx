@@ -4,7 +4,6 @@ import { useAppData } from '../../context/AppDataContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import SummaryCard from '../../components/common/SummaryCard';
 import StatusBadge from '../../components/common/StatusBadge';
 
@@ -28,8 +27,6 @@ export default function AdminDashboardPage() {
           </Link>
         }
       />
-
-      <DemoBanner message="Admin portal uses Phase 1 demo state. Role-based authorization (JWT) and database persistence will be implemented in Phase 2." />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SummaryCard label={t('adminPortal.farmerCount')} value={farmerCount} icon={Users} />

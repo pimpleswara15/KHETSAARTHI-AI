@@ -1,9 +1,13 @@
 import { useState } from 'react';
-import { Bot, Info, Send, User } from 'lucide-react';
+import { Bot, Check, Info, Send, User, X } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { formatCurrency, formatQuantity } from '../../utils/formatters';
-import { fromClientCrop } from '../../engine/index.js';
+import {
+  findCropCatalogEntry,
+  fromClientCrop,
+  getReferencePrice,
+} from '../../engine/index.js';
 import VoiceInputButton from '../common/VoiceInputButton';
 import LoadingState from '../common/LoadingState';
 
@@ -15,19 +19,85 @@ const SUGGESTION_KEYS = [
   'copilot.qBuyers',
 ];
 
+const CROP_SYNONYMS = {
+  Tomato: ['tomato', 'टमाटर', 'टोमॅटो'],
+  Onion: ['onion', 'प्याज', 'कांदा', 'kanda'],
+  Spinach: ['spinach', 'पालक', 'palak'],
+  Potato: ['potato', 'आलू', 'बटाटा', 'batata'],
+  Pomegranate: ['pomegranate', 'अनार', 'डाळिंब'],
+  Okra: ['okra', 'भिंडी', 'भेंडी', 'bhendi'],
+  Brinjal: ['brinjal', 'baingan', 'बैंगन', 'वांगे'],
+};
+
+const INTENT_PATTERN = /\b(add|record|save|log|create)\b|जोड़|जोड|नोंद|जोड़ें/iu;
+const QUANTITY_PATTERN =
+  /(\d+(?:\.\d+)?)\s*(kg|kgs|kilo|kilos|quintal|quintals|tonne|tonnes|किग्रा|किलो|क्विंटल|टन)/iu;
+const NUMBER_PATTERN = /(\d+(?:\.\d+)?)/u;
+
 function fill(template, vars) {
   return String(template || '').replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '');
 }
 
+function localIso(date) {
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function parseHarvestCommand(text) {
+  if (!INTENT_PATTERN.test(text)) return null;
+  const lower = text.toLowerCase();
+
+  const quantityMatch = lower.match(QUANTITY_PATTERN);
+  const numberMatch = quantityMatch ? null : lower.match(NUMBER_PATTERN);
+  if (!quantityMatch && !numberMatch) return null;
+
+  const rawQty = Number((quantityMatch || numberMatch)[1]);
+  if (!Number.isFinite(rawQty) || rawQty <= 0) return null;
+
+  const unit = quantityMatch?.[2]?.toLowerCase() || 'kg';
+  let qtyKg = rawQty;
+  if (/quintal|क्विंटल/.test(unit)) qtyKg = rawQty * 100;
+  else if (/tonne|टन/.test(unit)) qtyKg = rawQty * 1000;
+
+  let cropName = null;
+  for (const [canonical, synonyms] of Object.entries(CROP_SYNONYMS)) {
+    if (synonyms.some((word) => lower.includes(word.toLowerCase()))) {
+      cropName = canonical;
+      break;
+    }
+  }
+  if (!cropName) {
+    const catalogMatch = Object.keys(CROP_SYNONYMS).find((name) =>
+      lower.includes(name.toLowerCase())
+    );
+    cropName = catalogMatch || null;
+  }
+
+  if (!cropName) {
+    return { type: 'add', missingCrop: true, qtyKg };
+  }
+
+  const harvestDate = /yesterday|कल|काल/u.test(lower)
+    ? localIso(new Date(Date.now() - 86400000))
+    : localIso(new Date());
+
+  return {
+    type: 'add',
+    cropName,
+    qtyKg: Math.round(qtyKg),
+    harvestDate,
+  };
+}
+
 export default function BachatAIChatAssistant({ onStateChange }) {
   const { t, language } = useTranslation();
-  const { intelligenceOverview, farmerCrops } = useAppData();
+  const { intelligenceOverview, farmerCrops, addCrop, farmerProfile } = useAppData();
 
   const [messages, setMessages] = useState(() => [
     {
       id: 'msg-init',
       sender: 'assistant',
-      text: `${t('copilot.intro')} (${t('copilot.sourceEngine')})`,
+      text: t('copilot.helpExample'),
       timestamp: t('copilot.sourceEngine'),
     },
   ]);
@@ -49,9 +119,27 @@ export default function BachatAIChatAssistant({ onStateChange }) {
   ].slice(0, 3);
 
   const pathKey = {
-    mandi: 'farmerDashboard.pathMandi',
-    direct: 'farmerDashboard.pathDirect',
-    split: 'farmerDashboard.pathSplit',
+    mandi: 'decide.mandi',
+    direct: 'decide.direct',
+    split: 'decide.split',
+  };
+
+  const timestampNow = () =>
+    new Date().toLocaleTimeString(language === 'en' ? 'en-IN' : `${language}-IN`, {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+  const pushAssistant = (text) => {
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `a-${Date.now()}`,
+        sender: 'assistant',
+        text,
+        timestamp: t('copilot.sourceEngine'),
+      },
+    ]);
   };
 
   const buildReply = (prompt) => {
@@ -64,7 +152,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
     const wantsPrice = /price|rate|भाव|किंमत|दर|₹/.test(lower);
     const wantsLoss = /loss|spoil|waste|नुकसान|खराब|नासाडी/.test(lower);
     const wantsBuyer = /buyer|खरेदीदार|खरीदार|enquir|चौकशी|पूछताछ/.test(lower);
-    const wantsSurplus = /surplus|excess|अधिशेष|अतिरिक्त|जास्त|अतिरिक्त/.test(lower);
+    const wantsSurplus = /surplus|excess|अधिशेष|अतिरिक्त|जास्त/.test(lower);
     const wantsBest = /sell|best|plan|बेच|विक्री|योजना|कसे|which/.test(lower);
 
     if (wantsPrice && topPlan) {
@@ -105,7 +193,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
     if (wantsBuyer) {
       return fill(t('copilot.answerBuyers'), {
         count: matchedNames.length,
-        names: matchedNames.length > 0 ? matchedNames.join(', ') : t('farmerDashboard.noCropsTitle'),
+        names: matchedNames.length > 0 ? matchedNames.join(', ') : t('deals.findBuyers'),
       });
     }
 
@@ -128,7 +216,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
     if (wantsBest && topPlan) {
       return fill(t('copilot.answerBestPath'), {
         crop: topPlan.cropName,
-        path: t(pathKey[topPlan.bestPathId] || 'farmerDashboard.pathMandi'),
+        path: t(pathKey[topPlan.bestPathId] || 'decide.mandi'),
         net: formatCurrency(topPlan.bestNetRevenue),
         saving: formatCurrency(Math.round(Math.max(0, topPlan.savingsVsMandi))),
       });
@@ -151,6 +239,102 @@ export default function BachatAIChatAssistant({ onStateChange }) {
     return t('copilot.noCrops');
   };
 
+  const proposeHarvest = (command) => {
+    if (command.missingCrop) {
+      pushAssistant(t('copilot.missingCrop'));
+      return;
+    }
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `confirm-${Date.now()}`,
+        sender: 'assistant',
+        kind: 'confirm',
+        resolved: false,
+        pending: command,
+        text: fill(t('copilot.confirmBody'), {
+          kg: command.qtyKg,
+          crop: command.cropName,
+          date: command.harvestDate,
+        }),
+        timestamp: t('copilot.helpTitle'),
+      },
+    ]);
+  };
+
+  const confirmHarvest = async (message) => {
+    if (!message.pending || message.resolved) return;
+    const { cropName, qtyKg, harvestDate } = message.pending;
+    const category = findCropCatalogEntry(cropName)?.category || 'Vegetables';
+    const price = getReferencePrice(cropName, farmerProfile.location)?.pricePerKg || 0;
+
+    setMessages((prev) =>
+      prev.map((item) =>
+        item.id === message.id ? { ...item, resolved: true, outcome: 'saving' } : item
+      )
+    );
+
+    try {
+      await addCrop({
+        cropName,
+        category,
+        harvestDate,
+        harvestedQtyKg: qtyKg,
+        committedQtyKg: 0,
+        availableQtyKg: qtyKg,
+        unit: 'kg',
+        sellingPricePerKg: price,
+        estimatedProductionCost: null,
+        status: 'Available',
+        description: 'Recorded by deterministic BachatAI copilot command.',
+      });
+      setMessages((prev) =>
+        prev.map((item) =>
+          item.id === message.id
+            ? {
+                ...item,
+                resolved: true,
+                outcome: 'added',
+                text: fill(t('copilot.added'), { kg: qtyKg, crop: cropName }),
+                timestamp: t('copilot.sourceEngine'),
+              }
+            : item
+        )
+      );
+    } catch (err) {
+      setMessages((prev) =>
+        prev.map((item) =>
+          item.id === message.id
+            ? {
+                ...item,
+                resolved: true,
+                outcome: 'error',
+                text: fill(t('copilot.addFailed'), {
+                  error: err?.message || t('quickAdd.errorSave'),
+                }),
+                timestamp: t('copilot.sourceEngine'),
+              }
+            : item
+        )
+      );
+    }
+  };
+
+  const cancelHarvest = (message) => {
+    setMessages((prev) =>
+      prev.map((item) =>
+        item.id === message.id
+          ? {
+              ...item,
+              resolved: true,
+              outcome: 'cancelled',
+              text: t('copilot.cancelled'),
+            }
+          : item
+      )
+    );
+  };
+
   const sendMessage = (textToSend) => {
     const trimmed = (textToSend ?? input).trim();
     if (!trimmed || loading) return;
@@ -164,26 +348,19 @@ export default function BachatAIChatAssistant({ onStateChange }) {
         id: `u-${Date.now()}`,
         sender: 'user',
         text: trimmed,
-        timestamp: new Date().toLocaleTimeString(language === 'en' ? 'en-IN' : `${language}-IN`, {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        timestamp: timestampNow(),
       },
     ]);
 
     setTimeout(() => {
-      const reply = buildReply(trimmed);
+      const command = parseHarvestCommand(trimmed);
+      if (command) {
+        proposeHarvest(command);
+      } else {
+        pushAssistant(buildReply(trimmed));
+      }
       setLoading(false);
       if (onStateChange) onStateChange('completed');
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          sender: 'assistant',
-          text: reply,
-          timestamp: t('copilot.sourceEngine'),
-        },
-      ]);
     }, 350);
   };
 
@@ -204,6 +381,15 @@ export default function BachatAIChatAssistant({ onStateChange }) {
         <span>{t('copilot.intro')}</span>
       </div>
 
+      <div className="border-b border-[#173F2A]/10 bg-white px-5 py-4">
+        <VoiceInputButton variant="hero" onSendText={(spokenText) => sendMessage(spokenText)} />
+        <div className="mt-3 rounded-lg bg-[#F6F8F5] px-3 py-2 text-center text-xs text-[#64748B]">
+          <p className="font-semibold text-[#0F1F18]">{t('copilot.helpTitle')}</p>
+          <p className="mt-0.5">{t('copilot.helpExample')}</p>
+          <p className="mt-1">{t('copilot.commandHelp')}</p>
+        </div>
+      </div>
+
       <div className="border-b border-[#173F2A]/10 px-5 py-3 bg-white">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
           {t('copilot.suggestedTitle')}
@@ -222,7 +408,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
         </div>
       </div>
 
-      <div className="min-h-[280px] max-h-[380px] overflow-y-auto bg-[#EDF2EE]/40 p-5 space-y-4">
+      <div className="min-h-[280px] max-h-[420px] overflow-y-auto bg-[#EDF2EE]/40 p-5 space-y-4">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -245,10 +431,39 @@ export default function BachatAIChatAssistant({ onStateChange }) {
               className={`max-w-[82%] rounded-2xl border px-4 py-3 text-sm leading-relaxed ${
                 msg.sender === 'user'
                   ? 'bg-[#173F2A] text-white border-[#173F2A]'
+                  : msg.outcome === 'error'
+                  ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FCA5A5]'
                   : 'bg-white text-[#173F2A] border-[#173F2A]/10'
               }`}
             >
-              <p>{msg.text}</p>
+              {msg.kind === 'confirm' && !msg.resolved && (
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#286B45]">
+                  {t('copilot.confirmTitle')}
+                </p>
+              )}
+              <p className={msg.kind === 'confirm' && !msg.resolved ? 'mt-1' : ''}>{msg.text}</p>
+
+              {msg.kind === 'confirm' && !msg.resolved && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => confirmHarvest(msg)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#173F2A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0B291E]"
+                  >
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('copilot.confirmAdd')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cancelHarvest(msg)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#173F2A]/20 px-3 py-1.5 text-xs font-semibold text-[#173F2A] hover:bg-[#EDF2EE]"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('copilot.confirmCancel')}
+                  </button>
+                </div>
+              )}
+
               <p
                 className={`mt-1 text-xs ${
                   msg.sender === 'user' ? 'text-white/65' : 'text-[#64748B]'
@@ -263,7 +478,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
         {loading && <LoadingState message={t('copilot.thinking')} />}
       </div>
 
-      <div className="border-t border-[#173F2A]/10 bg-white p-4 space-y-3">
+      <div className="border-t border-[#173F2A]/10 bg-white p-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -284,8 +499,6 @@ export default function BachatAIChatAssistant({ onStateChange }) {
             <span>{t('copilot.send')}</span>
           </button>
         </form>
-
-        <VoiceInputButton compact onSendText={(spokenText) => sendMessage(spokenText)} />
       </div>
     </div>
   );

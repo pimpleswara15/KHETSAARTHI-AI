@@ -5,7 +5,6 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatDate, formatQuantity } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
-import DemoBanner from '../../components/common/DemoBanner';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
 import FormField from '../../components/common/FormField';
@@ -90,7 +89,9 @@ export default function BuyerOpportunitiesPage() {
         subtitle={t('buyerPortal.opportunitiesSubtitle')}
       />
 
-      <DemoBanner message="Farmer verification status shown here is optional and demo-only. Private identification numbers or document images are never exposed to buyers." />
+      <p className="text-xs text-[#64748B]">
+        Farmer verification shown here is optional and demo-only. Private identification numbers or document images are never exposed to buyers.
+      </p>
 
       {sentNotice && (
         <div className="rounded-xl border border-[#34D399] bg-[#F1F7F3] px-4 py-3 text-xs font-medium text-[#173F2A]">

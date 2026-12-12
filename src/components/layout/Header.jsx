@@ -19,7 +19,7 @@ export default function Header() {
   const startDemo = () => {
     setMobileOpen(false);
     enterOfflineDemo('farmer');
-    navigate('/farmer/dashboard');
+    navigate('/farmer/decide');
   };
 
   return (
