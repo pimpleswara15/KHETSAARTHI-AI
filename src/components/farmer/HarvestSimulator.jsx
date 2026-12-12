@@ -330,7 +330,7 @@ export default function HarvestSimulator({
             : t('decide.diffNone')}
         </p>
         <p className="mt-1 text-xs uppercase tracking-wide text-white/50">
-          {hasSavings ? t('decide.diffLabel') : t('decide.netEarnings')}
+          {hasSavings ? t('decide.diffLabel') : t('common.netEarnings')}
         </p>
 
         <div className="mt-5 grid gap-2.5 sm:grid-cols-3">

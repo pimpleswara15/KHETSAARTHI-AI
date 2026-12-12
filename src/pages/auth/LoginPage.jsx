@@ -6,6 +6,23 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useAuth } from '../../context/AuthContext';
 
+// Remembers the role chosen for a real sign-in. Older builds stored this under a
+// "demo role" name, which was misleading: the demo session lives elsewhere.
+const LOGIN_ROLE_STORAGE_KEY = 'ks_last_login_role';
+const LEGACY_LOGIN_ROLE_STORAGE_KEY = 'ks_demo_role';
+const KNOWN_ROLES = ['farmer', 'buyer', 'admin'];
+
+function readStoredLoginRole() {
+  try {
+    const stored =
+      localStorage.getItem(LOGIN_ROLE_STORAGE_KEY) ||
+      localStorage.getItem(LEGACY_LOGIN_ROLE_STORAGE_KEY);
+    return KNOWN_ROLES.includes(stored) ? stored : 'farmer';
+  } catch {
+    return 'farmer';
+  }
+}
+
 export default function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -13,13 +30,7 @@ export default function LoginPage() {
   const { loginUser, enterOfflineDemo, authError } = useAuth();
   useDocumentTitle(t('nav.login'));
 
-  const [loginRole, setLoginRole] = useState(() => {
-    try {
-      return localStorage.getItem('ks_demo_role') || 'farmer';
-    } catch {
-      return 'farmer';
-    }
-  });
+  const [loginRole, setLoginRole] = useState(readStoredLoginRole);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
@@ -58,14 +69,19 @@ export default function LoginPage() {
     e.preventDefault();
     setFormBanner('');
     if (!validate()) {
-      setFormBanner('Please check the highlighted fields before continuing.');
+      setFormBanner(t('auth.checkFields'));
       return;
     }
 
     setIsSubmitting(true);
     try {
-      if (rememberMe) localStorage.setItem('ks_demo_role', loginRole);
-      else localStorage.removeItem('ks_demo_role');
+      if (rememberMe) {
+        localStorage.setItem(LOGIN_ROLE_STORAGE_KEY, loginRole);
+        localStorage.removeItem(LEGACY_LOGIN_ROLE_STORAGE_KEY);
+      } else {
+        localStorage.removeItem(LOGIN_ROLE_STORAGE_KEY);
+        localStorage.removeItem(LEGACY_LOGIN_ROLE_STORAGE_KEY);
+      }
     } catch {
       // Ignore storage errors
     }
@@ -78,7 +94,7 @@ export default function LoginPage() {
       });
       redirectByRole(data.user.role);
     } catch (err) {
-      setFormBanner(err.message || 'Sign in failed. Please verify your credentials.');
+      setFormBanner(err.message || t('auth.signInFailed'));
     } finally {
       setIsSubmitting(false);
     }

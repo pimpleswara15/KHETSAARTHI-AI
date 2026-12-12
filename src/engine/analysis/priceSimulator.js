@@ -1,11 +1,34 @@
-import { addInr, multiplyInr, roundInr, subtractInr } from '../money.js';
 
-/**
- * Smart Price Simulator (4 scenarios) and What-If Selling Lab.
- *
- * Waiting/discount scenarios require user-editable assumptions and never claim
- * to predict guaranteed future prices. Uses INR paise precision via money.js.
- */
+import {
+  addInr,
+  multiplyInr,
+  roundInr,
+  subtractInr,
+} from '../money.js';
+
+function safeNumber(value, fallback = 0) {
+  if (value === null || value === undefined || value === '') {
+    return fallback;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function nonNegative(value, fallback = 0) {
+  return Math.max(0, safeNumber(value, fallback));
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function optionalNumber(value, fallback) {
+  return value === undefined || value === null || value === ''
+    ? fallback
+    : safeNumber(value, fallback);
+}
 
 function computeScenarioResult({
   id,
@@ -21,77 +44,174 @@ function computeScenarioResult({
   assumptionNote,
   assumptionCode,
 }) {
-  const soldQtyKg = Math.max(0, availableQtyKg - Math.min(availableQtyKg, unsoldQtyKg));
-  const expectedGrossRevenue = multiplyInr(soldQtyKg, proposedPricePerKg);
-  const estimatedCosts = addInr(productionCost, transportCost, additionalHoldingCost);
-  const estimatedNetRevenue = subtractInr(expectedGrossRevenue, estimatedCosts);
+  const safeAvailableKg = nonNegative(availableQtyKg);
+
+  const safeUnsoldKg = clamp(
+    nonNegative(unsoldQtyKg),
+    0,
+    safeAvailableKg
+  );
+
+  const soldQtyKg = safeAvailableKg - safeUnsoldKg;
+
+  const expectedGrossRevenue = multiplyInr(
+    soldQtyKg,
+    nonNegative(proposedPricePerKg)
+  );
+
+  const estimatedCosts = addInr(
+    nonNegative(productionCost),
+    nonNegative(transportCost),
+    nonNegative(additionalHoldingCost)
+  );
+
+  const estimatedNetRevenue = subtractInr(
+    expectedGrossRevenue,
+    estimatedCosts
+  );
 
   return {
     id,
     name,
     nameCode,
-    availableQtyKg,
+    availableQtyKg: safeAvailableKg,
     soldQtyKg: Math.round(soldQtyKg),
-    unsoldQtyKg: Math.round(Math.min(availableQtyKg, unsoldQtyKg)),
-    sellingPricePerKg: roundInr(proposedPricePerKg),
-    askingPricePerKg: roundInr(askingPricePerKg),
+    unsoldQtyKg: Math.round(safeUnsoldKg),
+    sellingPricePerKg: roundInr(
+      nonNegative(proposedPricePerKg)
+    ),
+    askingPricePerKg: roundInr(
+      nonNegative(askingPricePerKg)
+    ),
     expectedGrossRevenue,
     estimatedCosts,
-    additionalHoldingCost: roundInr(additionalHoldingCost),
+    additionalHoldingCost: roundInr(
+      nonNegative(additionalHoldingCost)
+    ),
     estimatedNetRevenue,
     assumptionNote,
     assumptionCode,
   };
 }
 
+/**
+ * Smart Price Simulator.
+ *
+ * Waiting and discount scenarios use editable assumptions.
+ * Results are estimates, never guaranteed future prices or sales.
+ */
 export function simulateSellingScenarios(input = {}) {
-  const availableQtyKg = Math.max(0, Number(input.availableQtyKg) || 0);
-  const askingPricePerKg = Math.max(0, Number(input.askingPricePerKg) || 0);
-  const proposedPricePerKg = Math.max(
+  const safeInput =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input
+      : {};
+
+  const availableQtyKg = nonNegative(
+    safeInput.availableQtyKg
+  );
+
+  const askingPricePerKg = nonNegative(
+    safeInput.askingPricePerKg
+  );
+
+  const proposedPricePerKg = nonNegative(
+    optionalNumber(
+      safeInput.proposedPricePerKg,
+      askingPricePerKg
+    )
+  );
+
+  const productionCost = nonNegative(
+    safeInput.productionCost
+  );
+
+  const transportCost = nonNegative(
+    safeInput.transportCost
+  );
+
+  const additionalHoldingCost = nonNegative(
+    safeInput.additionalHoldingCost
+  );
+
+  const estimatedUnsoldKg = clamp(
+    nonNegative(safeInput.estimatedUnsoldKg),
     0,
-    input.proposedPricePerKg !== undefined && input.proposedPricePerKg !== ''
-      ? Number(input.proposedPricePerKg)
-      : askingPricePerKg
-  );
-  const productionCost = Math.max(0, Number(input.productionCost) || 0);
-  const transportCost = Math.max(0, Number(input.transportCost) || 0);
-  const additionalHoldingCost = Math.max(0, Number(input.additionalHoldingCost) || 0);
-  const estimatedUnsoldKg = Math.min(
-    availableQtyKg,
-    Math.max(0, Number(input.estimatedUnsoldKg) || 0)
+    availableQtyKg
   );
 
-  const wait3DayPricePerKg =
-    input.wait3DayPricePerKg !== undefined && input.wait3DayPricePerKg !== ''
-      ? Math.max(0, Number(input.wait3DayPricePerKg))
-      : proposedPricePerKg;
-  const wait5DayPricePerKg =
-    input.wait5DayPricePerKg !== undefined && input.wait5DayPricePerKg !== ''
-      ? Math.max(0, Number(input.wait5DayPricePerKg))
-      : proposedPricePerKg;
-  const discountPercent = Math.min(60, Math.max(1, Number(input.discountPercent) || 8));
-  const discountPricePerKg =
-    input.discountPricePerKg !== undefined && input.discountPricePerKg !== ''
-      ? Math.max(0, Number(input.discountPricePerKg))
-      : Number((askingPricePerKg * (1 - discountPercent / 100)).toFixed(2));
+  const wait3DayPricePerKg = nonNegative(
+    optionalNumber(
+      safeInput.wait3DayPricePerKg,
+      proposedPricePerKg
+    )
+  );
 
-  const wait3ExtraUnsoldKg = Math.min(
-    availableQtyKg,
-    input.wait3UnsoldKg !== undefined && input.wait3UnsoldKg !== ''
-      ? Math.max(0, Number(input.wait3UnsoldKg))
-      : Math.round(Math.max(estimatedUnsoldKg, availableQtyKg * 0.05))
+  const wait5DayPricePerKg = nonNegative(
+    optionalNumber(
+      safeInput.wait5DayPricePerKg,
+      proposedPricePerKg
+    )
   );
-  const wait5ExtraUnsoldKg = Math.min(
-    availableQtyKg,
-    input.wait5UnsoldKg !== undefined && input.wait5UnsoldKg !== ''
-      ? Math.max(0, Number(input.wait5UnsoldKg))
-      : Math.round(Math.max(estimatedUnsoldKg, availableQtyKg * 0.1))
+
+  const discountInput = safeInput.discountPercent;
+
+  const discountPercent =
+    discountInput === undefined ||
+      discountInput === null ||
+      discountInput === ''
+      ? 8
+      : clamp(safeNumber(discountInput, 8), 0, 60);
+
+  const discountPricePerKg = nonNegative(
+    optionalNumber(
+      safeInput.discountPricePerKg,
+      roundInr(
+        askingPricePerKg * (1 - discountPercent / 100)
+      )
+    )
   );
-  const discountUnsoldKg = Math.min(
-    availableQtyKg,
-    input.discountUnsoldKg !== undefined && input.discountUnsoldKg !== ''
-      ? Math.max(0, Number(input.discountUnsoldKg))
-      : Math.round(estimatedUnsoldKg * 0.25)
+
+  const wait3ExtraUnsoldKg = clamp(
+    nonNegative(
+      optionalNumber(
+        safeInput.wait3UnsoldKg,
+        Math.round(
+          Math.max(
+            estimatedUnsoldKg,
+            availableQtyKg * 0.05
+          )
+        )
+      )
+    ),
+    0,
+    availableQtyKg
+  );
+
+  const wait5ExtraUnsoldKg = clamp(
+    nonNegative(
+      optionalNumber(
+        safeInput.wait5UnsoldKg,
+        Math.round(
+          Math.max(
+            estimatedUnsoldKg,
+            availableQtyKg * 0.1
+          )
+        )
+      )
+    ),
+    0,
+    availableQtyKg
+  );
+
+  const discountUnsoldKg = clamp(
+    nonNegative(
+      optionalNumber(
+        safeInput.discountUnsoldKg,
+        Math.round(estimatedUnsoldKg * 0.25)
+      )
+    ),
+    0,
+    availableQtyKg
   );
 
   const scenarioA = computeScenarioResult({
@@ -105,7 +225,8 @@ export function simulateSellingScenarios(input = {}) {
     transportCost,
     additionalHoldingCost: 0,
     unsoldQtyKg: estimatedUnsoldKg,
-    assumptionNote: `Immediate sale at current asking price (₹${askingPricePerKg}/kg) with ${Math.round(estimatedUnsoldKg)} kg estimated unsold and ₹0 extra holding cost.`,
+    assumptionNote:
+      `Immediate sale at current asking price (₹${askingPricePerKg}/kg) with ${Math.round(estimatedUnsoldKg)} kg estimated unsold and ₹0 extra holding cost.`,
     assumptionCode: 'immediate_sale_at_asking_price',
   });
 
@@ -120,11 +241,15 @@ export function simulateSellingScenarios(input = {}) {
     transportCost,
     additionalHoldingCost,
     unsoldQtyKg: wait3ExtraUnsoldKg,
-    assumptionNote: `Uses farmer-entered 3-day assumed price (₹${wait3DayPricePerKg}/kg), ₹${Math.round(additionalHoldingCost)} holding cost, and ${wait3ExtraUnsoldKg} kg assumed unsold/shrinkage. Not a price guarantee.`,
+    assumptionNote:
+      `Uses farmer-entered 3-day assumed price (₹${wait3DayPricePerKg}/kg), ₹${Math.round(additionalHoldingCost)} holding cost, and ${wait3ExtraUnsoldKg} kg assumed unsold/shrinkage. Not a price guarantee.`,
     assumptionCode: 'user_wait_3_day_assumption',
   });
 
-  const fiveDayHoldingCost = Math.round(additionalHoldingCost * 1.65);
+  const fiveDayHoldingCost = roundInr(
+    additionalHoldingCost * 1.65
+  );
+
   const scenarioC = computeScenarioResult({
     id: 'wait_5_days',
     name: 'Scenario C: Wait 5 Days',
@@ -136,7 +261,8 @@ export function simulateSellingScenarios(input = {}) {
     transportCost,
     additionalHoldingCost: fiveDayHoldingCost,
     unsoldQtyKg: wait5ExtraUnsoldKg,
-    assumptionNote: `Uses farmer-entered 5-day assumed price (₹${wait5DayPricePerKg}/kg), scaled holding cost (₹${fiveDayHoldingCost}), and ${wait5ExtraUnsoldKg} kg assumed unsold/shrinkage. Not a price guarantee.`,
+    assumptionNote:
+      `Uses farmer-entered 5-day assumed price (₹${wait5DayPricePerKg}/kg), scaled holding cost (₹${fiveDayHoldingCost}), and ${wait5ExtraUnsoldKg} kg assumed unsold/shrinkage. Not a price guarantee.`,
     assumptionCode: 'user_wait_5_day_assumption',
   });
 
@@ -151,37 +277,51 @@ export function simulateSellingScenarios(input = {}) {
     transportCost,
     additionalHoldingCost: 0,
     unsoldQtyKg: discountUnsoldKg,
-    assumptionNote: `Applies ${discountPercent}% discount (₹${discountPricePerKg}/kg) to accelerate buyer take-up, reducing assumed unsold volume to ${discountUnsoldKg} kg.`,
+    assumptionNote:
+      `Applies ${discountPercent}% discount (₹${discountPricePerKg}/kg) to accelerate buyer take-up, reducing assumed unsold volume to ${discountUnsoldKg} kg.`,
     assumptionCode: 'discount_to_accelerate_takeup',
   });
 
-  const scenarios = [scenarioA, scenarioB, scenarioC, scenarioD].map((s) => {
-    const netDifferenceVsNow = subtractInr(s.estimatedNetRevenue, scenarioA.estimatedNetRevenue);
+  const scenarios = [
+    scenarioA,
+    scenarioB,
+    scenarioC,
+    scenarioD,
+  ].map((scenario) => {
+    const netDifferenceVsNow = subtractInr(
+      scenario.estimatedNetRevenue,
+      scenarioA.estimatedNetRevenue
+    );
+
     return {
-      ...s,
-      revenueDifferenceVsNow: subtractInr(s.expectedGrossRevenue, scenarioA.expectedGrossRevenue),
+      ...scenario,
+      revenueDifferenceVsNow: subtractInr(
+        scenario.expectedGrossRevenue,
+        scenarioA.expectedGrossRevenue
+      ),
       potentialGainOrLossVsNow: netDifferenceVsNow,
       outcomeTag:
         netDifferenceVsNow > 0
           ? 'Estimated Gain vs Sell Now'
           : netDifferenceVsNow < 0
-          ? 'Estimated Loss vs Sell Now'
-          : 'Baseline',
+            ? 'Estimated Loss vs Sell Now'
+            : 'Baseline',
       outcomeCode:
         netDifferenceVsNow > 0
           ? 'estimated_gain_vs_now'
           : netDifferenceVsNow < 0
-          ? 'estimated_loss_vs_now'
-          : 'baseline',
+            ? 'estimated_loss_vs_now'
+            : 'baseline',
     };
   });
 
   const bestScenario = [...scenarios].sort(
-    (a, b) => b.estimatedNetRevenue - a.estimatedNetRevenue
+    (a, b) =>
+      b.estimatedNetRevenue - a.estimatedNetRevenue
   )[0];
 
   return {
-    cropName: input.cropName || 'Selected Crop',
+    cropName: safeInput.cropName || 'Selected Crop',
     scenarios,
     bestScenarioId: bestScenario?.id || 'sell_now',
     assumptionsSummary: [
@@ -192,45 +332,139 @@ export function simulateSellingScenarios(input = {}) {
   };
 }
 
+/**
+ * What-If Selling Lab.
+ *
+ * Models the effect of price changes, buyer outreach and lot splitting.
+ * Outreach improvements are illustrative assumptions, not guaranteed demand.
+ */
 export function runWhatIfLab(input = {}) {
-  const availableQtyKg = Math.max(0, Number(input.availableQtyKg) || 0);
-  const currentPricePerKg = Math.max(0, Number(input.currentPricePerKg) || 0);
-  const currentSellSharePercent = Math.min(
-    100,
-    Math.max(0, Number(input.baselineSellSharePercent ?? 70))
-  );
-  const productionCost = Math.max(0, Number(input.productionCost) || 0);
-  const transportCost = Math.max(0, Number(input.transportCost) || 0);
+  const safeInput =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input
+      : {};
 
-  const priceChangePercent = Math.min(50, Math.max(-50, Number(input.priceChangePercent) || 0));
-  const targetSellSharePercent = Math.min(
-    100,
-    Math.max(0, Number(input.sellSharePercent ?? currentSellSharePercent))
-  );
-  const bulkDiscountPercent = Math.min(40, Math.max(0, Number(input.bulkDiscountPercent) || 0));
-  const splitLotsCount = Math.min(10, Math.max(1, Math.round(Number(input.splitLotsCount) || 1)));
-  const additionalBuyersContacted = Math.min(
-    20,
-    Math.max(0, Math.round(Number(input.additionalBuyersContacted) || 0))
+  const availableQtyKg = nonNegative(
+    safeInput.availableQtyKg
   );
 
-  const beforeSoldKg = Math.round((availableQtyKg * currentSellSharePercent) / 100);
-  const beforeUnsoldKg = Math.max(0, availableQtyKg - beforeSoldKg);
-  const beforeGrossRevenue = multiplyInr(beforeSoldKg, currentPricePerKg);
-  const beforeNetRevenue = subtractInr(beforeGrossRevenue, productionCost, transportCost);
+  const currentPricePerKg = nonNegative(
+    safeInput.currentPricePerKg
+  );
+
+  const currentSellSharePercent = clamp(
+    optionalNumber(
+      safeInput.baselineSellSharePercent,
+      70
+    ),
+    0,
+    100
+  );
+
+  const productionCost = nonNegative(
+    safeInput.productionCost
+  );
+
+  const transportCost = nonNegative(
+    safeInput.transportCost
+  );
+
+  const priceChangePercent = clamp(
+    safeNumber(safeInput.priceChangePercent, 0),
+    -50,
+    50
+  );
+
+  const targetSellSharePercent = clamp(
+    optionalNumber(
+      safeInput.sellSharePercent,
+      currentSellSharePercent
+    ),
+    0,
+    100
+  );
+
+  const bulkDiscountPercent = clamp(
+    safeNumber(safeInput.bulkDiscountPercent, 0),
+    0,
+    40
+  );
+
+  const splitLotsCount = Math.round(
+    clamp(
+      safeNumber(safeInput.splitLotsCount, 1),
+      1,
+      10
+    )
+  );
+
+  const additionalBuyersContacted = Math.round(
+    clamp(
+      safeNumber(safeInput.additionalBuyersContacted, 0),
+      0,
+      20
+    )
+  );
+
+  const beforeSoldKg = Math.round(
+    (availableQtyKg * currentSellSharePercent) / 100
+  );
+
+  const beforeUnsoldKg = Math.max(
+    0,
+    availableQtyKg - beforeSoldKg
+  );
+
+  const beforeGrossRevenue = multiplyInr(
+    beforeSoldKg,
+    currentPricePerKg
+  );
+
+  const beforeNetRevenue = subtractInr(
+    beforeGrossRevenue,
+    productionCost,
+    transportCost
+  );
 
   const outreachBoostPercent = Math.min(
     25,
-    additionalBuyersContacted * 4 + (splitLotsCount > 1 ? 5 : 0)
+    additionalBuyersContacted * 4 +
+    (splitLotsCount > 1 ? 5 : 0)
   );
-  const effectiveAfterShare = Math.min(100, targetSellSharePercent + outreachBoostPercent);
 
-  const adjustedPrice = currentPricePerKg * (1 + priceChangePercent / 100);
-  const afterPricePerKg = roundInr(adjustedPrice * (1 - bulkDiscountPercent / 100));
-  const afterSoldKg = Math.round((availableQtyKg * effectiveAfterShare) / 100);
-  const afterUnsoldKg = Math.max(0, availableQtyKg - afterSoldKg);
-  const extraSplitPackagingCost = splitLotsCount > 1 ? (splitLotsCount - 1) * 150 : 0;
-  const afterGrossRevenue = multiplyInr(afterSoldKg, afterPricePerKg);
+  const effectiveAfterShare = Math.min(
+    100,
+    targetSellSharePercent + outreachBoostPercent
+  );
+
+  const adjustedPrice =
+    currentPricePerKg *
+    (1 + priceChangePercent / 100);
+
+  const afterPricePerKg = roundInr(
+    adjustedPrice *
+    (1 - bulkDiscountPercent / 100)
+  );
+
+  const afterSoldKg = Math.round(
+    (availableQtyKg * effectiveAfterShare) / 100
+  );
+
+  const afterUnsoldKg = Math.max(
+    0,
+    availableQtyKg - afterSoldKg
+  );
+
+  const extraSplitPackagingCost =
+    splitLotsCount > 1
+      ? (splitLotsCount - 1) * 150
+      : 0;
+
+  const afterGrossRevenue = multiplyInr(
+    afterSoldKg,
+    afterPricePerKg
+  );
+
   const afterNetRevenue = subtractInr(
     afterGrossRevenue,
     productionCost,
@@ -238,19 +472,29 @@ export function runWhatIfLab(input = {}) {
     extraSplitPackagingCost
   );
 
+  const lotSizePerSplitKg =
+    availableQtyKg > 0
+      ? Math.round(availableQtyKg / splitLotsCount)
+      : 0;
+
   return {
-    cropName: input.cropName || 'Selected Crop',
-    lotSizePerSplitKg: availableQtyKg > 0 ? Math.round(availableQtyKg / splitLotsCount) : 0,
+    cropName: safeInput.cropName || 'Selected Crop',
+
+    lotSizePerSplitKg,
     splitLotsCount,
     additionalBuyersContacted,
+
     before: {
       sellSharePercent: currentSellSharePercent,
       soldQtyKg: beforeSoldKg,
       unsoldQtyKg: beforeUnsoldKg,
-      effectivePricePerKg: roundInr(currentPricePerKg),
+      effectivePricePerKg: roundInr(
+        currentPricePerKg
+      ),
       grossRevenue: beforeGrossRevenue,
       netRevenue: beforeNetRevenue,
     },
+
     after: {
       sellSharePercent: effectiveAfterShare,
       soldQtyKg: afterSoldKg,
@@ -260,13 +504,21 @@ export function runWhatIfLab(input = {}) {
       grossRevenue: afterGrossRevenue,
       netRevenue: afterNetRevenue,
     },
+
     delta: {
-      revenueChange: subtractInr(afterGrossRevenue, beforeGrossRevenue),
-      netRevenueChange: subtractInr(afterNetRevenue, beforeNetRevenue),
-      unsoldReductionKg: beforeUnsoldKg - afterUnsoldKg,
+      revenueChange: subtractInr(
+        afterGrossRevenue,
+        beforeGrossRevenue
+      ),
+      netRevenueChange: subtractInr(
+        afterNetRevenue,
+        beforeNetRevenue
+      ),
+      unsoldReductionKg:
+        beforeUnsoldKg - afterUnsoldKg,
     },
-    explanation: `Splitting ${availableQtyKg} kg into ${splitLotsCount} lot(s) (~${
-      availableQtyKg > 0 ? Math.round(availableQtyKg / splitLotsCount) : 0
-    } kg/lot) and contacting ${additionalBuyersContacted} additional buyer(s) models up to +${outreachBoostPercent}% reach at ₹${afterPricePerKg}/kg effective price. Results are interactive planning estimates.`,
+
+    explanation:
+      `Splitting ${availableQtyKg} kg into ${splitLotsCount} lot(s) (~${lotSizePerSplitKg} kg/lot) and contacting ${additionalBuyersContacted} additional buyer(s) models up to +${outreachBoostPercent}% reach at ₹${afterPricePerKg}/kg effective price. Results are interactive planning estimates.`,
   };
 }

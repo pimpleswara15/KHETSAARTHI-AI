@@ -21,6 +21,10 @@ export default function FarmToHomeExperience() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeStageIndex, setActiveStageIndex] = useState(0);
   const [liteMode, setLiteMode] = useState(false);
+  // Mobile-only disclosure state: the overlay stays compact so the 3D farm
+  // stays visible, and every detail is still reachable on demand.
+  const [storyExpanded, setStoryExpanded] = useState(false);
+  const [bachatExpanded, setBachatExpanded] = useState(false);
 
   const portfolio = computeFarmPortfolioSummary(farmerCrops, DEMO_MARKET_PRICES);
   const totalHarvestedKg = farmerCrops.reduce((s, c) => s + (Number(c.harvestedQtyKg) || 0), 0);
@@ -149,7 +153,7 @@ export default function FarmToHomeExperience() {
   return (
     <div ref={trackRef} className="relative w-full">
       {/* Sticky 3D Viewport (sits cleanly below sticky public Header) */}
-      <div className="sticky top-[61px] h-[calc(100vh-61px)] min-h-[540px] w-full overflow-hidden bg-[#E9D8B4]">
+      <div className="sticky top-[61px] h-[calc(100vh-61px)] min-h-[420px] w-full overflow-hidden bg-[#E9D8B4] supports-[height:100dvh]:h-[calc(100dvh-61px)] sm:min-h-[540px]">
         {!liteMode && !reducedMotion ? (
           <WebGLCanvasBoundary
             fallbackTitle="3D Journey Fallback"
@@ -210,35 +214,52 @@ export default function FarmToHomeExperience() {
         </div>
 
         {/* Active Stage HUD Panel (Bottom-Left Ivory Glass) + BachatAI Card (Bottom-Right White Glass) */}
-        <div className="pointer-events-none absolute bottom-6 inset-x-0 z-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-4 lg:grid-cols-12 items-end">
+        <div className="pointer-events-none absolute bottom-2 inset-x-0 z-20 mx-auto max-w-7xl pl-3 pr-16 sm:bottom-6 sm:px-6 lg:px-8">
+          <div className="grid gap-2 sm:gap-4 lg:grid-cols-12 items-end">
             {/* Narrative Stage Panel */}
             <div className="lg:col-span-7 pointer-events-auto">
-              <div className="ivory-glass-panel p-5 sm:p-6 space-y-3 max-w-2xl">
+              <div className="ivory-glass-panel p-3 sm:p-5 lg:p-6 space-y-1.5 sm:space-y-3 max-w-2xl">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#0F1F18]">
-                    <activeStage.icon className="h-3.5 w-3.5 text-[#286B45]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#D1FAE5] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#0F1F18] sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs">
+                    <activeStage.icon className="h-3 w-3 text-[#286B45] sm:h-3.5 sm:w-3.5" />
                     Stage {activeStage.num} — {activeStage.label}
                   </span>
-                  <span className="text-xs font-medium text-[#64748B]">
+                  <span className="text-[10px] font-medium text-[#64748B] sm:text-xs">
                     {Math.round(scrollProgress * 100)}% Journey
                   </span>
                 </div>
 
-                <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#0F1F18] leading-tight">
+                <h1 className="text-sm font-bold tracking-tight text-[#0F1F18] leading-tight sm:text-xl lg:text-3xl">
                   {activeStage.headline}
                 </h1>
 
-                <p className="text-xs sm:text-sm text-[#0F1F18]/80 leading-relaxed">
+                <p
+                  className={`text-[11px] text-[#0F1F18]/80 leading-relaxed sm:text-sm ${
+                    storyExpanded ? '' : 'line-clamp-2'
+                  } lg:line-clamp-none`}
+                >
                   {activeStage.body}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <Link to="/register" className="btn-primary py-2 px-4 text-xs sm:text-sm">
+                <button
+                  type="button"
+                  onClick={() => setStoryExpanded((v) => !v)}
+                  aria-expanded={storyExpanded}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#286B45] lg:hidden"
+                >
+                  {storyExpanded ? 'Show less' : 'Read full story'}
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform ${storyExpanded ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:gap-2.5 sm:pt-1">
+                  <Link to="/register" className="btn-primary py-1.5 px-3 text-[11px] sm:py-2 sm:px-4 sm:text-sm">
                     Start Your Farm Journey
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                   </Link>
-                  <Link to="/farmer/bachat-ai" className="btn-champagne py-2 px-4 text-xs sm:text-sm">
+                  <Link to="/farmer/bachat-ai" className="btn-champagne py-1.5 px-3 text-[11px] sm:py-2 sm:px-4 sm:text-sm">
                     Explore BachatAI
                   </Link>
                   {activeStageIndex === 0 && (
@@ -257,18 +278,40 @@ export default function FarmToHomeExperience() {
 
             {/* Restrained BachatAI Data Panel */}
             <div className="lg:col-span-5 lg:justify-self-end w-full max-w-md pointer-events-auto">
-              <div className="white-glass-panel p-4 sm:p-5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
+              <div className="white-glass-panel p-3 sm:p-4 lg:p-5 space-y-1.5 sm:space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => setBachatExpanded((v) => !v)}
+                  aria-expanded={bachatExpanded}
+                  aria-label={bachatExpanded ? 'Collapse BachatAI insight' : 'Expand BachatAI insight'}
+                  className="flex w-full items-center justify-between gap-2 text-left lg:pointer-events-none"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#F59E0B] sm:text-xs">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     {activeStage.bachatTitle}
                   </span>
-                </div>
-                <p className="text-sm sm:text-base font-bold text-[#0F1F18]">
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 shrink-0 text-[#F59E0B] transition-transform lg:hidden ${
+                      bachatExpanded ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+                <p className="text-xs font-bold text-[#0F1F18] sm:text-sm lg:text-base">
                   {activeStage.bachatMetric}
                 </p>
-                <p className="text-xs text-[#64748B]">{activeStage.bachatSub}</p>
-                <div className="pt-1 flex items-center justify-between border-t border-[#0F1F18]/10">
+                <p
+                  className={`text-[11px] text-[#64748B] sm:text-xs ${
+                    bachatExpanded ? '' : 'hidden lg:block'
+                  }`}
+                >
+                  {activeStage.bachatSub}
+                </p>
+                <div
+                  className={`pt-1 flex items-center justify-between border-t border-[#0F1F18]/10 ${
+                    bachatExpanded ? '' : 'hidden lg:flex'
+                  }`}
+                >
                   <Link
                     to={activeStage.actionTo}
                     className="text-xs font-semibold text-[#286B45] hover:underline"

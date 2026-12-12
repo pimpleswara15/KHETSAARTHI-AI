@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../hooks/useTranslation';
 
 export default function AdminLayout() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { t } = useTranslation();
 
   const navItems = [
@@ -22,7 +22,7 @@ export default function AdminLayout() {
     <PortalShell
       role="admin"
       navItems={navItems}
-      userDisplayName="Platform Admin"
+      userDisplayName={user?.name || t('common.admin')}
       banner={!isAuthenticated ? <DemoBanner /> : null}
     />
   );

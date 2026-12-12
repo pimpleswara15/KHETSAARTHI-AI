@@ -97,6 +97,9 @@ export const PHASE_C = {
       placeholder: 'Ask about your crop, price or selling plan',
       send: 'Ask',
       sourceEngine: 'BachatAI engine · demo data',
+      serviceFallback:
+        'The BachatAI AI service could not be reached, so this answer comes from the built-in BachatAI decision engine.',
+      replyFailed: 'Something went wrong while answering. Please try again.',
       thinking: 'Checking your recorded lots…',
       noCrops: 'You have not recorded any crop lots yet. Add a harvest in My Farm first, then ask again.',
       answerSurplus:
@@ -207,6 +210,9 @@ export const PHASE_C = {
       placeholder: 'अपनी फसल, भाव या योजना के बारे में पूछें',
       send: 'पूछें',
       sourceEngine: 'BachatAI इंजन · डेमो डेटा',
+      serviceFallback:
+        'BachatAI AI सेवा से संपर्क नहीं हो सका, इसलिए यह उत्तर अंतर्निहित BachatAI निर्णय इंजन से है।',
+      replyFailed: 'उत्तर देते समय कुछ गड़बड़ हुई। कृपया फिर से प्रयास करें।',
       thinking: 'आपके दर्ज लॉट जाँच रहे हैं…',
       noCrops: 'अभी कोई फसल लॉट दर्ज नहीं है। पहले मेरा खेत में कटाई जोड़ें, फिर पूछें।',
       answerSurplus:
@@ -317,6 +323,9 @@ export const PHASE_C = {
       placeholder: 'तुमचे पीक, भाव किंवा योजनेबद्दल विचारा',
       send: 'विचारा',
       sourceEngine: 'BachatAI इंजिन · डेमो डेटा',
+      serviceFallback:
+        'BachatAI AI सेवेशी संपर्क होऊ शकला नाही, म्हणून हे उत्तर अंगभूत BachatAI निर्णय इंजिनमधून आहे.',
+      replyFailed: 'उत्तर देताना काहीतरी चूक झाली. कृपया पुन्हा प्रयत्न करा.',
       thinking: 'तुमचे नोंदवलेले लॉट तपासत आहे…',
       noCrops: 'अजून कोणताही पीक लॉट नोंदवलेला नाही. आधी माझे शेत मध्ये कापणी नोंदवा, नंतर विचारा.',
       answerSurplus:

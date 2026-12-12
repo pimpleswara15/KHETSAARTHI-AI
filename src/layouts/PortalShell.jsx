@@ -16,10 +16,57 @@ export default function PortalShell({
   banner = null,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { notifications } = useAppData();
-  const { isAuthenticated } = useAuth();
-  const { t } = useTranslation();
+  const { notifications, syncState } = useAppData();
+  const { isAuthenticated, isDemoMode } = useAuth();
+  const { t, language } = useTranslation();
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  // An offline demo session must never be labelled as a live one, and a real
+  // account only earns the "live" label after the backend actually answered.
+  const sessionTone = !isAuthenticated
+    ? 'demo'
+    : syncState.status === 'synced'
+    ? 'live'
+    : syncState.status === 'error'
+    ? 'warning'
+    : 'pending';
+
+  const sessionLabel = !isAuthenticated
+    ? isDemoMode
+      ? t('common.offlineDemoSession')
+      : t('common.noSession')
+    : syncState.status === 'synced'
+    ? t('common.authenticatedSession')
+    : syncState.status === 'error'
+    ? t('common.syncFailedShort')
+    : syncState.status === 'syncing'
+    ? t('common.syncSyncingShort')
+    : t('common.signedInSession');
+
+  const syncedAtLabel =
+    syncState.status === 'synced' && syncState.lastSyncedAt
+      ? new Date(syncState.lastSyncedAt).toLocaleTimeString(
+          language === 'en' ? 'en-IN' : `${language}-IN`,
+          { hour: '2-digit', minute: '2-digit' }
+        )
+      : '';
+
+  const syncDetail = !isAuthenticated
+    ? t('common.offlineDemoHint')
+    : syncState.status === 'synced'
+    ? t('common.syncSynced').replace('{time}', syncedAtLabel)
+    : syncState.status === 'syncing'
+    ? t('common.syncSyncing')
+    : syncState.status === 'error'
+    ? t('common.syncFailed')
+    : t('common.syncIdle');
+
+  const sessionToneClass = {
+    live: 'bg-[#d1fae5]/70 border-[#173f2a]/25 text-[#173f2a]',
+    demo: 'bg-[#fef3c7] border-[#f59e0b]/45 text-[#7c2d12]',
+    pending: 'bg-[#f1f5f9] border-[#64748b]/30 text-[#334155]',
+    warning: 'bg-[#fef2f2] border-[#ef4444]/40 text-[#b91c1c]',
+  }[sessionTone];
 
   return (
     <div className="min-h-screen bg-[#f6f8f5] text-[#0f1f18]">
@@ -42,21 +89,22 @@ export default function PortalShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-2">
-              <span
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold border ${
-                  isAuthenticated
-                    ? 'bg-[#d1fae5]/70 border-[#173f2a]/25 text-[#173f2a]'
-                    : 'bg-[#fef3c7] border-[#f59e0b]/45 text-[#7c2d12]'
-                }`}
-              >
-                {isAuthenticated ? t('common.authenticatedSession') : t('common.demoSession')}
-              </span>
-              {userDisplayName && (
-                <span className="hidden sm:inline text-sm font-medium text-[#0f1f18]/75">
-                  {userDisplayName}
+            <div className="flex min-w-0 flex-col">
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold border ${sessionToneClass}`}
+                >
+                  {sessionLabel}
                 </span>
-              )}
+                {userDisplayName && (
+                  <span className="hidden min-w-0 truncate text-sm font-medium text-[#0f1f18]/75 sm:inline">
+                    {userDisplayName}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 truncate text-[11px] leading-tight text-[#64748b]">
+                {syncDetail}
+              </p>
             </div>
           </div>
 
@@ -84,7 +132,7 @@ export default function PortalShell({
           </div>
         </header>
 
-        <main className="flex-1 min-w-0 px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:pb-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 min-w-0 px-4 py-6 pb-36 sm:px-6 lg:px-8 lg:pb-8 max-w-7xl w-full mx-auto">
           {banner && <div className="mb-5">{banner}</div>}
           <Outlet />
         </main>

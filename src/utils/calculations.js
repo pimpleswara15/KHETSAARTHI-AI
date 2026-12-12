@@ -1,3 +1,4 @@
+
 /**
  * Compatible frontend calculation wrappers backed directly by the shared pure engine (src/engine).
  * Avoids duplicated business formulas between React client and Express backend.
@@ -8,6 +9,7 @@ import {
   analyzeSurplusRescue,
   calculateDemandEstimate as sharedDemandEstimate,
   multiplyInr,
+  normalizeCropRecord,
   roundInr,
   subtractInr,
 } from '../engine/index.js';
@@ -25,14 +27,23 @@ export function calculateSurplusAnalysis({
   const demand = Math.max(0, Number(expectedDemand) || 0);
   const price = Math.max(0, Number(estimatedPricePerKg) || 0);
 
-  const maxRemainingFromHarvest = harvested > 0 ? Math.max(0, harvested - committed) : rawAvailable;
-  const effectiveAvailable = Math.min(rawAvailable, maxRemainingFromHarvest);
+  // Delegate the availability clamp to the shared engine so this wrapper and
+  // the API can never disagree about what "available" means.
+  const { effectiveAvailableKg: effectiveAvailable } = normalizeCropRecord({
+    harvestedQuantity: harvested,
+    committedQuantity: committed,
+    availableQuantity: rawAvailable,
+    expectedSellingPrice: price,
+  });
+
   const potentialSurplus = Math.max(0, effectiveAvailable - demand);
   const valueAtRisk = roundInr(multiplyInr(potentialSurplus, price));
 
   let riskLevel = 'low';
+
   if (effectiveAvailable > 0) {
     const ratio = potentialSurplus / effectiveAvailable;
+
     if (ratio >= 0.35) riskLevel = 'high';
     else if (ratio >= 0.15) riskLevel = 'medium';
   }
@@ -67,12 +78,19 @@ export function calculateSellingScenario({
   const otherCost = roundInr(Math.max(0, Number(otherSellingCost) || 0));
   const legacySellCost = roundInr(Math.max(0, Number(sellingCost) || 0));
 
+  const explicitSellingCost = addInr(transCost, otherCost);
+
   const combinedSellingCost =
-    addInr(transCost, otherCost) > 0 ? addInr(transCost, otherCost) : legacySellCost;
+    explicitSellingCost > 0 ? explicitSellingCost : legacySellCost;
+
   const grossRevenue = multiplyInr(qty, price);
   const totalExpenses = addInr(prodCost, combinedSellingCost);
   const netProfit = subtractInr(grossRevenue, totalExpenses);
-  const marginPercent = grossRevenue > 0 ? Math.round((netProfit / grossRevenue) * 1000) / 10 : 0;
+
+  const marginPercent =
+    grossRevenue > 0
+      ? Math.round((netProfit / grossRevenue) * 1000) / 10
+      : 0;
 
   return {
     qty,
@@ -110,12 +128,20 @@ export function computeFarmPortfolioSummary(farmerCrops = [], marketPrices = [])
   }));
 
   const surplusResult = analyzeSurplusRescue(adapted, []);
+
   let flaggedCrop = null;
   let highestSurplusKg = 0;
+
+  let totalPotentialSurplusKg =
+    surplusResult.summary.totalPotentialUnsoldKg;
+
+  let totalValueAtRisk =
+    surplusResult.summary.totalEstimatedValueAtRisk;
 
   for (const item of surplusResult.items) {
     if (item.potentialUnsoldKg > highestSurplusKg) {
       highestSurplusKg = item.potentialUnsoldKg;
+
       flaggedCrop = {
         cropName: item.cropName,
         surplusKg: item.potentialUnsoldKg,
@@ -125,36 +151,67 @@ export function computeFarmPortfolioSummary(farmerCrops = [], marketPrices = [])
   }
 
   const estimatedStockValue = farmerCrops.reduce(
-    (sum, crop) => addInr(sum, multiplyInr(crop.availableQtyKg || 0, crop.sellingPricePerKg || 0)),
+    (sum, crop) =>
+      addInr(
+        sum,
+        multiplyInr(
+          crop.availableQtyKg || 0,
+          crop.sellingPricePerKg || 0
+        )
+      ),
     0
   );
 
-  if (marketPrices.length > 0 && highestSurplusKg === 0) {
+  if (
+    Array.isArray(marketPrices) &&
+    marketPrices.length > 0 &&
+    highestSurplusKg === 0
+  ) {
+    let fallbackTotalSurplusKg = 0;
+    let fallbackTotalValueAtRisk = 0;
+
     for (const crop of farmerCrops) {
-      const m = marketPrices.find((mp) => mp.crop === crop.cropName);
-      const exp7d = (m ? m.baselineDailyDemandKg : 90) * 7;
-      const calc = calculateSurplusAnalysis({
+      const market = marketPrices.find(
+        (item) => item.crop === crop.cropName
+      );
+
+      const expectedDemand =
+        (market ? market.baselineDailyDemandKg : 90) * 7;
+
+      const calculation = calculateSurplusAnalysis({
         harvestedQty: crop.harvestedQtyKg,
         availableQty: crop.availableQtyKg,
         committedQty: crop.committedQtyKg || 0,
-        expectedDemand: exp7d,
+        expectedDemand,
         estimatedPricePerKg: crop.sellingPricePerKg,
       });
-      if (calc.potentialSurplus > highestSurplusKg) {
-        highestSurplusKg = calc.potentialSurplus;
+
+      fallbackTotalSurplusKg += calculation.potentialSurplus;
+
+      fallbackTotalValueAtRisk = addInr(
+        fallbackTotalValueAtRisk,
+        calculation.valueAtRisk
+      );
+
+      if (calculation.potentialSurplus > highestSurplusKg) {
+        highestSurplusKg = calculation.potentialSurplus;
+
         flaggedCrop = {
           cropName: crop.cropName,
-          surplusKg: calc.potentialSurplus,
-          valueAtRisk: calc.valueAtRisk,
+          surplusKg: calculation.potentialSurplus,
+          valueAtRisk: calculation.valueAtRisk,
         };
       }
     }
+
+    totalPotentialSurplusKg = fallbackTotalSurplusKg;
+    totalValueAtRisk = fallbackTotalValueAtRisk;
   }
 
   return {
     totalAvailableKg: surplusResult.summary.totalAvailableKg,
-    totalPotentialSurplusKg: surplusResult.summary.totalPotentialUnsoldKg,
-    totalValueAtRisk: surplusResult.summary.totalEstimatedValueAtRisk,
+    totalPotentialSurplusKg,
+    totalValueAtRisk,
     estimatedStockValue,
     flaggedCrop,
     highestSurplusKg,

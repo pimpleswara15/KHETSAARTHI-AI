@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Bot, Check, Info, Send, User, X } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
+import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from '../../hooks/useTranslation';
+import { API_CONFIG } from '../../services/apiConfig';
+import { apiRequest } from '../../services/apiClient';
 import { formatCurrency, formatQuantity } from '../../utils/formatters';
 import {
   findCropCatalogEntry,
@@ -91,6 +94,7 @@ function parseHarvestCommand(text) {
 
 export default function BachatAIChatAssistant({ onStateChange }) {
   const { t, language } = useTranslation();
+  const { isAuthenticated, user } = useAuth();
   const { intelligenceOverview, farmerCrops, addCrop, farmerProfile } = useAppData();
 
   const [messages, setMessages] = useState(() => [
@@ -103,6 +107,10 @@ export default function BachatAIChatAssistant({ onStateChange }) {
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  // Which engine actually produced the last answer, so the badge never claims
+  // an external AI reply that did not happen.
+  const [sourceLabel, setSourceLabel] = useState(() => t('copilot.sourceEngine'));
+  const [serviceNote, setServiceNote] = useState('');
 
   const sellingPlan = intelligenceOverview?.sellingPlan;
   const plans = (sellingPlan?.items || []).filter((item) => item.availableKg > 0);
@@ -335,12 +343,29 @@ export default function BachatAIChatAssistant({ onStateChange }) {
     );
   };
 
-  const sendMessage = (textToSend) => {
+  // Real BachatAI Copilot call. The backend grounds the answer in this farmer's
+  // persisted records and uses the configured LLM provider when one exists.
+  const askServerCopilot = async (question) => {
+    if (!isAuthenticated || user?.role !== 'farmer') return { reply: null, error: '' };
+
+    try {
+      const res = await apiRequest(API_CONFIG.endpoints.intelligence.copilot, {
+        method: 'POST',
+        body: { question, language },
+      });
+      return { reply: res?.data || null, error: '' };
+    } catch (err) {
+      return { reply: null, error: err?.message || '' };
+    }
+  };
+
+  const sendMessage = async (textToSend) => {
     const trimmed = (textToSend ?? input).trim();
     if (!trimmed || loading) return;
 
     setInput('');
     setLoading(true);
+    setServiceNote('');
     if (onStateChange) onStateChange('processing');
     setMessages((prev) => [
       ...prev,
@@ -352,16 +377,31 @@ export default function BachatAIChatAssistant({ onStateChange }) {
       },
     ]);
 
-    setTimeout(() => {
+    try {
       const command = parseHarvestCommand(trimmed);
       if (command) {
         proposeHarvest(command);
+        return;
+      }
+
+      const { reply, error } = await askServerCopilot(trimmed);
+
+      if (reply?.answer) {
+        setSourceLabel(reply.modelLabel || t('copilot.sourceEngine'));
+        pushAssistant(reply.answer);
       } else {
+        // Never show a fabricated AI answer: fall back to the same grounded
+        // engine the backend uses, and say plainly that the service was not reached.
+        setSourceLabel(t('copilot.sourceEngine'));
+        if (error) setServiceNote(t('copilot.serviceFallback'));
         pushAssistant(buildReply(trimmed));
       }
+    } catch (err) {
+      pushAssistant(err?.message || t('copilot.replyFailed'));
+    } finally {
       setLoading(false);
       if (onStateChange) onStateChange('completed');
-    }, 350);
+    }
   };
 
   return (
@@ -372,7 +412,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
           <h3 className="text-sm font-semibold">{t('copilot.title')}</h3>
         </div>
         <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/75">
-          {t('copilot.sourceEngine')}
+          {sourceLabel}
         </span>
       </div>
 
@@ -380,6 +420,12 @@ export default function BachatAIChatAssistant({ onStateChange }) {
         <Info className="mt-0.5 h-3.5 w-3.5 text-[#286B45] shrink-0" aria-hidden="true" />
         <span>{t('copilot.intro')}</span>
       </div>
+
+      {serviceNote && (
+        <div className="border-b border-[#F59E0B]/40 bg-[#FEF3C7] px-5 py-2 text-xs text-[#7C2D12]" role="status">
+          {serviceNote}
+        </div>
+      )}
 
       <div className="border-b border-[#173F2A]/10 bg-white px-5 py-4">
         <VoiceInputButton variant="hero" onSendText={(spokenText) => sendMessage(spokenText)} />

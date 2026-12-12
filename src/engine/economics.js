@@ -1,3 +1,4 @@
+
 import { getShelfLife, findCropCatalogEntry } from './cropCatalog.js';
 import { getReferencePrice, getSnapshotOffers, snapshotMeta } from './market.js';
 import { estimateFreight, TRANSPORT_ASSUMPTIONS } from './logistics.js';
@@ -147,13 +148,15 @@ export function evaluateSellingPaths({
     .map((offer) => {
       const price = Math.max(0, Number(offer.offeredPricePerKg) || 0);
       const capacity = Math.max(0, Number(offer.requiredQtyKg) || 0);
+      const deliverableKg = Math.min(capacity, qty);
       const delivery = estimateFreight({
         from: farm,
         to: offer.location || farm,
-        quantityKg: capacity || qty,
+        quantityKg: deliverableKg,
       });
       const pickup = offer.pickup !== false;
-      const freightPerKg = pickup || capacity <= 0 ? 0 : delivery.totalCost / capacity;
+      const freightPerKg = pickup || deliverableKg <= 0 ? 0 : delivery.totalCost / deliverableKg;
+
       return {
         ...offer,
         price,
@@ -170,7 +173,7 @@ export function evaluateSellingPaths({
   let splitOptimization = null;
 
   if (offers.length > 0 && qty > 0) {
-    // Path B: Direct to best buyer (+ mandi remainder if stock exceeds single buyer capacity)
+    // Path B: Direct to best buyer (+ mandi remainder if stock exceeds capacity)
     const bestOffer = offers[0];
     const directPhysical = Math.min(qty, bestOffer.capacity);
     const directSold = directPhysical * sellableRatio;
@@ -189,6 +192,7 @@ export function evaluateSellingPaths({
       remainderPhysical > 0
         ? estimateFreight({ from: farm, to: farm, quantityKg: remainderPhysical })
         : { totalCost: 0 };
+
     const directDelivery = bestOffer.pickup ? 0 : bestOffer.deliveryCost;
     const directTransportCost = addInr(remainderFreight.totalCost, directDelivery);
     const directDeductions = addInr(directSellingExpenses, directTransportCost);
@@ -232,7 +236,10 @@ export function evaluateSellingPaths({
       spoilageLossKg: Math.round(qty - directSoldTotal),
       perKgRealization: directPerKg,
       unitNetPerKg: directPerKg,
-      differenceVsMandi: subtractInr(directNet, mandiNet),
+
+      // Compare farmer proceeds after production costs.
+      differenceVsMandi: subtractInr(directNetProceeds, mandiNetProceeds),
+
       directQtyKg: Math.round(directPhysical),
       remainderQtyKg: Math.round(remainderPhysical),
       buyerPickup: bestOffer.pickup,
@@ -261,7 +268,10 @@ export function evaluateSellingPaths({
 
     if (offers.length >= 2 && splitOptimization.bestMultiBuyerSplit) {
       const splitWin = splitOptimization.bestMultiBuyerSplit;
-      const splitDiff = subtractInr(splitWin.netRevenue, mandiNet);
+
+      // Compare farmer proceeds after production costs.
+      const splitDiff = subtractInr(splitWin.netProceeds, mandiNetProceeds);
+
       paths.split = {
         id: 'split',
         label: 'Split across buyers + mandi',
@@ -276,8 +286,16 @@ export function evaluateSellingPaths({
         sellingExpenses: splitWin.sellingExpenses,
         deductions: splitWin.deductions,
         deductionLines: [
-          { code: 'buyer_packaging_and_commission', amount: splitWin.sellingExpenses, note: 'Sorting/packaging + remainder mandi commission' },
-          { code: 'split_transport', amount: splitWin.transportCost, note: 'Delivery + remainder local haul' },
+          {
+            code: 'buyer_packaging_and_commission',
+            amount: splitWin.sellingExpenses,
+            note: 'Sorting/packaging + remainder mandi commission',
+          },
+          {
+            code: 'split_transport',
+            amount: splitWin.transportCost,
+            note: 'Delivery + remainder local haul',
+          },
         ],
         netRevenue: splitWin.netRevenue,
         netProceeds: splitWin.netProceeds,
@@ -296,11 +314,13 @@ export function evaluateSellingPaths({
     }
   }
 
+  // Rank paths by farmer proceeds after production cost.
   const ranked = Object.values(paths)
     .filter((path) => path.available)
-    .sort((a, b) => b.netRevenue - a.netRevenue);
+    .sort((a, b) => b.netProceeds - a.netProceeds);
+
   const best = ranked[0] || paths.mandi;
-  const savingsVsMandi = subtractInr(best.netRevenue, paths.mandi.netRevenue);
+  const savingsVsMandi = subtractInr(best.netProceeds, paths.mandi.netProceeds);
 
   const assumptions = [
     `Mandi commission ${commissionPercent}% and local haul included.`,
@@ -328,13 +348,13 @@ export function evaluateSellingPaths({
     spoilage,
     reference: reference
       ? {
-          pricePerKg: reference.pricePerKg,
-          range: reference.range,
-          asOf: reference.asOf,
-          isLive: false,
-          sourceCode: reference.sourceCode,
-          sourceLabel: reference.sourceLabel,
-        }
+        pricePerKg: reference.pricePerKg,
+        range: reference.range,
+        asOf: reference.asOf,
+        isLive: false,
+        sourceCode: reference.sourceCode,
+        sourceLabel: reference.sourceLabel,
+      }
       : null,
     paths,
     splitOptimization,
@@ -345,8 +365,8 @@ export function evaluateSellingPaths({
     savingsVsMandi,
     differenceInEarningsVsMandi: savingsVsMandi,
     savingsPercent:
-      paths.mandi.netRevenue > 0
-        ? Math.round((savingsVsMandi / paths.mandi.netRevenue) * 1000) / 10
+      paths.mandi.netProceeds > 0
+        ? Math.round((savingsVsMandi / paths.mandi.netProceeds) * 1000) / 10
         : 0,
     recommendationCode: recommendation.recommendationCode,
     recommendation,
@@ -373,6 +393,7 @@ export function buildSellingPlan({
     const offers =
       (offersByCrop && offersByCrop[crop.cropName]) ||
       (useSnapshotOffers ? getSnapshotOffers(crop.cropName, crop.location || farmerLocation) : []);
+
     const matchingBuyerNames = buyerProfiles
       .filter((buyer) =>
         (buyer.interestedCrops || []).some(
@@ -380,6 +401,7 @@ export function buildSellingPlan({
         )
       )
       .map((buyer) => buyer.businessName);
+
     return {
       ...evaluateSellingPaths({
         crop,

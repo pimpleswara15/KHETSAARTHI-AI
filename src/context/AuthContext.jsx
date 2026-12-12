@@ -108,6 +108,8 @@ export function AuthProvider({ children }) {
   };
 
   const enterOfflineDemo = (role) => {
+    // Only the three known workspaces can be entered as an offline demo.
+    if (!DEMO_ROLES.has(role)) return;
     setStoredToken(null);
     setToken(null);
     setUser(null);

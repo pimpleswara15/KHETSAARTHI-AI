@@ -1,3 +1,4 @@
+
 /**
  * Single source of truth for crop knowledge used by the API and the client.
  *
@@ -112,9 +113,27 @@ export const CROP_CATALOG = Object.freeze(
 );
 
 const DEFAULT_SHELF_LIFE = Object.freeze({
-  high: { shelfLifeDays: 4, optimumSellDays: 2, dailyLossRate: 0.06, graceDays: 1, maxLossFraction: 0.55 },
-  medium: { shelfLifeDays: 10, optimumSellDays: 4, dailyLossRate: 0.03, graceDays: 2, maxLossFraction: 0.35 },
-  low: { shelfLifeDays: 30, optimumSellDays: 12, dailyLossRate: 0.01, graceDays: 5, maxLossFraction: 0.2 },
+  high: {
+    shelfLifeDays: 4,
+    optimumSellDays: 2,
+    dailyLossRate: 0.06,
+    graceDays: 1,
+    maxLossFraction: 0.55,
+  },
+  medium: {
+    shelfLifeDays: 10,
+    optimumSellDays: 4,
+    dailyLossRate: 0.03,
+    graceDays: 2,
+    maxLossFraction: 0.35,
+  },
+  low: {
+    shelfLifeDays: 30,
+    optimumSellDays: 12,
+    dailyLossRate: 0.01,
+    graceDays: 5,
+    maxLossFraction: 0.2,
+  },
 });
 
 export function normalizeCropKey(cropName) {
@@ -124,7 +143,10 @@ export function normalizeCropKey(cropName) {
 export function findCropCatalogEntry(cropName) {
   const key = normalizeCropKey(cropName);
   if (!key) return null;
-  return CROP_CATALOG.find((row) => row.crop.toLowerCase() === key) || null;
+
+  return CROP_CATALOG.find(
+    (row) => row.crop.toLowerCase() === key
+  ) || null;
 }
 
 /**
@@ -133,6 +155,7 @@ export function findCropCatalogEntry(cropName) {
 export function findCropBenchmark(cropName) {
   const entry = findCropCatalogEntry(cropName);
   if (!entry) return null;
+
   return {
     crop: entry.crop,
     category: entry.category,
@@ -152,15 +175,21 @@ export function findCropBenchmark(cropName) {
 export function inferPerishabilityTier(cropName, category) {
   const benchmark = findCropBenchmark(cropName);
   if (benchmark) return benchmark.perishabilityTier;
+
   if (category === 'Leafy Greens') return 'high';
   if (category === 'Grains' || category === 'Pulses') return 'low';
+
   return 'medium';
 }
 
 export function getShelfLife(cropName, category) {
   const benchmark = findCropBenchmark(cropName);
-  const tier = benchmark?.perishabilityTier || inferPerishabilityTier(cropName, category);
+  const tier =
+    benchmark?.perishabilityTier ||
+    inferPerishabilityTier(cropName, category);
+
   const defaults = DEFAULT_SHELF_LIFE[tier] || DEFAULT_SHELF_LIFE.medium;
+
   return {
     tier,
     shelfLifeDays: benchmark?.shelfLifeDays || defaults.shelfLifeDays,
@@ -171,7 +200,12 @@ export function getShelfLife(cropName, category) {
   };
 }
 
-export const SUPPORTED_UNITS = Object.freeze(['kg', 'quintal', 'tonne']);
+export const SUPPORTED_UNITS = Object.freeze([
+  'kg',
+  'quintal',
+  'tonne',
+]);
+
 export const SUPPORTED_CATEGORIES = Object.freeze([
   'Vegetables',
   'Fruits',
@@ -180,21 +214,41 @@ export const SUPPORTED_CATEGORIES = Object.freeze([
   'Leafy Greens',
 ]);
 
+const UNIT_TO_KG = Object.freeze({
+  kg: 1,
+  quintal: 100,
+  tonne: 1000,
+});
+
 export function isSupportedUnit(unit) {
-  return SUPPORTED_UNITS.includes(String(unit || 'kg').trim().toLowerCase());
+  return SUPPORTED_UNITS.includes(
+    String(unit || 'kg').trim().toLowerCase()
+  );
 }
 
 /**
  * Pure validation helper for crop harvest records shared between client and backend.
  */
 export function validateCropRecord(input = {}) {
+  const record =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input
+      : {};
+
   const errors = [];
-  const cropName = String(input.cropName || '').trim();
+
+  const cropName = String(record.cropName || '').trim();
+
   if (!cropName) {
-    errors.push({ field: 'cropName', code: 'crop_name_required', message: 'Crop name is required.' });
+    errors.push({
+      field: 'cropName',
+      code: 'crop_name_required',
+      message: 'Crop name is required.',
+    });
   }
 
-  const unit = String(input.unit || 'kg').trim().toLowerCase();
+  const unit = String(record.unit || 'kg').trim().toLowerCase();
+
   if (!isSupportedUnit(unit)) {
     errors.push({
       field: 'unit',
@@ -203,51 +257,101 @@ export function validateCropRecord(input = {}) {
     });
   }
 
+  const category = String(record.category || 'Vegetables').trim();
+
+  if (!SUPPORTED_CATEGORIES.includes(category)) {
+    errors.push({
+      field: 'category',
+      code: 'unsupported_category',
+      message: `Category must be one of: ${SUPPORTED_CATEGORIES.join(', ')}.`,
+    });
+  }
+
   const harvested = Number(
-    input.harvestedQuantity !== undefined ? input.harvestedQuantity : input.harvestedQtyKg
-  );
-  const available = Number(
-    input.availableQuantity !== undefined ? input.availableQuantity : input.availableQtyKg
-  );
-  const committed = Number(
-    input.committedQuantity !== undefined ? input.committedQuantity : input.committedQtyKg ?? 0
-  );
-  const price = Number(
-    input.expectedSellingPrice !== undefined ? input.expectedSellingPrice : input.sellingPricePerKg
+    record.harvestedQuantity !== undefined
+      ? record.harvestedQuantity
+      : record.harvestedQtyKg
   );
 
-  if (!Number.isFinite(harvested) || harvested < 0) {
-    errors.push({ field: 'harvestedQuantity', code: 'invalid_harvested', message: 'Harvested quantity must be a non-negative number.' });
+  const available = Number(
+    record.availableQuantity !== undefined
+      ? record.availableQuantity
+      : record.availableQtyKg
+  );
+
+  const committed = Number(
+    record.committedQuantity !== undefined
+      ? record.committedQuantity
+      : record.committedQtyKg ?? 0
+  );
+
+  const price = Number(
+    record.expectedSellingPrice !== undefined
+      ? record.expectedSellingPrice
+      : record.sellingPricePerKg
+  );
+
+  const validHarvested = Number.isFinite(harvested) && harvested >= 0;
+  const validAvailable = Number.isFinite(available) && available >= 0;
+  const validCommitted = Number.isFinite(committed) && committed >= 0;
+
+  if (!validHarvested) {
+    errors.push({
+      field: 'harvestedQuantity',
+      code: 'invalid_harvested',
+      message: 'Harvested quantity must be a non-negative number.',
+    });
   }
-  if (!Number.isFinite(available) || available < 0) {
-    errors.push({ field: 'availableQuantity', code: 'invalid_available', message: 'Available quantity must be a non-negative number.' });
+
+  if (!validAvailable) {
+    errors.push({
+      field: 'availableQuantity',
+      code: 'invalid_available',
+      message: 'Available quantity must be a non-negative number.',
+    });
   }
-  if (!Number.isFinite(committed) || committed < 0) {
-    errors.push({ field: 'committedQuantity', code: 'invalid_committed', message: 'Committed quantity must be a non-negative number.' });
+
+  if (!validCommitted) {
+    errors.push({
+      field: 'committedQuantity',
+      code: 'invalid_committed',
+      message: 'Committed quantity must be a non-negative number.',
+    });
   }
+
+  // All quantities in one crop record share the same unit.
+  // Compare their original values even when the unit itself is invalid,
+  // so independent validation errors are not hidden.
   if (
-    Number.isFinite(harvested) &&
-    Number.isFinite(available) &&
-    Number.isFinite(committed) &&
-    available + committed > harvested
+    validHarvested &&
+    validAvailable &&
+    validCommitted &&
+    available + committed > harvested + 0.000001
   ) {
     errors.push({
       field: 'availableQuantity',
       code: 'available_plus_committed_exceeds_harvested',
-      message: 'Available quantity plus committed quantity cannot exceed harvested quantity.',
+      message:
+        'Available quantity plus committed quantity cannot exceed harvested quantity.',
     });
   }
+
   if (!Number.isFinite(price) || price < 0) {
-    errors.push({ field: 'expectedSellingPrice', code: 'invalid_price', message: 'Expected selling price must be non-negative.' });
+    errors.push({
+      field: 'expectedSellingPrice',
+      code: 'invalid_price',
+      message: 'Expected selling price must be non-negative.',
+    });
   }
 
   if (
-    input.estimatedProductionCost !== null &&
-    input.estimatedProductionCost !== undefined &&
-    input.estimatedProductionCost !== ''
+    record.estimatedProductionCost !== null &&
+    record.estimatedProductionCost !== undefined &&
+    record.estimatedProductionCost !== ''
   ) {
-    const prodCost = Number(input.estimatedProductionCost);
-    if (!Number.isFinite(prodCost) || prodCost < 0) {
+    const productionCost = Number(record.estimatedProductionCost);
+
+    if (!Number.isFinite(productionCost) || productionCost < 0) {
       errors.push({
         field: 'estimatedProductionCost',
         code: 'invalid_production_cost',

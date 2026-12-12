@@ -1,11 +1,24 @@
+
 import { normalizeCropRecord } from '../normalize.js';
 
 function tokenizeLocation(loc) {
   return String(loc || '')
     .toLowerCase()
     .split(/[,\s/]+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length >= 3);
+    .map((token) => token.trim())
+    .filter((token) => token.length >= 3);
+}
+
+function normalizeLocation(loc) {
+  return String(loc || '')
+    .toLowerCase()
+    .replace(/[,\s/]+/g, ' ')
+    .trim();
+}
+
+function safeQuantity(value) {
+  const quantity = Number(value);
+  return Number.isFinite(quantity) ? Math.max(0, quantity) : 0;
 }
 
 /**
@@ -14,14 +27,23 @@ function tokenizeLocation(loc) {
  * Never exposes buyer email, mobile or private credentials.
  */
 export function matchBuyersForCrops(crops = [], buyerProfiles = [], farmerProfile = {}) {
+  const safeCrops = Array.isArray(crops) ? crops : [];
+  const safeBuyers = Array.isArray(buyerProfiles) ? buyerProfiles : [];
+
   const farmerLocation = farmerProfile?.farmLocation || '';
   const farmerTokens = tokenizeLocation(farmerLocation);
+  const normalizedFarmerLocation = normalizeLocation(farmerLocation);
 
-  const normalizedCrops = crops
+  const normalizedCrops = safeCrops
     .map(normalizeCropRecord)
-    .filter((c) => c.effectiveAvailableKg > 0 && c.availabilityStatus !== 'Sold Out');
+    .filter(
+      (crop) =>
+        crop &&
+        crop.effectiveAvailableKg > 0 &&
+        crop.availabilityStatus !== 'Sold Out'
+    );
 
-  if (normalizedCrops.length === 0 || buyerProfiles.length === 0) {
+  if (normalizedCrops.length === 0 || safeBuyers.length === 0) {
     return {
       matches: [],
       byCrop: [],
@@ -30,35 +52,54 @@ export function matchBuyersForCrops(crops = [], buyerProfiles = [], farmerProfil
           ? 'No active available crop stock to match with buyers.'
           : 'No registered buyer profiles found yet.',
       noteCode:
-        normalizedCrops.length === 0 ? 'no_active_stock' : 'no_registered_buyers',
+        normalizedCrops.length === 0
+          ? 'no_active_stock'
+          : 'no_registered_buyers',
     };
   }
 
   const allMatches = [];
 
   for (const crop of normalizedCrops) {
-    const cropKey = crop.cropName.toLowerCase();
+    const cropKey = String(crop.cropName || '').trim().toLowerCase();
+    if (!cropKey) continue;
 
-    for (const buyer of buyerProfiles) {
-      const interestedList = Array.isArray(buyer.interestedCrops) ? buyer.interestedCrops : [];
+    for (let buyerIndex = 0; buyerIndex < safeBuyers.length; buyerIndex += 1) {
+      const buyer = safeBuyers[buyerIndex];
+      if (!buyer || typeof buyer !== 'object') continue;
+
+      const interestedList = Array.isArray(buyer.interestedCrops)
+        ? buyer.interestedCrops
+        : Array.isArray(buyer.requiredCrops)
+          ? buyer.requiredCrops
+          : [];
+
       const cropMatches = interestedList.some(
-        (ic) => String(ic).trim().toLowerCase() === cropKey
+        (interestedCrop) =>
+          String(interestedCrop || '').trim().toLowerCase() === cropKey
       );
+
       if (!cropMatches) continue;
 
       let score = 45;
       const reasons = [`Buyer actively seeks ${crop.cropName}`];
       const reasonCodes = ['buyer_seeks_crop'];
 
-      const buyerReqKg = Math.max(0, Number(buyer.requiredQuantity) || 0);
+      const buyerReqKg = safeQuantity(
+        buyer.requiredQuantity ?? buyer.requiredQuantityKg
+      );
+
       let quantityCompatibility = 'Flexible / Check Requirement';
       let quantityCode = 'quantity_flexible';
+
       if (buyerReqKg > 0) {
         const ratio = buyerReqKg / crop.effectiveAvailableKg;
+
         if (ratio >= 0.75 && ratio <= 2.0) {
           score += 25;
           quantityCompatibility = 'Strong Full-Lot Fit';
           quantityCode = 'quantity_full_lot_fit';
+
           reasons.push(
             `Required volume (${buyerReqKg} kg) closely fits your available ${crop.effectiveAvailableKg} kg lot`
           );
@@ -67,9 +108,15 @@ export function matchBuyersForCrops(crops = [], buyerProfiles = [], farmerProfil
           score += 18;
           quantityCompatibility = 'Partial-Lot Compatible';
           quantityCode = 'quantity_partial_lot';
+
+          const absorbableKg = Math.min(
+            buyerReqKg,
+            crop.effectiveAvailableKg
+          );
+
           reasons.push(
-            `Can absorb ${Math.min(buyerReqKg, crop.effectiveAvailableKg)} kg (~${Math.round(
-              (Math.min(buyerReqKg, crop.effectiveAvailableKg) / crop.effectiveAvailableKg) * 100
+            `Can absorb ${absorbableKg} kg (~${Math.round(
+              (absorbableKg / crop.effectiveAvailableKg) * 100
             )}% of your stock)`
           );
           reasonCodes.push('partial_lot_compatible');
@@ -77,6 +124,7 @@ export function matchBuyersForCrops(crops = [], buyerProfiles = [], farmerProfil
           score += 10;
           quantityCompatibility = 'Small Partial Lot';
           quantityCode = 'quantity_small_partial';
+
           reasons.push(
             `Smaller retail intake (${buyerReqKg} kg) — suitable if splitting your ${crop.effectiveAvailableKg} kg lot`
           );
@@ -88,39 +136,69 @@ export function matchBuyersForCrops(crops = [], buyerProfiles = [], farmerProfil
         reasonCodes.push('quantity_not_restricted');
       }
 
-      const buyerLoc = buyer.businessLocation || '';
-      const buyerTokens = tokenizeLocation(buyerLoc);
-      const sharedTokens = farmerTokens.filter((t) => buyerTokens.includes(t));
-      if (sharedTokens.length >= 2 || (farmerTokens[0] && buyerTokens[0] === farmerTokens[0])) {
+      const buyerLocation = buyer.businessLocation || buyer.location || '';
+      const buyerTokens = tokenizeLocation(buyerLocation);
+      const normalizedBuyerLocation = normalizeLocation(buyerLocation);
+
+      const sharedTokens = farmerTokens.filter((token) =>
+        buyerTokens.includes(token)
+      );
+
+      if (
+        normalizedFarmerLocation &&
+        normalizedFarmerLocation === normalizedBuyerLocation
+      ) {
         score += 20;
-        reasons.push(`Same district/city area (${buyerLoc})`);
+        reasons.push(`Same location (${buyerLocation})`);
+        reasonCodes.push('same_city');
+      } else if (sharedTokens.length >= 2) {
+        score += 20;
+        reasons.push(`Same district/city area (${buyerLocation})`);
         reasonCodes.push('same_city');
       } else if (sharedTokens.length === 1) {
         score += 12;
-        reasons.push(`Same region (${buyerLoc})`);
+        reasons.push(`Same region (${buyerLocation})`);
         reasonCodes.push('same_region');
       } else {
-        reasons.push(`Regional buyer in ${buyerLoc}`);
+        reasons.push(
+          buyerLocation
+            ? `Regional buyer in ${buyerLocation}`
+            : 'Buyer location not provided'
+        );
         reasonCodes.push('regional_buyer');
       }
 
-      if (crop.effectiveAvailableKg > 0 && crop.availabilityStatus !== 'Sold Out') {
+      if (
+        crop.effectiveAvailableKg > 0 &&
+        crop.availabilityStatus !== 'Sold Out'
+      ) {
         score += 10;
       }
 
-      const matchPercentage = Math.min(100, Math.max(0, Math.round(score)));
+      const matchPercentage = Math.min(
+        100,
+        Math.max(0, Math.round(score))
+      );
+
+      const cropId = String(crop.id || crop._id || '');
+      const buyerId = String(buyer._id || buyer.id || `buyer-${buyerIndex}`);
+      const buyerUserId = String(buyer.userId || '');
+
+      const askingPrice = Number(crop.unitPricePerKg);
 
       allMatches.push({
-        matchKey: `${crop.id}_${buyer._id}`,
-        cropId: crop.id,
+        matchKey: `${cropId || cropKey}_${buyerId}`,
+        cropId,
         cropName: crop.cropName,
         cropAvailableQtyKg: crop.effectiveAvailableKg,
-        cropAskingPricePerKg: Number(crop.unitPricePerKg.toFixed(2)),
-        buyerProfileId: String(buyer._id),
-        buyerUserId: String(buyer.userId),
-        businessName: buyer.businessName,
-        businessType: buyer.businessType,
-        businessLocation: buyer.businessLocation,
+        cropAskingPricePerKg: Number.isFinite(askingPrice)
+          ? Number(askingPrice.toFixed(2))
+          : 0,
+        buyerProfileId: buyerId,
+        buyerUserId,
+        businessName: buyer.businessName || 'Registered Buyer',
+        businessType: buyer.businessType || '',
+        businessLocation: buyerLocation,
         interestedCrops: interestedList,
         requiredQuantityKg: buyerReqKg,
         matchPercentage,
@@ -132,19 +210,24 @@ export function matchBuyersForCrops(crops = [], buyerProfiles = [], farmerProfil
     }
   }
 
-  allMatches.sort((a, b) => b.matchPercentage - a.matchPercentage);
+  allMatches.sort(
+    (a, b) => b.matchPercentage - a.matchPercentage
+  );
 
   const byCrop = normalizedCrops.map((crop) => ({
-    cropId: crop.id,
+    cropId: String(crop.id || crop._id || ''),
     cropName: crop.cropName,
     availableQtyKg: crop.effectiveAvailableKg,
-    matches: allMatches.filter((m) => m.cropId === crop.id),
+    matches: allMatches.filter(
+      (match) => match.cropId === String(crop.id || crop._id || '')
+    ),
   }));
 
   return {
     matches: allMatches,
     byCrop,
-    note: 'Matches are ranked transparently by crop type, quantity compatibility, regional proximity, and active lot availability.',
+    note:
+      'Matches are ranked transparently by crop type, quantity compatibility, regional proximity, and active lot availability.',
     noteCode: 'transparent_match_ranking',
   };
 }

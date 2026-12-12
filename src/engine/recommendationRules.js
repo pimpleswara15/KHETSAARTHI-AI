@@ -1,10 +1,14 @@
+
 import { subtractInr } from './money.js';
 
 /**
  * Pure Recommendation Rules Engine.
- * Selects between mandi, direct, split (or action advisories), explains why,
- * lists explicit assumptions, and never claims guaranteed earnings.
+ *
+ * Compares selling strategies using farmer proceeds after production cost.
+ * Explains recommendations using consistent financial figures.
+ * Never claims guaranteed earnings.
  */
+
 export function recommendSellingStrategy({
   cropName = 'Crop',
   paths = {},
@@ -13,45 +17,73 @@ export function recommendSellingStrategy({
   shelfLifeDays = 7,
   assumptions = [],
 } = {}) {
-  const availablePaths = Object.values(paths).filter((p) => p && p.available);
-  const ranked = [...availablePaths].sort((a, b) => b.netRevenue - a.netRevenue);
-  const best = ranked[0] || paths.mandi || { id: 'mandi', label: 'Mandi / local wholesale', netRevenue: 0 };
-  const mandiNet = paths.mandi?.netRevenue || 0;
-  const diffVsMandi = subtractInr(best.netRevenue, mandiNet);
+  const availablePaths = Object.values(paths).filter(
+    (path) => path && path.available
+  );
 
-  let recommendedPath = best.id; // 'mandi' | 'direct' | 'split'
+  const getFarmerProceeds = (path) =>
+    Number(path?.netProceeds ?? path?.netAfterProduction ?? path?.netRevenue ?? 0);
+
+  const ranked = [...availablePaths].sort(
+    (a, b) => getFarmerProceeds(b) - getFarmerProceeds(a)
+  );
+
+  const best =
+    ranked[0] ||
+    paths.mandi || {
+      id: 'mandi',
+      label: 'Mandi / local wholesale',
+      netRevenue: 0,
+      netProceeds: 0,
+    };
+
+  const mandiProceeds = getFarmerProceeds(paths.mandi);
+  const bestProceeds = getFarmerProceeds(best);
+  const differenceVsMandi = subtractInr(bestProceeds, mandiProceeds);
+
+  let recommendedPath = best.id;
   let recommendationCode = 'sell_mandi';
+
   const reasons = [];
 
   if (best.id === 'direct') {
     recommendationCode = 'sell_direct';
+
     reasons.push(
-      `Selling directly to ${best.buyerName || 'the matched buyer'} yields an estimated ₹${best.netRevenue} net before production cost (₹${diffVsMandi} higher than mandi alone under current assumptions).`
+      `Selling directly to ${best.buyerName || 'the matched buyer'} gives estimated farmer proceeds of ₹${bestProceeds} after production cost, compared with ₹${mandiProceeds} through mandi. The estimated difference is ₹${differenceVsMandi}.`
     );
   } else if (best.id === 'split') {
     recommendationCode = 'split_lots';
+
     reasons.push(
-      `Splitting the lot across ${best.allocations?.length || 2} buyer(s)${
-        best.remainderMandiKg > 0 ? ' plus mandi remainder' : ''
-      } captures an estimated ₹${diffVsMandi} above selling 100% in mandi.`
+      `Splitting the lot across ${best.allocations?.length || 2} buyer(s)${best.remainderMandiKg > 0 ? ' plus mandi remainder' : ''
+      } gives estimated farmer proceeds of ₹${bestProceeds}, compared with ₹${mandiProceeds} through mandi. The estimated difference is ₹${differenceVsMandi}.`
     );
   } else {
     reasons.push(
       offersCount === 0
-        ? `No active buyer offers matched ${cropName}; mandi benchmark serves as your fallback reference.`
-        : `Mandi wholesale benchmark gives the highest estimated net revenue (₹${mandiNet}) after packaging and delivery costs.`
+        ? `No active buyer offers matched ${cropName}; the mandi benchmark serves as your fallback reference.`
+        : `The mandi benchmark currently gives the highest estimated farmer proceeds of ₹${mandiProceeds} after estimated selling and production costs.`
     );
   }
 
   if (offersCount === 0) {
     recommendationCode = 'find_buyers_first';
-    reasons.push('Search or invite grocery/wholesale buyers before accepting a low mandi rate.');
+
+    reasons.push(
+      'Search for or invite suitable grocery and wholesale buyers before accepting a low mandi rate.'
+    );
   }
 
-  if (ageDays >= shelfLifeDays) {
+  if (
+    Number.isFinite(ageDays) &&
+    Number.isFinite(shelfLifeDays) &&
+    ageDays >= shelfLifeDays
+  ) {
     recommendationCode = 'sell_immediately';
+
     reasons.push(
-      `Harvest age (${ageDays} days) has reached or exceeded typical shelf window (${shelfLifeDays} days) — prioritise immediate sale.`
+      `Harvest age (${ageDays} days) has reached or exceeded the typical shelf window (${shelfLifeDays} days). Prioritise an immediate sale.`
     );
   }
 

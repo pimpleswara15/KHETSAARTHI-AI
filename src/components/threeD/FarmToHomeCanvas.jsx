@@ -784,6 +784,14 @@ function CinematicCameraRig({ scrollProgress }) {
 }
 
 export default function FarmToHomeCanvas({ scrollProgress = 0 }) {
+  const isCompactViewport = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 767px)').matches,
+    []
+  );
+
   const soilTex = useMemo(() => createSoilTexture(), []);
   const grassTex = useMemo(() => createGrassTexture(), []);
   const roadTex = useMemo(() => createRoadTexture(), []);
@@ -793,8 +801,10 @@ export default function FarmToHomeCanvas({ scrollProgress = 0 }) {
 
   return (
     <Canvas
-      shadows
-      dpr={[1, 1.5]}
+      // Phones get a lighter renderer budget so the scroll journey stays smooth:
+      // fewer device pixels and no real-time shadow pass.
+      shadows={!isCompactViewport}
+      dpr={isCompactViewport ? [1, 1.25] : [1, 1.5]}
       camera={{ position: [-15.5, 3.1, 6.2], fov: 42 }}
       style={{ width: '100%', height: '100%' }}
     >

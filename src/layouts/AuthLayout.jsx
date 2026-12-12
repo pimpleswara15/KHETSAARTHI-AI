@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useCallback, useRef } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { ArrowLeft, Sprout } from 'lucide-react';
 import LanguageSelector from '../components/common/LanguageSelector';
+import VoiceInputButton from '../components/common/VoiceInputButton';
 import WebGLCanvasBoundary from '../components/threeD/WebGLCanvasBoundary';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAppData } from '../context/AppDataContext';
@@ -15,6 +16,47 @@ export default function AuthLayout() {
   const { t } = useTranslation();
   const { farmerCrops } = useAppData();
   const reducedMotion = useReducedMotion();
+  const activeAuthFieldRef = useRef(null);
+
+  // Remember the last eligible authentication field. The voice panel is outside
+  // the form area, so using its transcript editor will not replace this target.
+  const rememberAuthField = useCallback((event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+
+    const type = field instanceof HTMLInputElement
+      ? (field.type || 'text').toLowerCase()
+      : 'textarea';
+    const allowedTypes = ['text', 'email', 'tel', 'search', 'url', 'textarea'];
+
+    if (
+      allowedTypes.includes(type) &&
+      !field.disabled &&
+      !field.readOnly &&
+      field.closest('form')
+    ) {
+      activeAuthFieldRef.current = field;
+    }
+  }, []);
+
+  const insertVoiceText = useCallback((spokenText) => {
+    const field = activeAuthFieldRef.current;
+    if (!field || !field.isConnected || field.disabled || field.readOnly) return;
+
+    // Use the native value setter so React's controlled inputs receive a real
+    // bubbling input event and update their component state normally.
+    const prototype = field instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype;
+    const valueSetter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
+
+    if (valueSetter) valueSetter.call(field, spokenText);
+    else field.value = spokenText;
+
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    field.focus();
+  }, []);
 
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-[#F6F8F5] text-[#0F1F18]">
@@ -88,7 +130,23 @@ export default function AuthLayout() {
           </div>
         </div>
 
-        <main className="flex-1 flex items-center justify-center px-4 py-8 sm:px-8">
+        {/* Shared voice entry for Login, Farmer Registration and Buyer Registration. */}
+        <section className="px-4 pt-5 sm:px-8" aria-label="Voice form assistant">
+          <div className="mx-auto w-full max-w-md rounded-xl border border-[#173F2A]/15 bg-white p-3 shadow-sm">
+            <p className="mb-2 text-xs font-semibold text-[#173F2A]">
+              Voice form assistant
+            </p>
+            <p className="mb-2 text-xs leading-relaxed text-[#64748B]">
+              First select a text, email or phone field below. Then speak in English, Hindi or Marathi and insert the reviewed text into that field.
+            </p>
+            <VoiceInputButton onSendText={insertVoiceText} compact />
+          </div>
+        </section>
+
+        <main
+          className="flex-1 flex items-center justify-center px-4 py-8 sm:px-8"
+          onFocusCapture={rememberAuthField}
+        >
           <div className="w-full max-w-md">
             <Outlet />
           </div>

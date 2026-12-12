@@ -93,6 +93,15 @@ if (isDirectRun) {
   const port = Number(process.env.PORT) || 5000;
   let httpServer = null;
 
+  // Fail fast with an actionable message instead of returning opaque HTTP 500s
+  // from /api/auth/login and /api/auth/me when the signing key is missing.
+  if (!process.env.JWT_SECRET) {
+    console.error(
+      '[Startup Error] JWT_SECRET is not configured. Add JWT_SECRET to the project .env file (see .env.example) and restart the server.'
+    );
+    process.exit(1);
+  }
+
   process.on('unhandledRejection', (reason) => {
     console.error('[Unhandled Rejection]', reason);
   });

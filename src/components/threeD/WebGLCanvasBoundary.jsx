@@ -1,5 +1,5 @@
-import { Component, useEffect, useState } from 'react';
-import { Box } from 'lucide-react';
+import { Component, useCallback, useEffect, useState } from 'react';
+import { Box, RotateCcw } from 'lucide-react';
 
 function checkWebGLSupport() {
   if (typeof window === 'undefined') return false;
@@ -36,9 +36,34 @@ class ThreeErrorBoundary extends Component {
 
 export default function WebGLCanvasBoundary({ fallbackTitle, fallbackDescription, children }) {
   const [webglAvailable, setWebglAvailable] = useState(true);
+  // GPU context loss (mobile backgrounding, driver reset, tab eviction) leaves a
+  // frozen canvas, so we detect it and offer a clean re-mount instead.
+  const [contextLost, setContextLost] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
 
   useEffect(() => {
     setWebglAvailable(checkWebGLSupport());
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    // webglcontextlost does not bubble, but it is observable in the capture phase.
+    const handleContextLost = (event) => {
+      if (event.target instanceof HTMLCanvasElement) {
+        event.preventDefault();
+        setContextLost(true);
+      }
+    };
+
+    window.addEventListener('webglcontextlost', handleContextLost, true);
+    return () => window.removeEventListener('webglcontextlost', handleContextLost, true);
+  }, []);
+
+  const retry = useCallback(() => {
+    setWebglAvailable(checkWebGLSupport());
+    setContextLost(false);
+    setCanvasKey((k) => k + 1);
   }, []);
 
   const fallbackUI = (
@@ -53,12 +78,24 @@ export default function WebGLCanvasBoundary({ fallbackTitle, fallbackDescription
         {fallbackDescription ||
           'WebGL rendering is unavailable on this device or browser. Core agricultural intelligence tools remain fully functional.'}
       </p>
+      <button
+        type="button"
+        onClick={retry}
+        className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#173F2A]/15 bg-white px-3 text-xs font-semibold text-[#173F2A] hover:bg-[#F6F8F5]"
+      >
+        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+        Retry 3D scene
+      </button>
     </div>
   );
 
-  if (!webglAvailable) {
+  if (!webglAvailable || contextLost) {
     return fallbackUI;
   }
 
-  return <ThreeErrorBoundary fallback={fallbackUI}>{children}</ThreeErrorBoundary>;
+  return (
+    <ThreeErrorBoundary key={canvasKey} fallback={fallbackUI}>
+      {children}
+    </ThreeErrorBoundary>
+  );
 }
