@@ -461,10 +461,13 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
         onConfirm={() => {
           if (rejectTarget) updateEnquiryStatus(rejectTarget.id, 'Rejected');
         }}
-        title="Reject Buyer Enquiry"
+        title={t('findBuyers.rejectTitle')}
         message={
           rejectTarget
-            ? `Reject the enquiry from ${rejectTarget.buyerName} for ${formatQuantity(rejectTarget.requestedQtyKg)} of ${rejectTarget.cropName}?`
+            ? t('findBuyers.rejectMessage')
+                .replace('{buyer}', rejectTarget.buyerName)
+                .replace('{qty}', formatQuantity(rejectTarget.requestedQtyKg))
+                .replace('{crop}', rejectTarget.cropName)
             : ''
         }
         confirmLabel={t('findBuyers.reject')}

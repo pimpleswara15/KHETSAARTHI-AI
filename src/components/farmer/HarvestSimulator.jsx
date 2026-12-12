@@ -216,7 +216,7 @@ export default function HarvestSimulator({
             type="button"
             onClick={() => setShowMore((value) => !value)}
             aria-expanded={showMore}
-            className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#173F2A] hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#173F2A] hover:underline"
           >
             <ChevronDown
               className={`h-4 w-4 transition-transform ${showMore ? 'rotate-180' : ''}`}
@@ -263,7 +263,7 @@ export default function HarvestSimulator({
                 key={preset.id}
                 type="button"
                 onClick={() => selectDemo(preset)}
-                className={`inline-flex min-h-[36px] items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-[44px] items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                   activeDemo === preset.id
                     ? 'border-[#286B45] bg-[#E7F6EF] text-[#173F2A]'
                     : 'border-[#173F2A]/15 bg-white text-[#173F2A] hover:bg-[#EDF2EE]'
@@ -288,7 +288,7 @@ export default function HarvestSimulator({
                   key={crop.id}
                   type="button"
                   onClick={() => selectLot(crop)}
-                  className={`min-h-[40px] shrink-0 rounded-lg border px-3 py-1.5 text-left text-xs font-medium transition-colors ${
+                  className={`min-h-[44px] shrink-0 rounded-lg border px-3 py-1.5 text-left text-xs font-medium transition-colors ${
                     activeLotId === String(crop.id)
                       ? 'border-[#286B45] bg-[#E7F6EF] text-[#173F2A]'
                       : 'border-[#0F1F18]/12 bg-white text-[#0F1F18] hover:bg-[#F6F8F5]'

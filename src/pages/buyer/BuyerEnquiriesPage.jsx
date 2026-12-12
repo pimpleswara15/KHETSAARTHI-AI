@@ -29,12 +29,12 @@ export default function BuyerEnquiriesPage() {
     },
     {
       key: 'proposedPricePerKg',
-      label: 'Proposed Price',
+      label: t('buyerPortal.proposedPrice'),
       render: (r) => (r.proposedPricePerKg ? `${formatCurrency(r.proposedPricePerKg)} / kg` : '—'),
     },
     {
       key: 'farmerName',
-      label: 'Farmer Information',
+      label: t('buyerPortal.farmerInformation'),
       render: (r) => (
         <div>
           <p className="font-medium text-[#173F2A]">{r.farmerName}</p>
@@ -54,8 +54,8 @@ export default function BuyerEnquiriesPage() {
       <DataTable
         columns={columns}
         rows={buyerEnquiries}
-        emptyTitle="No enquiries sent yet"
-        emptyDescription="Explore Farmer Crop Opportunities to send your first enquiry."
+        emptyTitle={t('buyerPortal.noEnquiriesTitle')}
+        emptyDescription={t('buyerPortal.noEnquiriesDescription')}
       />
     </div>
   );

@@ -12,6 +12,10 @@ import EmptyState from '../../components/common/EmptyState';
 import LoadingState from '../../components/common/LoadingState';
 import ErrorState from '../../components/common/ErrorState';
 
+function fill(template, vars) {
+  return String(template || '').replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '');
+}
+
 export default function BuyerOpportunitiesPage() {
   const { t } = useTranslation();
   const { crops, buyerProfile, createEnquiry, dataLoading, dataError, syncFromBackend } = useAppData();
@@ -57,7 +61,12 @@ export default function BuyerOpportunitiesPage() {
     setForm({
       requestedQtyKg: String(Math.min(lot.availableQtyKg, 400)),
       proposedPricePerKg: String(lot.sellingPricePerKg),
-      message: `Hello ${lot.farmerName}, ${buyerProfile.businessName} would like to enquire about ${lot.cropName} from your ${lot.location} lot.`,
+      message: fill(t('buyerPortal.enquiryDraft'), {
+        farmer: lot.farmerName,
+        business: buyerProfile.businessName,
+        crop: lot.cropName,
+        location: lot.location,
+      }),
     });
   };
 
@@ -78,7 +87,12 @@ export default function BuyerOpportunitiesPage() {
       proposedPricePerKg: form.proposedPricePerKg,
       message: form.message,
     });
-    setSentNotice(`Enquiry recorded for ${selectedCropLot.cropName} (${selectedCropLot.farmerName}).`);
+    setSentNotice(
+      fill(t('buyerPortal.enquiryRecorded'), {
+        crop: selectedCropLot.cropName,
+        farmer: selectedCropLot.farmerName,
+      })
+    );
     setSelectedCropLot(null);
   };
 
@@ -89,9 +103,7 @@ export default function BuyerOpportunitiesPage() {
         subtitle={t('buyerPortal.opportunitiesSubtitle')}
       />
 
-      <p className="text-xs text-[#64748B]">
-        Farmer verification shown here is optional and demo-only. Private identification numbers or document images are never exposed to buyers.
-      </p>
+      <p className="text-xs text-[#64748B]">{t('buyerPortal.verificationNote')}</p>
 
       {sentNotice && (
         <div className="rounded-xl border border-[#34D399] bg-[#F1F7F3] px-4 py-3 text-xs font-medium text-[#173F2A]">
@@ -104,14 +116,14 @@ export default function BuyerOpportunitiesPage() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search crop, farmer name, or farm location..."
-          aria-label="Search crop opportunities"
+          placeholder={t('buyerPortal.searchPlaceholder')}
+          aria-label={t('buyerPortal.searchAria')}
           className="input-base"
         />
         <select
           value={cropFilter}
           onChange={(e) => setCropFilter(e.target.value)}
-          aria-label="Filter by crop"
+          aria-label={t('buyerPortal.filterCropAria')}
           className="input-base"
         >
           {cropNames.map((name) => (
@@ -123,7 +135,7 @@ export default function BuyerOpportunitiesPage() {
         <select
           value={locationFilter}
           onChange={(e) => setLocationFilter(e.target.value)}
-          aria-label="Filter by location"
+          aria-label={t('buyerPortal.filterLocationAria')}
           className="input-base"
         >
           {locationNames.map((loc) => (
@@ -135,7 +147,7 @@ export default function BuyerOpportunitiesPage() {
         <select
           value={verificationFilter}
           onChange={(e) => setVerificationFilter(e.target.value)}
-          aria-label="Filter by optional verification status"
+          aria-label={t('buyerPortal.filterVerificationAria')}
           className="input-base"
         >
           <option value="All">{t('ui.verificationAll')}</option>
@@ -148,9 +160,9 @@ export default function BuyerOpportunitiesPage() {
       {dataError && <ErrorState message={dataError} onRetry={syncFromBackend} />}
 
       {dataLoading ? (
-        <LoadingState message="Loading available crop opportunities..." />
+        <LoadingState message={t('buyerPortal.loadingOpportunities')} />
       ) : opportunities.length === 0 ? (
-        <EmptyState title="No crop opportunities match your filters" />
+        <EmptyState title={t('buyerPortal.noOpportunitiesTitle')} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {opportunities.map((lot) => (
@@ -197,8 +209,19 @@ export default function BuyerOpportunitiesPage() {
       <Modal
         isOpen={Boolean(selectedCropLot)}
         onClose={() => setSelectedCropLot(null)}
-        title={selectedCropLot ? `Send Enquiry — ${selectedCropLot.cropName}` : ''}
-        subtitle={selectedCropLot ? `Farmer: ${selectedCropLot.farmerName} (${selectedCropLot.location})` : ''}
+        title={
+          selectedCropLot
+            ? fill(t('buyerPortal.sendEnquiryTitle'), { crop: selectedCropLot.cropName })
+            : ''
+        }
+        subtitle={
+          selectedCropLot
+            ? fill(t('buyerPortal.farmerLine'), {
+                name: selectedCropLot.farmerName,
+                location: selectedCropLot.location,
+              })
+            : ''
+        }
       >
         <form onSubmit={handleSend} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">

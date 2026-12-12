@@ -24,17 +24,17 @@ export default function AdminUsersPage() {
   });
 
   const columns = [
-    { key: 'name', label: 'Name / Business', render: (r) => <span className="font-semibold">{r.name}</span> },
-    { key: 'role', label: 'Role' },
+    { key: 'name', label: t('adminPortal.nameBusiness'), render: (r) => <span className="font-semibold">{r.name}</span> },
+    { key: 'role', label: t('adminPortal.role') },
     { key: 'location', label: t('common.location') },
-    { key: 'contact', label: 'Demo Contact' },
-    { key: 'joinedDate', label: 'Joined', render: (r) => formatDate(r.joinedDate) },
+    { key: 'contact', label: t('adminPortal.demoContact') },
+    { key: 'joinedDate', label: t('adminPortal.joined'), render: (r) => formatDate(r.joinedDate) },
     {
       key: 'verificationStatus',
-      label: 'Verification',
+      label: t('adminPortal.verification'),
       render: (r) =>
         r.verificationStatus === 'N/A' ? (
-          <span className="text-xs text-[#173F2A]/50">N/A</span>
+          <span className="text-xs text-[#173F2A]/50">{t('common.notAvailable')}</span>
         ) : (
           <StatusBadge status={r.verificationStatus} />
         ),
@@ -51,7 +51,8 @@ export default function AdminUsersPage() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search user name or location..."
+          placeholder={t('adminPortal.searchUsersPlaceholder')}
+          aria-label={t('adminPortal.searchUsersPlaceholder')}
           className="input-base max-w-sm"
         />
 
@@ -61,11 +62,11 @@ export default function AdminUsersPage() {
               key={role}
               type="button"
               onClick={() => setRoleFilter(role)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`min-h-[44px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 roleFilter === role ? 'bg-white text-[#173F2A]' : 'text-[#173F2A]/70'
               }`}
             >
-              {role}
+              {role === 'All' ? t('common.all') : role === 'Farmer' ? t('common.farmer') : t('common.buyer')}
             </button>
           ))}
         </div>

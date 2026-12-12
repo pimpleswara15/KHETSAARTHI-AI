@@ -43,8 +43,11 @@ export default function AdminDashboardPage() {
       <div className="surface-card p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-[#173F2A]">{t('ui.recentVerificationQueue')}</h2>
-          <Link to="/admin/verifications" className="text-xs font-medium text-[#286B45] hover:underline">
-            Review All
+          <Link
+            to="/admin/verifications"
+            className="inline-flex min-h-[44px] items-center text-xs font-medium text-[#286B45] hover:underline"
+          >
+            {t('common.reviewAll')}
           </Link>
         </div>
 
@@ -59,7 +62,7 @@ export default function AdminDashboardPage() {
                   {item.farmerName} • {item.farmName}
                 </p>
                 <p className="text-[#173F2A]/65">
-                  {item.location} • Ref: {item.referenceMask}
+                  {item.location} • {t('adminPortal.referenceLine').replace('{reference}', item.referenceMask)}
                 </p>
               </div>
               <StatusBadge status={item.status} />

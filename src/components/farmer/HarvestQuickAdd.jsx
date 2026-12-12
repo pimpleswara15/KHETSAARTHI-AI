@@ -214,7 +214,7 @@ export default function HarvestQuickAdd({ isOpen, onClose, prefill = null, onSav
                 key={preset.id}
                 type="button"
                 onClick={() => applyDemo(preset)}
-                className="min-h-[36px] rounded-full border border-[#173F2A]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#173F2A] hover:bg-[#EDF2EE]"
+                className="min-h-[44px] rounded-full border border-[#173F2A]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#173F2A] hover:bg-[#EDF2EE]"
               >
                 {preset.cropName} · {preset.qtyKg} kg
               </button>
@@ -227,7 +227,7 @@ export default function HarvestQuickAdd({ isOpen, onClose, prefill = null, onSav
           type="button"
           onClick={() => setShowDetails((value) => !value)}
           aria-expanded={showDetails}
-          className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#173F2A] hover:underline"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#173F2A] hover:underline"
         >
           <Plus
             className={`h-3.5 w-3.5 transition-transform ${showDetails ? 'rotate-45' : ''}`}

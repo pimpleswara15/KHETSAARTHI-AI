@@ -80,8 +80,8 @@ export default function Sidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="rounded-lg p-1.5 text-white/75 hover:bg-white/10 lg:hidden"
-              aria-label="Close sidebar"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1.5 text-white/75 hover:bg-white/10 lg:hidden"
+              aria-label={t('common.closeSidebar')}
             >
               <X className="h-4 w-4" />
             </button>
@@ -116,7 +116,7 @@ export default function Sidebar({
                   key={r}
                   type="button"
                   onClick={() => handleRoleChange(r)}
-                  className={`rounded-md py-1 text-xs font-medium transition-colors ${
+                  className={`min-h-[44px] rounded-md py-1 text-xs font-medium transition-colors ${
                     role === r ? 'bg-[#F59E0B] text-[#0F1F18] font-semibold' : 'text-white/75 hover:text-white'
                   }`}
                 >
@@ -134,10 +134,10 @@ export default function Sidebar({
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white"
+          className="w-full flex min-h-[44px] items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{isAuthenticated ? 'Logout' : t('nav.signOutDemo')}</span>
+          <span>{isAuthenticated ? t('common.logout') : t('nav.signOutDemo')}</span>
         </button>
       </div>
     </div>

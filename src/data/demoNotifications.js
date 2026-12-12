@@ -2,6 +2,9 @@ export const INITIAL_DEMO_NOTIFICATIONS = [
   {
     id: 'notif-1',
     category: 'Surplus Warning',
+    titleKey: 'notifications.seed.surplusTitle',
+    descriptionKey: 'notifications.seed.surplusBody',
+    actionKey: 'notifications.seed.surplusAction',
     title: 'Potential Tomato Surplus Detected (Demo)',
     description:
       'Your 1,050 kg Tomato stock may exceed local 7-day demand by ~330 kg. Review BachatAI Surplus Detection.',
@@ -13,6 +16,9 @@ export const INITIAL_DEMO_NOTIFICATIONS = [
   {
     id: 'notif-2',
     category: 'Buyer Enquiry',
+    titleKey: 'notifications.seed.enquiryTitle',
+    descriptionKey: 'notifications.seed.enquiryBody',
+    actionKey: 'notifications.seed.enquiryAction',
     title: 'New Enquiry from Annapurna Fresh Mart',
     description: 'Requested 450 kg of Tomato at an indicative ₹25/kg.',
     timestamp: '2026-12-10T16:40:00',
@@ -23,6 +29,9 @@ export const INITIAL_DEMO_NOTIFICATIONS = [
   {
     id: 'notif-3',
     category: 'Price Alert',
+    titleKey: 'notifications.seed.priceTitle',
+    descriptionKey: 'notifications.seed.priceBody',
+    actionKey: 'notifications.seed.priceAction',
     title: 'Pune Tomato Benchmark Up +4.2% (Demo)',
     description:
       'Indicative price in Pune wholesale yard reached ₹27/kg compared to ₹23/kg locally in Nashik.',
@@ -34,6 +43,9 @@ export const INITIAL_DEMO_NOTIFICATIONS = [
   {
     id: 'notif-4',
     category: 'BachatAI Recommendation',
+    titleKey: 'notifications.seed.suggestionTitle',
+    descriptionKey: 'notifications.seed.suggestionBody',
+    actionKey: 'notifications.seed.suggestionAction',
     title: 'Split-Sale Scenario Suggested for Onion',
     description:
       'Selling 60% now at ₹31/kg and holding 40% could balance cash flow and storage exposure.',
@@ -45,6 +57,9 @@ export const INITIAL_DEMO_NOTIFICATIONS = [
   {
     id: 'notif-5',
     category: 'Verification Update',
+    titleKey: 'notifications.seed.verificationTitle',
+    descriptionKey: 'notifications.seed.verificationBody',
+    actionKey: 'notifications.seed.verificationAction',
     title: 'Optional Verification Status: Pending',
     description:
       'Your optional farm profile verification record is queued for admin review (Demo state).',

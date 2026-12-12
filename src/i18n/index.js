@@ -4,6 +4,7 @@ import hi from './hi';
 import { EXTRA } from './additions';
 import { PHASE_C } from './phaseC';
 import { PHASE_C_VIEWS } from './phaseCViews';
+import { PHASE_C_ACCEPTANCE } from './phaseCAcceptance';
 
 export const LANGUAGES = [
   { code: 'en', label: 'English', nativeLabel: 'English' },
@@ -24,9 +25,18 @@ function deepMerge(base = {}, extra = {}) {
 }
 
 export const TRANSLATIONS = {
-  en: deepMerge(deepMerge(deepMerge(en, EXTRA.en), PHASE_C.en), PHASE_C_VIEWS.en),
-  mr: deepMerge(deepMerge(deepMerge(mr, EXTRA.mr), PHASE_C.mr), PHASE_C_VIEWS.mr),
-  hi: deepMerge(deepMerge(deepMerge(hi, EXTRA.hi), PHASE_C.hi), PHASE_C_VIEWS.hi),
+  en: deepMerge(
+    deepMerge(deepMerge(deepMerge(en, EXTRA.en), PHASE_C.en), PHASE_C_VIEWS.en),
+    PHASE_C_ACCEPTANCE.en
+  ),
+  mr: deepMerge(
+    deepMerge(deepMerge(deepMerge(mr, EXTRA.mr), PHASE_C.mr), PHASE_C_VIEWS.mr),
+    PHASE_C_ACCEPTANCE.mr
+  ),
+  hi: deepMerge(
+    deepMerge(deepMerge(deepMerge(hi, EXTRA.hi), PHASE_C.hi), PHASE_C_VIEWS.hi),
+    PHASE_C_ACCEPTANCE.hi
+  ),
 };
 
 export function getNestedTranslation(obj, path) {

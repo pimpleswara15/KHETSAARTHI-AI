@@ -266,6 +266,10 @@ export function AppDataProvider({ children }) {
     setCrops((prev) => [newCrop, ...prev]);
     addNotification({
       category: 'BachatAI Recommendation',
+      titleKey: 'notifications.dynamic.cropAddedTitle',
+      titleParams: { crop: newCrop.cropName, qty: newCrop.availableQtyKg },
+      descriptionKey: 'notifications.dynamic.cropAddedBody',
+      actionKey: 'notifications.dynamic.openStudio',
       title: `Crop Added: ${newCrop.cropName} (${newCrop.availableQtyKg} kg)`,
       description: 'Demo record added locally.',
       actionLabel: 'Open BachatAI Studio',
@@ -447,6 +451,14 @@ export function AppDataProvider({ children }) {
     setEnquiries((prev) => [newEnq, ...prev]);
     addNotification({
       category: 'Buyer Enquiry',
+      titleKey: 'notifications.dynamic.enquiryTitle',
+      titleParams: { crop: enqInput.cropName, qty: newEnq.requestedQtyKg },
+      descriptionKey: 'notifications.dynamic.enquiryBody',
+      descriptionParams: {
+        buyer: enqInput.buyerName,
+        farmer: enqInput.farmerName,
+      },
+      actionKey: 'notifications.dynamic.viewEnquiries',
       title: `Enquiry Recorded (Demo): ${enqInput.cropName} (${newEnq.requestedQtyKg} kg)`,
       description: `${enqInput.buyerName} ↔ ${enqInput.farmerName}`,
       actionLabel: 'View Enquiries',

@@ -16,6 +16,10 @@ import SummaryCard from '../../components/common/SummaryCard';
 import ChartContainer from '../../components/common/ChartContainer';
 import DataTable from '../../components/common/DataTable';
 
+function fill(template, vars) {
+  return String(template || '').replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '');
+}
+
 export default function MyInsightsPage() {
   const { t } = useTranslation();
   const { profitRecords, analysesHistory, enquiries, buyers } = useAppData();
@@ -28,12 +32,12 @@ export default function MyInsightsPage() {
 
   const historyColumns = [
     { key: 'date', label: t('common.date'), render: (r) => formatDate(r.date) },
-    { key: 'tool', label: 'BachatAI Module', render: (r) => <span className="font-medium">{r.tool}</span> },
+    { key: 'tool', label: t('insights.module'), render: (r) => <span className="font-medium">{r.tool}</span> },
     { key: 'crop', label: t('common.crop') },
-    { key: 'summary', label: 'Summary' },
+    { key: 'summary', label: t('insights.summary') },
     {
       key: 'estimatedImpact',
-      label: 'Indicative Impact',
+      label: t('insights.indicativeImpact'),
       render: (r) => <span className="font-semibold text-[#286B45]">{r.estimatedImpact}</span>,
     },
   ];
@@ -46,29 +50,29 @@ export default function MyInsightsPage() {
         <SummaryCard
           label={t('insights.produceSaved')}
           value={formatQuantity(totalSavedKg)}
-          helper={`Est. ${formatCurrency(totalAvoided)} loss avoided`}
+          helper={fill(t('insights.lossAvoidedHelper'), { amount: formatCurrency(totalAvoided) })}
           highlight
         />
         <SummaryCard
-          label="Recorded Est. Value Sold"
+          label={t('insights.recordedValueSold')}
           value={formatCurrency(totalValueSold)}
-          helper={`Across ${profitRecords.length} selling records`}
+          helper={fill(t('insights.acrossRecords'), { count: profitRecords.length })}
         />
         <SummaryCard
           label={t('insights.completedEnquiries')}
           value={completedEnquiries}
-          helper={`${enquiries.length} total enquiries`}
+          helper={fill(t('insights.totalEnquiriesHelper'), { count: enquiries.length })}
         />
         <SummaryCard
           label={t('insights.buyerConnections')}
           value={buyers.length}
-          helper={`${analysesHistory.length} BachatAI analyses logged`}
+          helper={fill(t('insights.analysesLogged'), { count: analysesHistory.length })}
         />
       </div>
 
       <ChartContainer
         title={t('insights.trendTitle')}
-        badge="Recorded records"
+        badge={t('insights.recordedRecords')}
         heightClass="h-64"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -80,7 +84,7 @@ export default function MyInsightsPage() {
             <Area
               type="monotone"
               dataKey="potentialLossAvoided"
-              name="Est. Loss Avoided (₹)"
+              name={t('insights.lossAvoidedSeries')}
               stroke="#286B45"
               fill="#34D399"
               fillOpacity={0.35}

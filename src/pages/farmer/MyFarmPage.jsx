@@ -5,7 +5,7 @@ import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import { formatCurrency, formatDate, formatQuantity } from '../../utils/formatters';
+import { formatCurrency, formatDate, formatNumber, formatQuantity } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -112,19 +112,19 @@ export default function MyFarmPage() {
     const price = Number(cropForm.sellingPricePerKg);
 
     if (!cropForm.cropName.trim() || !cropForm.harvestedQtyKg || !cropForm.availableQtyKg || !cropForm.sellingPricePerKg) {
-      setCropError('Please enter crop name, harvested quantity, available quantity, and price.');
+      setCropError(t('myFarm.errRequired'));
       return;
     }
     if (harvested < 0 || committed < 0 || available < 0 || price < 0) {
-      setCropError('Quantities and prices cannot be negative.');
+      setCropError(t('myFarm.errNegative'));
       return;
     }
     if (committed > harvested) {
-      setCropError('Committed / sold quantity cannot exceed harvested quantity.');
+      setCropError(t('myFarm.errCommitted'));
       return;
     }
     if (available + committed > harvested) {
-      setCropError('Available quantity plus committed quantity cannot exceed harvested quantity.');
+      setCropError(t('myFarm.errAvailable'));
       return;
     }
 
@@ -155,7 +155,7 @@ export default function MyFarmPage() {
       }
       setCropModalOpen(false);
     } catch (err) {
-      setCropError(err.message || 'Unable to save crop record.');
+      setCropError(err.message || t('myFarm.errSave'));
     } finally {
       setSavingCrop(false);
     }
@@ -165,7 +165,7 @@ export default function MyFarmPage() {
     e.preventDefault();
     setProfileError('');
     if (!profileForm.fullName.trim() || !profileForm.location.trim()) {
-      setProfileError('Name and farm location are required.');
+      setProfileError(t('myFarm.errProfile'));
       return;
     }
     try {
@@ -180,7 +180,7 @@ export default function MyFarmPage() {
       setProfileSuccess(true);
       setTimeout(() => setProfileSuccess(false), 3000);
     } catch (err) {
-      setProfileError(err.message || 'Unable to update farmer profile.');
+      setProfileError(err.message || t('myFarm.errProfileSave'));
     }
   };
 
@@ -190,10 +190,10 @@ export default function MyFarmPage() {
     setVerMsg('');
     try {
       await submitFarmerVerification(selectedFile || 'Optional Kisan Card / Farm Record');
-      setVerMsg('Optional verification submitted (Status: Pending).');
+      setVerMsg(t('myFarm.verificationSubmitted'));
       setSelectedFile(null);
     } catch (err) {
-      setVerErr(err.message || 'Failed to submit optional verification.');
+      setVerErr(err.message || t('myFarm.errVerification'));
     } finally {
       setVerLoading(false);
     }
@@ -214,12 +214,12 @@ export default function MyFarmPage() {
     {
       key: 'harvestedQtyKg',
       label: t('myFarm.harvestedQty'),
-      render: (r) => `${new Intl.NumberFormat('en-IN').format(r.harvestedQtyKg)} ${r.unit || 'kg'}`,
+      render: (r) => `${formatNumber(r.harvestedQtyKg)} ${r.unit || 'kg'}`,
     },
     {
       key: 'availableQtyKg',
       label: t('myFarm.availableQty'),
-      render: (r) => `${new Intl.NumberFormat('en-IN').format(r.availableQtyKg)} ${r.unit || 'kg'}`,
+      render: (r) => `${formatNumber(r.availableQtyKg)} ${r.unit || 'kg'}`,
     },
     {
       key: 'sellingPricePerKg',
@@ -239,8 +239,8 @@ export default function MyFarmPage() {
               // Error banner handles API errors if needed
             }
           }}
-          aria-label={`Update availability status for ${r.cropName}`}
-          className="rounded-lg border border-[#0F1F18]/15 bg-white px-2 py-1 text-xs font-medium text-[#0F1F18] focus:border-[#173F2A] focus:outline-none"
+          aria-label={t('myFarm.updateAvailability').replace('{crop}', r.cropName)}
+          className="min-h-[44px] rounded-lg border border-[#0F1F18]/15 bg-white px-2 py-1 text-xs font-medium text-[#0F1F18] focus:border-[#173F2A] focus:outline-none"
         >
           {CROP_STATUSES.map((s) => (
             <option key={s} value={s}>
@@ -386,7 +386,7 @@ export default function MyFarmPage() {
                   className="input-base"
                 />
               </FormField>
-              <FormField label="Farm Name" htmlFor="pf-farm">
+              <FormField label={t('myFarm.farmName')} htmlFor="pf-farm">
                 <input
                   id="pf-farm"
                   type="text"
@@ -395,7 +395,7 @@ export default function MyFarmPage() {
                   className="input-base"
                 />
               </FormField>
-              <FormField label="Farm Size (Acres)" htmlFor="pf-size">
+              <FormField label={t('myFarm.farmSize')} htmlFor="pf-size">
                 <input
                   id="pf-size"
                   type="number"
@@ -434,13 +434,13 @@ export default function MyFarmPage() {
           {verificationDetails?.submittedAt && (
             <p className="text-xs text-[#0F1F18]/75">
               Last submitted: {formatDate(verificationDetails.submittedAt)}
-              {verificationDetails.hasSubmittedDocument ? ' (Private file stored securely)' : ''}
+              {verificationDetails.hasSubmittedDocument ? ` ${t('myFarm.privateFileStored')}` : ''}
             </p>
           )}
 
           <div className="rounded-lg border border-[#0F1F18]/10 bg-[#F6F8F5] p-3 text-xs space-y-2">
             <label htmlFor="ver-doc-file" className="block font-medium text-[#0F1F18]">
-              Optional Kisan Card Document (PDF / JPG / PNG / WEBP, max 5 MB)
+              {t('myFarm.documentLabel')}
             </label>
             <input
               id="ver-doc-file"
@@ -450,7 +450,9 @@ export default function MyFarmPage() {
               className="block w-full text-xs text-[#64748B] file:mr-3 file:rounded-md file:border file:border-[#0F1F18]/20 file:bg-white file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#0F1F18]"
             />
             {selectedFile && (
-              <p className="text-xs text-[#173F2A]">Selected: {selectedFile.name}</p>
+              <p className="text-xs text-[#173F2A]">
+                {t('myFarm.selectedFile').replace('{name}', selectedFile.name)}
+              </p>
             )}
           </div>
 
@@ -463,7 +465,7 @@ export default function MyFarmPage() {
             onClick={handleVerificationSubmit}
             className="btn-secondary w-full text-xs"
           >
-            {verLoading ? 'Submitting...' : t('myFarm.submitDocPlaceholder')}
+            {verLoading ? t('myFarm.submitting') : t('myFarm.submitDocPlaceholder')}
           </button>
         </div>
       </div>
@@ -472,7 +474,7 @@ export default function MyFarmPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-[#0F1F18]">{t('myFarm.cropsSection')}</h2>
           <span className="text-xs text-[#64748B]">
-            {isAuthenticated ? 'Synced with MongoDB Atlas' : 'Local demo state'}
+            {isAuthenticated ? t('myFarm.syncedLive') : t('myFarm.localDemo')}
           </span>
         </div>
 
@@ -582,11 +584,7 @@ export default function MyFarmPage() {
         isOpen={cropModalOpen}
         onClose={() => setCropModalOpen(false)}
         title={editingCropId ? t('myFarm.editCrop') : t('myFarm.addCrop')}
-        subtitle={
-          isAuthenticated
-            ? 'Stored securely in MongoDB under your farmer account.'
-            : 'Saved in local demo state.'
-        }
+        subtitle={isAuthenticated ? t('myFarm.storedLive') : t('myFarm.storedDemo')}
       >
         <form onSubmit={handleSaveCrop} className="space-y-3.5">
           {cropError && (
@@ -602,7 +600,7 @@ export default function MyFarmPage() {
                 type="text"
                 value={cropForm.cropName}
                 onChange={(e) => setCropForm((p) => ({ ...p, cropName: e.target.value }))}
-                placeholder="e.g., Tomato"
+                placeholder={t('myFarm.cropPlaceholder')}
                 className="input-base"
               />
             </FormField>
@@ -632,7 +630,7 @@ export default function MyFarmPage() {
               />
             </FormField>
 
-            <FormField label="Unit" htmlFor="mc-unit">
+            <FormField label={t('myFarm.unit')} htmlFor="mc-unit">
               <select
                 id="mc-unit"
                 value={cropForm.unit}
@@ -692,9 +690,9 @@ export default function MyFarmPage() {
             </FormField>
 
             <FormField
-              label="Est. Production Cost (₹, optional)"
+              label={t('myFarm.productionCost')}
               htmlFor="mc-prodcost"
-              hint="Leave blank if unknown (Negotiation Coach will not invent cost)"
+              hint={t('myFarm.productionCostHint')}
             >
               <input
                 id="mc-prodcost"
@@ -704,7 +702,7 @@ export default function MyFarmPage() {
                 onChange={(e) =>
                   setCropForm((p) => ({ ...p, estimatedProductionCost: e.target.value }))
                 }
-                placeholder="Optional total lot cost"
+                placeholder={t('myFarm.productionCostPlaceholder')}
                 className="input-base"
               />
             </FormField>
@@ -725,14 +723,14 @@ export default function MyFarmPage() {
             </select>
           </FormField>
 
-          <FormField label="Description (Optional)" htmlFor="mc-desc">
+          <FormField label={t('myFarm.description')} htmlFor="mc-desc">
             <textarea
               id="mc-desc"
               rows={2}
               value={cropForm.description}
               onChange={(e) => setCropForm((p) => ({ ...p, description: e.target.value }))}
               className="input-base"
-              placeholder="Grade, variety, or storage notes"
+              placeholder={t('myFarm.descriptionPlaceholder')}
             />
           </FormField>
 
@@ -741,7 +739,7 @@ export default function MyFarmPage() {
               {t('common.cancel')}
             </button>
             <button type="submit" disabled={savingCrop} className="btn-primary">
-              {savingCrop ? 'Saving...' : t('common.save')}
+              {savingCrop ? t('myFarm.saving') : t('common.save')}
             </button>
           </div>
         </form>
@@ -751,7 +749,7 @@ export default function MyFarmPage() {
       <Modal
         isOpen={Boolean(viewingCrop)}
         onClose={() => setViewingCrop(null)}
-        title={viewingCrop ? `${viewingCrop.cropName} — Crop Lot Details` : ''}
+        title={viewingCrop ? t('myFarm.cropDetails').replace('{crop}', viewingCrop.cropName) : ''}
       >
         {viewingCrop && (
           <div className="space-y-2.5 text-sm text-[#0F1F18]">

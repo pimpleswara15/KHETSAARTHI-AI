@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { useTranslation } from '../../hooks/useTranslation';
 
 export default function Modal({ isOpen, onClose, title, subtitle, children, maxWidth = 'max-w-lg' }) {
+  const { t } = useTranslation();
+
   useEffect(() => {
     if (!isOpen) return;
     const handleEsc = (e) => {
@@ -31,8 +34,8 @@ export default function Modal({ isOpen, onClose, title, subtitle, children, maxW
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#173F2A]/60 hover:bg-[#EDF2EE] hover:text-[#173F2A]"
-            aria-label="Close modal"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1.5 text-[#173F2A]/60 hover:bg-[#EDF2EE] hover:text-[#173F2A]"
+            aria-label={t('common.closeModal')}
           >
             <X className="h-4 w-4" />
           </button>

@@ -8,14 +8,26 @@ import { formatDateTime } from '../../utils/formatters';
 import PageHeader from '../../components/common/PageHeader';
 import EmptyState from '../../components/common/EmptyState';
 
-const CATEGORIES = [
-  'All',
-  'Price Alert',
-  'Surplus Warning',
-  'Buyer Enquiry',
-  'Verification Update',
-  'BachatAI Recommendation',
+const CATEGORY_OPTIONS = [
+  { value: 'All', key: 'notifications.categories.all' },
+  { value: 'Price Alert', key: 'notifications.categories.priceAlert' },
+  { value: 'Surplus Warning', key: 'notifications.categories.surplusWarning' },
+  { value: 'Buyer Enquiry', key: 'notifications.categories.buyerEnquiry' },
+  { value: 'Verification Update', key: 'notifications.categories.verificationUpdate' },
+  { value: 'BachatAI Recommendation', key: 'notifications.categories.bachatRecommendation' },
 ];
+
+const CATEGORY_KEY_BY_VALUE = {
+  'Price Alert': 'priceAlert',
+  'Surplus Warning': 'surplusWarning',
+  'Buyer Enquiry': 'buyerEnquiry',
+  'Verification Update': 'verificationUpdate',
+  'BachatAI Recommendation': 'bachatRecommendation',
+};
+
+function fill(template, vars = {}) {
+  return String(template || '').replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '');
+}
 
 export default function NotificationsPage() {
   const { t } = useTranslation();
@@ -37,7 +49,11 @@ export default function NotificationsPage() {
         title={t('notifications.title')}
         subtitle={t('notifications.subtitle')}
         actions={
-          <button type="button" onClick={markAllNotificationsRead} className="btn-secondary text-xs">
+          <button
+            type="button"
+            onClick={markAllNotificationsRead}
+            className="btn-secondary min-h-[44px] text-xs"
+          >
             <CheckCheck className="h-4 w-4 text-[#286B45]" />
             <span>{t('notifications.markAllRead')}</span>
           </button>
@@ -47,23 +63,23 @@ export default function NotificationsPage() {
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
-          {CATEGORIES.map((cat) => (
+          {CATEGORY_OPTIONS.map((option) => (
             <button
-              key={cat}
+              key={option.value}
               type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium border transition-colors ${
-                selectedCategory === cat
+              onClick={() => setSelectedCategory(option.value)}
+              className={`min-h-[44px] rounded-full px-3 py-1.5 text-xs font-medium border transition-colors ${
+                selectedCategory === option.value
                   ? 'border-[#286B45] bg-[#286B45] text-white'
                   : 'border-[#173F2A]/15 bg-white text-[#173F2A]/80 hover:bg-[#EDF2EE]'
               }`}
             >
-              {cat}
+              {t(option.key)}
             </button>
           ))}
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs font-medium text-[#173F2A] cursor-pointer">
+        <label className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[#173F2A] cursor-pointer">
           <input
             type="checkbox"
             checked={unreadOnly}
@@ -76,7 +92,7 @@ export default function NotificationsPage() {
 
       {/* Notification List */}
       {filtered.length === 0 ? (
-        <EmptyState title="No notifications in this view" />
+        <EmptyState title={t('notifications.emptyTitle')} />
       ) : (
         <div className="space-y-3">
           {filtered.map((n) => (
@@ -97,27 +113,39 @@ export default function NotificationsPage() {
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-white border border-[#173F2A]/15 px-2 py-0.5 text-xs font-medium text-[#173F2A]/80">
-                      {n.category}
+                      {t(
+                        `notifications.categories.${
+                          CATEGORY_KEY_BY_VALUE[n.category] || 'all'
+                        }`,
+                        n.category
+                      )}
                     </span>
                     <span className="text-xs text-[#173F2A]/55">
                       {formatDateTime(n.timestamp)}
                     </span>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#173F2A]">{n.title}</h3>
-                  <p className="text-xs text-[#173F2A]/75">{n.description}</p>
+                  <h3 className="text-sm font-semibold text-[#173F2A]">
+                    {fill(t(n.titleKey, n.title), n.titleParams)}
+                  </h3>
+                  <p className="text-xs text-[#173F2A]/75">
+                    {fill(t(n.descriptionKey, n.description), n.descriptionParams)}
+                  </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
                 {n.actionRoute && (
-                  <Link to={n.actionRoute} className="btn-secondary py-1.5 px-3 text-xs">
-                    {n.actionLabel || 'Open'}
+                  <Link
+                    to={n.actionRoute}
+                    className="btn-secondary inline-flex min-h-[44px] items-center py-1.5 px-3 text-xs"
+                  >
+                    {n.actionKey ? t(n.actionKey, n.actionLabel) : n.actionLabel || t('common.open')}
                   </Link>
                 )}
                 <button
                   type="button"
                   onClick={() => toggleNotificationRead(n.id)}
-                  className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#286B45] hover:bg-[#E7F6EF]"
+                  className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#286B45] hover:bg-[#E7F6EF]"
                 >
                   {n.read ? t('notifications.markUnread') : t('notifications.markRead')}
                 </button>

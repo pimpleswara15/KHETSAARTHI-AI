@@ -28,17 +28,13 @@ export default function SettingsPage() {
 
       <div className="surface-card p-6 space-y-4">
         <h2 className="text-base font-semibold text-[#173F2A]">{t('settings.languagePref')}</h2>
-        <p className="text-xs text-[#64748B]">
-          Applies immediately across all pages and persists in local browser storage across refresh.
-        </p>
+        <p className="text-xs text-[#64748B]">{t('settings.languageNote')}</p>
         <LanguageSelector />
       </div>
 
       <div className="surface-card p-6 space-y-4">
         <h2 className="text-base font-semibold text-[#173F2A]">{t('ui.browserVoiceTest')}</h2>
-        <p className="text-xs text-[#64748B]">
-          Uses your browser&apos;s Web Speech API (English, Marathi, Hindi where supported by browser/OS).
-        </p>
+        <p className="text-xs text-[#64748B]">{t('settings.voiceNote')}</p>
         <VoiceInputButton
           onSendText={(text) => {
             setVoiceTestOutput(text);
@@ -71,10 +67,12 @@ export default function SettingsPage() {
 
       <div className="surface-card p-6 space-y-3">
         <h2 className="text-base font-semibold text-[#173F2A]">{t('ui.demoEnvironment')}</h2>
-        <p className="text-xs text-[#64748B]">
-          Restore crops, buyer enquiries, notifications, and verification records back to initial defaults.
-        </p>
-        <button type="button" onClick={() => setConfirmOpen(true)} className="btn-secondary text-xs">
+        <p className="text-xs text-[#64748B]">{t('settings.resetNote')}</p>
+        <button
+          type="button"
+          onClick={() => setConfirmOpen(true)}
+          className="btn-secondary min-h-[44px] text-xs"
+        >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>{t('settings.resetDemo')}</span>
         </button>
@@ -86,7 +84,7 @@ export default function SettingsPage() {
         onClose={() => setConfirmOpen(false)}
         onConfirm={handleReset}
         title={t('settings.resetDemo')}
-        message="Reset all crops, enquiries, notifications, and verification states back to initial demo defaults?"
+        message={t('settings.resetMessage')}
         confirmLabel={t('common.confirm')}
       />
     </div>

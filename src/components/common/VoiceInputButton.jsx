@@ -144,8 +144,8 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
             value={voiceLang}
             onChange={(e) => setVoiceLang(e.target.value)}
             disabled={status === 'listening'}
-            aria-label="Voice recognition language"
-            className="rounded-lg border border-[#173F2A]/20 bg-white px-2.5 py-1.5 text-xs font-medium text-[#173F2A] focus:border-[#286B45] focus:outline-none"
+            aria-label={t('voice.recognitionLanguage')}
+            className="min-h-[44px] rounded-lg border border-[#173F2A]/20 bg-white px-2.5 py-1.5 text-xs font-medium text-[#173F2A] focus:border-[#286B45] focus:outline-none"
           >
             <option value="en-IN">English (en-IN)</option>
             <option value="mr-IN">मराठी (mr-IN)</option>
@@ -158,8 +158,8 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
             value={voiceLang}
             onChange={(e) => setVoiceLang(e.target.value)}
             disabled={status === 'listening'}
-            aria-label="Voice recognition language"
-            className="rounded-lg border border-[#173F2A]/20 bg-white px-2.5 py-2 text-xs font-medium text-[#173F2A] focus:border-[#286B45] focus:outline-none"
+            aria-label={t('voice.recognitionLanguage')}
+            className="min-h-[44px] rounded-lg border border-[#173F2A]/20 bg-white px-2.5 py-2 text-xs font-medium text-[#173F2A] focus:border-[#286B45] focus:outline-none"
           >
             <option value="en-IN">English (en-IN)</option>
             <option value="mr-IN">मराठी (mr-IN)</option>
@@ -170,7 +170,7 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
             <button
               type="button"
               onClick={stopListening}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#B91C1C]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#B91C1C]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2]"
             >
               <Square className="h-3.5 w-3.5 fill-current animate-pulse" />
               <span>{t('voice.stop')}</span>
@@ -181,7 +181,7 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
               onClick={startListening}
               disabled={!isSupported}
               title={!isSupported ? t('voice.unsupported') : t('voice.start')}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#173F2A]/20 bg-white px-3 py-2 text-xs font-medium text-[#173F2A] hover:bg-[#EDF2EE] disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#173F2A]/20 bg-white px-3 py-2 text-xs font-medium text-[#173F2A] hover:bg-[#EDF2EE] disabled:opacity-50"
             >
               {isSupported ? (
                 <Mic className="h-3.5 w-3.5 text-[#286B45]" />
@@ -223,14 +223,14 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
               placeholder={t(variant === 'hero' ? 'copilot.placeholder' : 'bachatAI.chat.placeholder')}
-              aria-label="Recognized voice transcript"
-              className="input-base flex-1 min-w-[180px] py-1.5 text-xs"
+              aria-label={t('voice.transcriptLabel')}
+              className="input-base min-h-[44px] flex-1 min-w-[180px] py-1.5 text-xs"
             />
             <button
               type="button"
               onClick={handleSend}
               disabled={!transcript.trim()}
-              className="btn-primary py-1.5 px-3 text-xs"
+              className="btn-primary min-h-[44px] py-1.5 px-3 text-xs"
             >
               <Send className="h-3.5 w-3.5" />
               <span>{t('voice.sendToTool')}</span>
@@ -239,7 +239,7 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
               <button
                 type="button"
                 onClick={() => setTranscript('')}
-                className="btn-secondary py-1.5 px-2.5 text-xs"
+                className="btn-secondary min-h-[44px] py-1.5 px-2.5 text-xs"
               >
                 {t('voice.clear')}
               </button>
