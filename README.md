@@ -1,4 +1,7 @@
 # KhetSaarthi AI
+Power By- BachatAI ..........Every Harvest Deserves Its Best Value…….
+https://khetsaarthi-ai-server-theta.vercel.app/
+
 
 **KhetSaarthi AI** is a farmer-first agricultural decision and marketplace platform. It helps a grower record a harvest, understand what that harvest is really worth, find a matching buyer, and act before produce spoils — while giving buyers a direct, transparent view of available farm lots and giving admins a verification workspace.
 
