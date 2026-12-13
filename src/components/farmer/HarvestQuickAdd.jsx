@@ -151,12 +151,12 @@ export default function HarvestQuickAdd({ isOpen, onClose, prefill = null, onSav
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+          <div className="rounded-lg border border-[#E3A392] bg-[#F9EAE4] px-3 py-2 text-xs text-[#A83324]">
             {error}
           </div>
         )}
         {saved && (
-          <div className="rounded-lg border border-[#34D399]/60 bg-[#F1F7F3] px-3 py-2 text-xs font-medium text-[#173F2A]">
+          <div className="rounded-lg border border-[#8FBF9E]/60 bg-[#E9F1EA] px-3 py-2 text-xs font-medium text-[#2D4838]">
             {t('quickAdd.success')}
           </div>
         )}
@@ -203,9 +203,9 @@ export default function HarvestQuickAdd({ isOpen, onClose, prefill = null, onSav
           />
         </FormField>
 
-        <div className="space-y-2 rounded-xl border border-[#0F1F18]/10 bg-[#F6F8F5] p-3">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-[#0F1F18]">
-            <FlaskConical className="h-3.5 w-3.5 text-[#286B45]" aria-hidden="true" />
+        <div className="space-y-2 rounded-xl border border-[#2D4838]/10 bg-[#F3EDE2] p-3">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-[#2D4838]">
+            <FlaskConical className="h-3.5 w-3.5 text-[#2D4838]" aria-hidden="true" />
             {t('quickAdd.demoTitle')}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -214,20 +214,20 @@ export default function HarvestQuickAdd({ isOpen, onClose, prefill = null, onSav
                 key={preset.id}
                 type="button"
                 onClick={() => applyDemo(preset)}
-                className="min-h-[44px] rounded-full border border-[#173F2A]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#173F2A] hover:bg-[#EDF2EE]"
+                className="min-h-[44px] rounded-full border border-[#2D4838]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#2D4838] hover:bg-[#EAE3D6]"
               >
                 {preset.cropName} · {preset.qtyKg} kg
               </button>
             ))}
           </div>
-          <p className="text-xs text-[#64748B]">{t('quickAdd.demoNote')}</p>
+          <p className="text-xs text-[#5E6B5F]">{t('quickAdd.demoNote')}</p>
         </div>
 
         <button
           type="button"
           onClick={() => setShowDetails((value) => !value)}
           aria-expanded={showDetails}
-          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#173F2A] hover:underline"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#2D4838] hover:underline"
         >
           <Plus
             className={`h-3.5 w-3.5 transition-transform ${showDetails ? 'rotate-45' : ''}`}
@@ -237,7 +237,7 @@ export default function HarvestQuickAdd({ isOpen, onClose, prefill = null, onSav
         </button>
 
         {showDetails && (
-          <div className="space-y-3 rounded-xl border border-[#0F1F18]/10 p-3">
+          <div className="space-y-3 rounded-xl border border-[#2D4838]/10 p-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField label={t('quickAdd.askingPrice')} htmlFor="qa-price">
                 <input
@@ -265,8 +265,8 @@ export default function HarvestQuickAdd({ isOpen, onClose, prefill = null, onSav
                 />
               </FormField>
             </div>
-            <p className="text-xs text-[#64748B]">{t('quickAdd.defaultPriceNote')}</p>
-            <p className="text-xs text-[#64748B]">{t('quickAdd.transportNote')}</p>
+            <p className="text-xs text-[#5E6B5F]">{t('quickAdd.defaultPriceNote')}</p>
+            <p className="text-xs text-[#5E6B5F]">{t('quickAdd.transportNote')}</p>
             <FormField label={t('quickAdd.notes')} htmlFor="qa-notes">
               <textarea
                 id="qa-notes"

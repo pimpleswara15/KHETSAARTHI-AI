@@ -9,7 +9,7 @@ function TomatoMesh() {
       {/* Vine stem */}
       <mesh position={[0, 0.42, 0]} castShadow>
         <cylinderGeometry args={[0.04, 0.05, 0.55, 8]} />
-        <meshStandardMaterial color="#286B45" roughness={0.75} />
+        <meshStandardMaterial color="#2D4838" roughness={0.75} />
       </mesh>
       {/* Main & secondary tomatoes */}
       {[
@@ -24,7 +24,7 @@ function TomatoMesh() {
           </mesh>
           <mesh position={[0, t.r * 0.85, 0]} castShadow>
             <coneGeometry args={[0.11, 0.14, 5]} />
-            <meshStandardMaterial color="#286B45" roughness={0.7} />
+            <meshStandardMaterial color="#2D4838" roughness={0.7} />
           </mesh>
         </group>
       ))}
@@ -95,7 +95,7 @@ function WheatMesh() {
       {/* Binding tie */}
       <mesh position={[0, 0.42, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.16, 0.03, 8, 18]} />
-        <meshStandardMaterial color="#286B45" roughness={0.7} />
+        <meshStandardMaterial color="#2D4838" roughness={0.7} />
       </mesh>
       {stalks.map((s, idx) => (
         <group key={idx} position={[s.x * 0.45, 0, 0]} rotation={[s.rotX, 0, s.rotZ]}>
@@ -157,7 +157,7 @@ function BrinjalMesh() {
       {/* Green calyx crown & stem */}
       <mesh position={[0, 0.56, 0]} castShadow>
         <coneGeometry args={[0.21, 0.22, 6]} />
-        <meshStandardMaterial color="#286B45" roughness={0.72} />
+        <meshStandardMaterial color="#2D4838" roughness={0.72} />
       </mesh>
       <mesh position={[0, 0.72, 0]} castShadow>
         <cylinderGeometry args={[0.035, 0.045, 0.22, 8]} />
@@ -183,7 +183,7 @@ function CropModelMesh({ cropName }) {
       {/* Pedestal */}
       <mesh position={[0, -0.78, 0]} receiveShadow>
         <cylinderGeometry args={[0.98, 1.08, 0.16, 24]} />
-        <meshStandardMaterial color="#D1FAE5" roughness={0.85} />
+        <meshStandardMaterial color="#D9E7DC" roughness={0.85} />
       </mesh>
 
       {lower.includes('potato') ? (
@@ -211,7 +211,7 @@ export default function CropShowcaseCanvas({ cropName }) {
       camera={{ position: [2.25, 1.35, 2.45], fov: 40 }}
       style={{ width: '100%', height: '100%' }}
     >
-      <color attach="background" args={['#EDF2EE']} />
+      <color attach="background" args={['#EAE3D6']} />
       <ambientLight intensity={0.72} />
       <directionalLight position={[3, 5, 3]} intensity={1.2} castShadow />
 

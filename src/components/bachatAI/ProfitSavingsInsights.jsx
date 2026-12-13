@@ -59,7 +59,7 @@ export default function ProfitSavingsInsights() {
       label: 'Est. Net Profit',
       align: 'right',
       render: (r) => (
-        <span className="font-semibold text-[#286B45]">{formatCurrency(r.estimatedProfit)}</span>
+        <span className="font-semibold text-[#2D4838]">{formatCurrency(r.estimatedProfit)}</span>
       ),
     },
     {
@@ -114,24 +114,24 @@ export default function ProfitSavingsInsights() {
       >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartSeries}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#173F2A18" />
-            <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#173F2A' }} />
-            <YAxis tick={{ fontSize: 12, fill: '#173F2A' }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#2D483818" />
+            <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#2D4838' }} />
+            <YAxis tick={{ fontSize: 12, fill: '#2D4838' }} />
             <Tooltip />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="Revenue" name="Revenue (₹)" fill="#34D399" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="Costs" name="Prod + Sell Costs (₹)" fill="#64748B" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="NetProfit" name="Est. Net Profit (₹)" fill="#286B45" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="Revenue" name="Revenue (₹)" fill="#8FBF9E" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="Costs" name="Prod + Sell Costs (₹)" fill="#5E6B5F" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="NetProfit" name="Est. Net Profit (₹)" fill="#2D4838" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </ChartContainer>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-[#173F2A]">{t('bachatAI.profit.recordsTitle')}</h3>
+        <h3 className="text-sm font-semibold text-[#2D4838]">{t('bachatAI.profit.recordsTitle')}</h3>
         <DataTable columns={columns} rows={profitRecords} />
       </div>
 
-      <p className="text-xs text-[#64748B]">{t('common.estimateDisclaimer')}</p>
+      <p className="text-xs text-[#5E6B5F]">{t('common.estimateDisclaimer')}</p>
     </div>
   );
 }

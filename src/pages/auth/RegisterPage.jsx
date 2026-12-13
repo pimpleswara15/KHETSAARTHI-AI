@@ -76,17 +76,17 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="rounded-2xl border border-[#0F1F18]/10 bg-white p-6 sm:p-8 shadow-[0_8px_28px_rgba(15,31,24,0.06)] space-y-5">
+    <div className="rounded-2xl border border-[#2D4838]/10 bg-white p-6 sm:p-8 shadow-[0_8px_28px_rgba(15,31,24,0.06)] space-y-5">
       <div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#A9522F]">
           Farmer Workspace Setup
         </span>
-        <h1 className="mt-1 text-2xl font-bold text-[#0F1F18]">{t('auth.farmerRegisterTitle')}</h1>
-        <p className="mt-1 text-xs text-[#64748B]">{t('auth.farmerRegisterSubtitle')}</p>
+        <h1 className="mt-1 text-2xl font-bold text-[#2D4838]">{t('auth.farmerRegisterTitle')}</h1>
+        <p className="mt-1 text-xs text-[#5E6B5F]">{t('auth.farmerRegisterSubtitle')}</p>
       </div>
 
       {serverError && (
-        <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]">
+        <div className="rounded-lg border border-[#E3A392] bg-[#F9EAE4] px-3.5 py-2.5 text-xs text-[#A83324]">
           {serverError}
         </div>
       )}
@@ -180,7 +180,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F1F18]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#5E6B5F] hover:text-[#2D4838]"
                 aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -205,8 +205,8 @@ export default function RegisterPage() {
           </FormField>
         </div>
 
-        <div className="rounded-xl bg-[#F6F8F5] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#0F1F18]/80">
-          <ShieldCheck className="h-4 w-4 text-[#173F2A] shrink-0 mt-0.5" />
+        <div className="rounded-xl bg-[#F3EDE2] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#2D4838]/80">
+          <ShieldCheck className="h-4 w-4 text-[#2D4838] shrink-0 mt-0.5" />
           <span>{t('authRedesign.noMandatoryCard')}</span>
         </div>
 
@@ -222,16 +222,16 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      <div className="border-t border-[#0F1F18]/10 pt-4 text-xs text-center space-y-1.5 text-[#64748B]">
+      <div className="border-t border-[#2D4838]/10 pt-4 text-xs text-center space-y-1.5 text-[#5E6B5F]">
         <p>
           {t('auth.alreadyAccount')}{' '}
-          <Link to="/login" className="font-semibold text-[#173F2A] hover:underline">
+          <Link to="/login" className="font-semibold text-[#2D4838] hover:underline">
             {t('nav.login')}
           </Link>
         </p>
         <p>
           {t('auth.needBuyerAccount')}{' '}
-          <Link to="/buyer/register" className="font-semibold text-[#173F2A] hover:underline">
+          <Link to="/buyer/register" className="font-semibold text-[#2D4838] hover:underline">
             {t('landing.ctaBuyerRegister')}
           </Link>
         </p>

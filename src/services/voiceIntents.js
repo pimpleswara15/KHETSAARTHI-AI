@@ -17,6 +17,20 @@ export function speechCodeFor(languageCode) {
   return VOICE_LANGUAGES.find((l) => l.code === languageCode)?.speech || 'en-IN';
 }
 
+// The roles the backend User model actually stores (server/models/User.js).
+export const KNOWN_ROLES = ['farmer', 'buyer', 'admin'];
+
+/**
+ * Normalises a role coming from the API or the offline demo session.
+ * Returns null when the value is missing or not one of the real roles, so a
+ * broken value is never silently treated as a valid role.
+ */
+export function normalizeRole(role) {
+  if (typeof role !== 'string') return null;
+  const normalized = role.trim().toLowerCase();
+  return KNOWN_ROLES.includes(normalized) ? normalized : null;
+}
+
 // Hindi / Marathi crop words that the browser recogniser returns instead of the
 // English catalog names used by the API.
 const CROP_ALIASES = {
@@ -121,7 +135,7 @@ const NAV_RULES = [
   {
     id: 'buyers',
     label: 'Find Buyers',
-    keywords: ['buyer page', 'find buyers', 'find buyer', 'buyers', 'buyer', 'खरीदार', 'खरेदीदार', 'व्यापारी'],
+    keywords: ['buyer page', 'find buyers', 'find buyer', 'buyers', 'buyer', 'marketplace', 'market place', 'खरीदार', 'खरेदीदार', 'व्यापारी'],
     routes: { farmer: '/farmer/buyers', buyer: '/buyer/opportunities' },
   },
   {
@@ -157,7 +171,20 @@ const NAV_RULES = [
   {
     id: 'profile',
     label: 'Profile & Settings',
-    keywords: ['profile', 'settings', 'प्रोफाइल', 'प्रोफ़ाइल', 'सेटिंग', 'सेटिंग्ज'],
+    keywords: [
+      'profile',
+      'settings',
+      'my account',
+      'account',
+      'my details',
+      'details',
+      'प्रोफाइल',
+      'प्रोफ़ाइल',
+      'खाते',
+      'माझी माहिती',
+      'सेटिंग',
+      'सेटिंग्ज',
+    ],
     routes: { farmer: '/farmer/settings', buyer: '/buyer/profile', admin: '/admin/dashboard' },
   },
   {
@@ -209,6 +236,22 @@ function resolveRoute(rule, role) {
   return rule.routes[role] || rule.routes.public || null;
 }
 
+const NAV_RULES_BY_ID = NAV_RULES.reduce((acc, rule) => {
+  acc[rule.id] = rule;
+  return acc;
+}, {});
+
+/**
+ * Single source of truth for "which page does this intent mean for this role".
+ * Shared by the intent parser and the voice context so the dashboard, profile
+ * and crop routes are never duplicated.
+ */
+export function resolveRolePath(intentId, role) {
+  const rule = NAV_RULES_BY_ID[intentId];
+  if (!rule) return null;
+  return resolveRoute(rule, normalizeRole(role));
+}
+
 /**
  * Turns a transcript into one of:
  *   { type: 'navigate', path, label }
@@ -219,6 +262,14 @@ function resolveRoute(rule, role) {
  */
 export function parseVoiceCommand(rawTranscript, { role = null, crops = [] } = {}) {
   const text = normalizeTranscript(rawTranscript);
+
+  // Distinguish the three states that used to collapse into one unhelpful
+  // answer: no session at all, a role we do not recognise, and a real role.
+  const rawRole = typeof role === 'string' ? role.trim() : role;
+  const activeRole = normalizeRole(rawRole);
+  const signedOut = rawRole === null || rawRole === undefined || rawRole === '';
+  const unknownRole = !signedOut && activeRole === null;
+
   if (!text) {
     return { type: 'unknown', message: 'I did not catch that. Please try again.' };
   }
@@ -233,10 +284,14 @@ export function parseVoiceCommand(rawTranscript, { role = null, crops = [] } = {
 
   // --- Crop deletion (always requires explicit confirmation afterwards) ---
   if (wantsDelete && hasAny(text, ['crop', 'lot', 'फसल', 'पीक'])) {
-    if (role !== 'farmer') {
+    if (activeRole !== 'farmer') {
       return {
         type: 'clarify',
-        message: 'Only a farmer account can remove crop lots.',
+        message: signedOut
+          ? 'Please sign in as a farmer to remove crop lots.'
+          : unknownRole
+          ? 'I could not recognise your account role. Please sign in again.'
+          : 'Only a farmer account can remove crop lots.',
       };
     }
     if (crop.crop) {
@@ -258,8 +313,15 @@ export function parseVoiceCommand(rawTranscript, { role = null, crops = [] } = {
 
   // --- Crop price update ---
   if (wantsPriceChange || (hasAny(text, PRICE_WORDS) && crop.crop)) {
-    if (role !== 'farmer') {
-      return { type: 'clarify', message: 'Only a farmer account can change crop prices.' };
+    if (activeRole !== 'farmer') {
+      return {
+        type: 'clarify',
+        message: signedOut
+          ? 'Please sign in as a farmer to change crop prices.'
+          : unknownRole
+          ? 'I could not recognise your account role. Please sign in again.'
+          : 'Only a farmer account can change crop prices.',
+      };
     }
     if (!crop.crop) {
       return {
@@ -284,19 +346,27 @@ export function parseVoiceCommand(rawTranscript, { role = null, crops = [] } = {
 
   // --- Add crop / update profile need form input, so we open the real form ---
   if (wantsAdd && hasAny(text, ['crop', 'lot', 'फसल', 'पीक'])) {
-    if (role !== 'farmer') {
+    if (activeRole !== 'farmer') {
       return {
         type: 'clarify',
-        message: role
-          ? 'Only a farmer account can add crop lots.'
-          : 'Please sign in as a farmer to add crops.',
+        message: signedOut
+          ? 'Please sign in as a farmer to add crops.'
+          : unknownRole
+          ? 'I could not recognise your account role. Please sign in again.'
+          : 'Only a farmer account can add crop lots.',
       };
     }
     return { type: 'action', action: 'add-crop' };
   }
   if (hasAny(text, UPDATE_VERBS) && hasAny(text, ['profile', 'प्रोफाइल', 'प्रोफ़ाइल', 'settings', 'सेटिंग'])) {
-    if (!role) {
+    if (signedOut) {
       return { type: 'clarify', message: 'Please sign in to update your profile.' };
+    }
+    if (unknownRole) {
+      return {
+        type: 'clarify',
+        message: 'I could not recognise your account role. Please sign in again.',
+      };
     }
     return { type: 'action', action: 'update-profile' };
   }
@@ -305,14 +375,33 @@ export function parseVoiceCommand(rawTranscript, { role = null, crops = [] } = {
   for (const rule of NAV_RULES) {
     if (!hasAny(text, rule.keywords)) continue;
 
-    const path = resolveRoute(rule, role);
-    if (!path) {
+    const path = resolveRoute(rule, activeRole);
+    if (path) return { type: 'navigate', path, label: rule.label };
+
+    // No session: send the user to the existing login page instead of claiming
+    // the page does not exist for them.
+    if (signedOut) {
       return {
-        type: 'clarify',
-        message: `The ${rule.label} page is not available for your account role.`,
+        type: 'navigate',
+        path: '/login',
+        label: 'the sign-in page',
+        requiresAuth: true,
+        message: `Please sign in to open ${rule.label}. Opening the sign-in page.`,
       };
     }
-    return { type: 'navigate', path, label: rule.label };
+
+    // A role we do not recognise is a data problem, not a missing page.
+    if (unknownRole) {
+      return {
+        type: 'clarify',
+        message: `I could not recognise your account role, so I cannot open ${rule.label}. Please sign in again.`,
+      };
+    }
+
+    return {
+      type: 'clarify',
+      message: `The ${rule.label} page is not available for your account role.`,
+    };
   }
 
   return {

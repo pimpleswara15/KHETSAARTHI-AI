@@ -125,8 +125,8 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
             aria-label={status === 'listening' ? t('voice.stop') : t('voice.start')}
             className={`flex h-20 w-20 items-center justify-center rounded-full border-2 transition-colors ${
               status === 'listening'
-                ? 'border-[#B91C1C]/50 bg-[#FEF2F2] text-[#B91C1C]'
-                : 'border-[#286B45]/40 bg-[#E7F6EF] text-[#173F2A] hover:bg-[#D1FAE5]'
+                ? 'border-[#A83324]/50 bg-[#F9EAE4] text-[#A83324]'
+                : 'border-[#2D4838]/40 bg-[#E9F1EA] text-[#2D4838] hover:bg-[#D9E7DC]'
             } disabled:opacity-50`}
           >
             {status === 'listening' ? (
@@ -137,7 +137,7 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
               <MicOff className="h-8 w-8" aria-hidden="true" />
             )}
           </button>
-          <p className="text-sm font-semibold text-[#0F1F18]">
+          <p className="text-sm font-semibold text-[#2D4838]">
             {status === 'listening' ? t('copilot.listening') : t('copilot.heroMic')}
           </p>
           <select
@@ -145,7 +145,7 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
             onChange={(e) => setVoiceLang(e.target.value)}
             disabled={status === 'listening'}
             aria-label={t('voice.recognitionLanguage')}
-            className="min-h-[44px] rounded-lg border border-[#173F2A]/20 bg-white px-2.5 py-1.5 text-xs font-medium text-[#173F2A] focus:border-[#286B45] focus:outline-none"
+            className="min-h-[44px] rounded-lg border border-[#2D4838]/20 bg-white px-2.5 py-1.5 text-xs font-medium text-[#2D4838] focus:border-[#2D4838] focus:outline-none"
           >
             <option value="en-IN">English (en-IN)</option>
             <option value="mr-IN">मराठी (mr-IN)</option>
@@ -159,7 +159,7 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
             onChange={(e) => setVoiceLang(e.target.value)}
             disabled={status === 'listening'}
             aria-label={t('voice.recognitionLanguage')}
-            className="min-h-[44px] rounded-lg border border-[#173F2A]/20 bg-white px-2.5 py-2 text-xs font-medium text-[#173F2A] focus:border-[#286B45] focus:outline-none"
+            className="min-h-[44px] rounded-lg border border-[#2D4838]/20 bg-white px-2.5 py-2 text-xs font-medium text-[#2D4838] focus:border-[#2D4838] focus:outline-none"
           >
             <option value="en-IN">English (en-IN)</option>
             <option value="mr-IN">मराठी (mr-IN)</option>
@@ -170,7 +170,7 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
             <button
               type="button"
               onClick={stopListening}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#B91C1C]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#A83324]/40 bg-[#F9EAE4] px-3 py-2 text-xs font-semibold text-[#A83324] hover:bg-[#F7E4DC]"
             >
               <Square className="h-3.5 w-3.5 fill-current animate-pulse" />
               <span>{t('voice.stop')}</span>
@@ -181,20 +181,20 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
               onClick={startListening}
               disabled={!isSupported}
               title={!isSupported ? t('voice.unsupported') : t('voice.start')}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#173F2A]/20 bg-white px-3 py-2 text-xs font-medium text-[#173F2A] hover:bg-[#EDF2EE] disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#2D4838]/20 bg-white px-3 py-2 text-xs font-medium text-[#2D4838] hover:bg-[#EAE3D6] disabled:opacity-50"
             >
               {isSupported ? (
-                <Mic className="h-3.5 w-3.5 text-[#286B45]" />
+                <Mic className="h-3.5 w-3.5 text-[#2D4838]" />
               ) : (
-                <MicOff className="h-3.5 w-3.5 text-[#64748B]" />
+                <MicOff className="h-3.5 w-3.5 text-[#5E6B5F]" />
               )}
               <span>{t('voice.start')}</span>
             </button>
           )}
 
           {status === 'listening' && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#286B45]">
-              <span className="h-2 w-2 rounded-full bg-[#286B45] animate-ping" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2D4838]">
+              <span className="h-2 w-2 rounded-full bg-[#2D4838] animate-ping" />
               {t('voice.listening')}
             </span>
           )}
@@ -202,21 +202,21 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
       )}
 
       {!isSupported && (
-        <p className="text-xs text-[#64748B] flex items-center gap-1.5">
+        <p className="text-xs text-[#5E6B5F] flex items-center gap-1.5">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           <span>{t('voice.unsupported')}</span>
         </p>
       )}
 
       {errorMsg && (
-        <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+        <div className="rounded-lg border border-[#E3A392] bg-[#F9EAE4] px-3 py-2 text-xs text-[#A83324]">
           {errorMsg}
         </div>
       )}
 
       {(variant === 'hero' ? Boolean(transcript) : transcript || !compact) && (
-        <div className="rounded-lg border border-[#173F2A]/15 bg-[#EDF2EE]/70 p-2.5 space-y-2">
-          <p className="text-xs text-[#64748B]">{t('voice.editableHint')}</p>
+        <div className="rounded-lg border border-[#2D4838]/15 bg-[#EAE3D6]/70 p-2.5 space-y-2">
+          <p className="text-xs text-[#5E6B5F]">{t('voice.editableHint')}</p>
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="text"
@@ -245,7 +245,7 @@ export default function VoiceInputButton({ onSendText, compact = false, variant 
               </button>
             )}
           </div>
-          <p className="text-xs text-[#64748B]">{t('voice.supportNote')}</p>
+          <p className="text-xs text-[#5E6B5F]">{t('voice.supportNote')}</p>
         </div>
       )}
     </div>

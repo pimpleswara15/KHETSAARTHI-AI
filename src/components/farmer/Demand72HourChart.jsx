@@ -107,7 +107,7 @@ export default function Demand72HourChart({ crop, demandItem }) {
 
   return (
     <section
-      className="rounded-2xl border border-[#0F1F18]/10 bg-white p-4 sm:p-5"
+      className="rounded-2xl border border-[#2D4838]/10 bg-white p-4 sm:p-5"
       aria-labelledby="demand-72-hour-title"
     >
       {/* Header */}
@@ -115,21 +115,21 @@ export default function Demand72HourChart({ crop, demandItem }) {
         <div className="min-w-0">
           <h2
             id="demand-72-hour-title"
-            className="flex items-center gap-2 text-base font-bold text-[#0F1F18]"
+            className="flex items-center gap-2 text-base font-bold text-[#2D4838]"
           >
             <Clock3
-              className="h-4 w-4 shrink-0 text-[#173F2A]"
+              className="h-4 w-4 shrink-0 text-[#2D4838]"
               aria-hidden="true"
             />
             {t('chart72.title')}
           </h2>
 
-          <p className="mt-1 text-[12px] leading-relaxed text-[#64748B]">
+          <p className="mt-1 text-[12px] leading-relaxed text-[#5E6B5F]">
             {t('chart72.subtitle')}
           </p>
         </div>
 
-        <span className="rounded-full border border-[#0F1F18]/10 bg-[#F6F8F5] px-2.5 py-1 text-[12px] font-medium text-[#475569]">
+        <span className="rounded-full border border-[#2D4838]/10 bg-[#F3EDE2] px-2.5 py-1 text-[12px] font-medium text-[#566356]">
           {t('chart72.source')}
         </span>
       </div>
@@ -148,7 +148,7 @@ export default function Demand72HourChart({ crop, demandItem }) {
             {/* Bars */}
             <div className="flex h-28 items-end justify-center gap-1">
               <div
-                className="w-1/2 max-w-[26px] rounded-t bg-[#34D399]"
+                className="w-1/2 max-w-[26px] rounded-t bg-[#8FBF9E]"
                 style={{
                   height: `${Math.max(
                     2,
@@ -161,7 +161,7 @@ export default function Demand72HourChart({ crop, demandItem }) {
               />
 
               <div
-                className="w-1/2 max-w-[26px] rounded-t bg-[#F59E0B]"
+                className="w-1/2 max-w-[26px] rounded-t bg-[#E27D60]"
                 style={{
                   height: `${Math.max(
                     2,
@@ -175,13 +175,13 @@ export default function Demand72HourChart({ crop, demandItem }) {
             </div>
 
             {/* Time label */}
-            <p className="text-center text-[12px] font-semibold leading-tight text-[#0F1F18]">
+            <p className="text-center text-[12px] font-semibold leading-tight text-[#2D4838]">
               {t(labels[index])}
             </p>
 
             {/* Estimated risk */}
             <p
-              className="text-center text-[12px] leading-tight text-[#64748B]"
+              className="text-center text-[12px] leading-tight text-[#5E6B5F]"
               aria-label={`${t('chart72.risk')}: ${point.riskPercent}%`}
             >
               {point.riskPercent}%
@@ -191,10 +191,10 @@ export default function Demand72HourChart({ crop, demandItem }) {
       </div>
 
       {/* Legend */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#475569]">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#566356]">
         <span className="inline-flex items-center gap-1.5">
           <span
-            className="h-2.5 w-2.5 rounded-sm bg-[#34D399]"
+            className="h-2.5 w-2.5 rounded-sm bg-[#8FBF9E]"
             aria-hidden="true"
           />
           {t('chart72.stock')}
@@ -202,7 +202,7 @@ export default function Demand72HourChart({ crop, demandItem }) {
 
         <span className="inline-flex items-center gap-1.5">
           <span
-            className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]"
+            className="h-2.5 w-2.5 rounded-sm bg-[#E27D60]"
             aria-hidden="true"
           />
           {t('chart72.demand')}
@@ -210,7 +210,7 @@ export default function Demand72HourChart({ crop, demandItem }) {
 
         <span className="inline-flex items-center gap-1.5">
           <TrendingDown
-            className="h-3.5 w-3.5 text-[#B45309]"
+            className="h-3.5 w-3.5 text-[#A9522F]"
             aria-hidden="true"
           />
           {t('chart72.risk')}
@@ -218,7 +218,7 @@ export default function Demand72HourChart({ crop, demandItem }) {
       </div>
 
       {/* Summary */}
-      <div className="mt-4 flex items-start gap-2 rounded-lg bg-[#FBF4E2] px-3 py-3 text-[12px] leading-relaxed text-[#713F12]">
+      <div className="mt-4 flex items-start gap-2 rounded-lg bg-[#FBF8F1] px-3 py-3 text-[12px] leading-relaxed text-[#7A4230]">
         <Droplets
           className="mt-0.5 h-4 w-4 shrink-0"
           aria-hidden="true"
@@ -227,7 +227,7 @@ export default function Demand72HourChart({ crop, demandItem }) {
       </div>
 
       {/* Honest data disclosure */}
-      <p className="mt-3 text-[12px] leading-relaxed text-[#64748B]">
+      <p className="mt-3 text-[12px] leading-relaxed text-[#5E6B5F]">
         This is an estimated 72-hour projection based on available
         demand benchmarks and crop spoilage assumptions. It is not
         a live market forecast or a guarantee of sales.

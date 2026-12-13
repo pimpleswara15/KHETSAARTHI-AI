@@ -46,29 +46,29 @@ export default function BachatAIStudioPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="ai-dark-panel p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-5">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="ai-dark-panel p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3 sm:gap-3 sm:pb-4 sm:mb-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#34d399]">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#8fbf9e]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>KhetSaarthi AI · {t('brand.poweredBy')}</span>
             </div>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+            <h1 className="mt-1.5 text-xl sm:mt-2 sm:text-3xl font-semibold tracking-tight text-white">
               {t('bachatAI.title')}
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-white/70 max-w-2xl">{t('bachatAI.subtitle')}</p>
+            <p className="mt-1 text-xs sm:text-sm text-white/70 max-w-2xl line-clamp-2 sm:line-clamp-none">{t('bachatAI.subtitle')}</p>
           </div>
-          <span className="rounded-full border border-[#34d399]/40 bg-[#173f2a] px-3 py-1 text-xs font-medium text-[#34d399]">
+          <span className="rounded-full border border-[#8fbf9e]/40 bg-[#2d4838] px-3 py-1 text-xs font-medium text-[#8fbf9e]">
             {t('bachatAI.connectedModules')}
           </span>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-12 items-start">
+        <div className="grid gap-3 sm:gap-5 lg:grid-cols-12 items-start">
           <nav
             role="tablist"
             aria-label={t('bachatAI.title')}
-            className="lg:col-span-4 space-y-1.5"
+            className="lg:col-span-4 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:block lg:space-y-1.5"
           >
             {TABS.map((tab) => {
               const Icon = tab.icon;
@@ -80,13 +80,13 @@ export default function BachatAIStudioPage() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleSelectTab(tab.id)}
-                  className={`w-full min-h-[48px] flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium transition-colors border ${
+                  className={`w-full min-h-[44px] flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[11px] sm:min-h-[48px] sm:gap-3 sm:px-3.5 sm:py-2.5 sm:text-sm font-medium transition-colors border ${
                     isActive
-                      ? 'bg-[#286b45] border-[#34d399]/50 text-white'
+                      ? 'bg-[#2d4838] border-[#8fbf9e]/50 text-white'
                       : 'bg-white/5 border-white/10 text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0 text-[#34d399]" aria-hidden="true" />
+                  <Icon className="h-4 w-4 shrink-0 text-[#8fbf9e]" aria-hidden="true" />
                   <span>{t(tab.labelKey)}</span>
                 </button>
               );
@@ -97,14 +97,14 @@ export default function BachatAIStudioPage() {
             <BachatAIVisualizer aiState={aiState} activeToolLabel={t(activeTabObj.labelKey)} />
           </div>
 
-          <div className="lg:col-span-4 rounded-2xl border border-white/10 bg-[#173f2a]/75 p-4 space-y-3 text-xs">
-            <p className="eyebrow !text-[#34d399]">{t('bachatAI.studioContext')}</p>
+          <div className="lg:col-span-4 rounded-2xl border border-white/10 bg-[#2d4838]/75 p-3 space-y-2 text-xs sm:p-4 sm:space-y-3">
+            <p className="eyebrow !text-[#8fbf9e]">{t('bachatAI.studioContext')}</p>
             <p className="text-white/85 leading-relaxed">{t('bachatAI.studioContextBody')}</p>
             <Link
               to="/farmer/harvest"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#34d399]/40 bg-white/5 px-3 py-2 font-semibold text-white hover:bg-white/10"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#8fbf9e]/40 bg-white/5 px-3 py-2 font-semibold text-white hover:bg-white/10"
             >
-              <Sprout className="h-4 w-4 text-[#34d399]" aria-hidden="true" />
+              <Sprout className="h-4 w-4 text-[#8fbf9e]" aria-hidden="true" />
               {t('nav.myFarm')}
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>

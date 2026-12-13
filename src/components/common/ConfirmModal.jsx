@@ -19,12 +19,12 @@ export default function ConfirmModal({
         <div className="flex items-start gap-3">
           <div
             className={`flex h-9 w-9 items-center justify-center rounded-full shrink-0 ${
-              danger ? 'bg-[#FEF2F2] text-[#B91C1C]' : 'bg-[#F1F7F3] text-[#286B45]'
+              danger ? 'bg-[#F9EAE4] text-[#A83324]' : 'bg-[#E9F1EA] text-[#2D4838]'
             }`}
           >
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
           </div>
-          <p className="text-sm text-[#173F2A]/80 leading-relaxed">{message}</p>
+          <p className="text-sm text-[#2D4838]/80 leading-relaxed">{message}</p>
         </div>
 
         <div className="flex justify-end gap-2.5 pt-2">

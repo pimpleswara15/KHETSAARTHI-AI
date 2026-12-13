@@ -103,10 +103,10 @@ export default function BuyerOpportunitiesPage() {
         subtitle={t('buyerPortal.opportunitiesSubtitle')}
       />
 
-      <p className="text-xs text-[#64748B]">{t('buyerPortal.verificationNote')}</p>
+      <p className="text-xs text-[#5E6B5F]">{t('buyerPortal.verificationNote')}</p>
 
       {sentNotice && (
-        <div className="rounded-xl border border-[#34D399] bg-[#F1F7F3] px-4 py-3 text-xs font-medium text-[#173F2A]">
+        <div className="rounded-xl border border-[#8FBF9E] bg-[#E9F1EA] px-4 py-3 text-xs font-medium text-[#2D4838]">
           {sentNotice}
         </div>
       )}
@@ -170,13 +170,13 @@ export default function BuyerOpportunitiesPage() {
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-semibold text-[#173F2A]">{lot.cropName}</h3>
-                    <p className="text-xs text-[#64748B]">{lot.category}</p>
+                    <h3 className="text-base font-semibold text-[#2D4838]">{lot.cropName}</h3>
+                    <p className="text-xs text-[#5E6B5F]">{lot.category}</p>
                   </div>
                   <StatusBadge status={lot.farmerVerification} />
                 </div>
 
-                <div className="space-y-1 text-xs text-[#173F2A]/80 pt-1">
+                <div className="space-y-1 text-xs text-[#2D4838]/80 pt-1">
                   <p>
                     <span className="font-semibold">{t('ui.farmerLabel')}:</span> {lot.farmerName}
                   </p>

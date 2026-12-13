@@ -29,7 +29,7 @@ export default function BuyerDashboardPage() {
         }
       />
 
-      <p className="text-xs text-[#64748B]">
+      <p className="text-xs text-[#5E6B5F]">
         Buyer portal shows demo crop lots and enquiry states. No shopping cart, online checkout, or payments are included.
       </p>
 
@@ -57,10 +57,10 @@ export default function BuyerDashboardPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7 surface-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#173F2A]">
+            <h2 className="text-sm font-semibold text-[#2D4838]">
               {t('buyerPortal.opportunitiesTitle')}
             </h2>
-            <Link to="/buyer/opportunities" className="text-xs font-medium text-[#286B45] hover:underline">
+            <Link to="/buyer/opportunities" className="text-xs font-medium text-[#2D4838] hover:underline">
               View All
             </Link>
           </div>
@@ -68,13 +68,13 @@ export default function BuyerDashboardPage() {
             {activeOpportunities.slice(0, 3).map((crop) => (
               <div
                 key={crop.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#173F2A]/10 bg-[#EDF2EE]/50 p-3.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2D4838]/10 bg-[#EAE3D6]/50 p-3.5 text-xs"
               >
                 <div>
-                  <p className="font-semibold text-[#173F2A]">
+                  <p className="font-semibold text-[#2D4838]">
                     {crop.cropName} • {formatQuantity(crop.availableQtyKg)}
                   </p>
-                  <p className="text-[#173F2A]/70">
+                  <p className="text-[#2D4838]/70">
                     {crop.farmerName} • {crop.location} • Harvest {formatDate(crop.harvestDate)}
                   </p>
                 </div>
@@ -86,8 +86,8 @@ export default function BuyerDashboardPage() {
 
         <div className="lg:col-span-5 surface-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#173F2A]">{t('ui.recentEnquiries')}</h2>
-            <Link to="/buyer/enquiries" className="text-xs font-medium text-[#286B45] hover:underline">
+            <h2 className="text-sm font-semibold text-[#2D4838]">{t('ui.recentEnquiries')}</h2>
+            <Link to="/buyer/enquiries" className="text-xs font-medium text-[#2D4838] hover:underline">
               View All
             </Link>
           </div>
@@ -95,13 +95,13 @@ export default function BuyerDashboardPage() {
             {myEnquiries.slice(0, 3).map((enq) => (
               <div
                 key={enq.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[#173F2A]/10 bg-[#EDF2EE]/50 p-3.5 text-xs"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#2D4838]/10 bg-[#EAE3D6]/50 p-3.5 text-xs"
               >
                 <div>
-                  <p className="font-semibold text-[#173F2A]">
+                  <p className="font-semibold text-[#2D4838]">
                     {enq.cropName} ({formatQuantity(enq.requestedQtyKg)})
                   </p>
-                  <p className="text-[#173F2A]/70">Farmer: {enq.farmerName}</p>
+                  <p className="text-[#2D4838]/70">Farmer: {enq.farmerName}</p>
                 </div>
                 <StatusBadge status={enq.status} />
               </div>

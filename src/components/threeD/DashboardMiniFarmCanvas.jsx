@@ -34,7 +34,7 @@ function MiniFarmPlot({ crops }) {
               <mesh key={cIdx} position={[x, 0.22, 0]} castShadow>
                 <coneGeometry args={[0.12, 0.32, 6]} />
                 <meshStandardMaterial
-                  color={isSurplus ? '#F59E0B' : '#34D399'}
+                  color={isSurplus ? '#E27D60' : '#8FBF9E'}
                   roughness={0.7}
                 />
               </mesh>
@@ -47,11 +47,11 @@ function MiniFarmPlot({ crops }) {
       <group position={[1.45, 0, -0.5]}>
         <mesh position={[0, 0.32, 0]} castShadow>
           <boxGeometry args={[0.95, 0.64, 0.8]} />
-          <meshStandardMaterial color="#EDF2EE" roughness={0.75} />
+          <meshStandardMaterial color="#EAE3D6" roughness={0.75} />
         </mesh>
         <mesh position={[0, 0.8, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
           <coneGeometry args={[0.78, 0.42, 4]} />
-          <meshStandardMaterial color="#173F2A" roughness={0.6} />
+          <meshStandardMaterial color="#2D4838" roughness={0.6} />
         </mesh>
       </group>
     </group>
@@ -65,7 +65,7 @@ export default function DashboardMiniFarmCanvas({ crops = [] }) {
       camera={{ position: [3.8, 2.5, 4.1], fov: 40 }}
       style={{ width: '100%', height: '100%' }}
     >
-      <color attach="background" args={['#0B291E']} />
+      <color attach="background" args={['#1E3227']} />
       <ambientLight intensity={0.65} />
       <directionalLight position={[4, 6, 3]} intensity={1.1} color="#FFE4B5" />
 

@@ -20,7 +20,7 @@ export default function BuyerEnquiriesPage() {
     {
       key: 'cropName',
       label: t('common.crop'),
-      render: (r) => <span className="font-semibold text-[#173F2A]">{r.cropName}</span>,
+      render: (r) => <span className="font-semibold text-[#2D4838]">{r.cropName}</span>,
     },
     {
       key: 'requestedQtyKg',
@@ -37,8 +37,8 @@ export default function BuyerEnquiriesPage() {
       label: t('buyerPortal.farmerInformation'),
       render: (r) => (
         <div>
-          <p className="font-medium text-[#173F2A]">{r.farmerName}</p>
-          <p className="text-xs text-[#173F2A]/60">{r.farmerLocation}</p>
+          <p className="font-medium text-[#2D4838]">{r.farmerName}</p>
+          <p className="text-xs text-[#2D4838]/60">{r.farmerLocation}</p>
         </div>
       ),
     },

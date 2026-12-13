@@ -4,7 +4,7 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import { loadEnvironment } from './config/loadEnv.js';
-import { connectDatabase } from './config/db.js';
+import { connectDatabase, getDatabaseState } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import cropRoutes from './routes/cropRoutes.js';
 import verificationRoutes from './routes/verificationRoutes.js';
@@ -54,14 +54,16 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-  // Health & DB connectivity status endpoint
+  // Health & DB connectivity status endpoint. Reports the live connection state
+  // so "server is up" is never confused with "database is reachable".
   app.get('/api/health', (_, res) => {
-    const dbReady = mongoose.connection.readyState === 1;
+    const database = getDatabaseState();
     res.status(200).json({
       success: true,
-      message: 'KhetSaarthi AI Phase 2 API running',
+      message: 'KhetSaarthi AI API running',
       data: {
-        databaseConnected: dbReady,
+        databaseConnected: database.connected,
+        databaseStatus: database.status,
         environment: process.env.NODE_ENV || 'development',
       },
     });
@@ -118,25 +120,57 @@ if (isDirectRun) {
   process.on('SIGINT', () => shutdown('SIGINT'));
   process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-  connectDatabase()
-    .then(() => {
-      const app = createApp();
-      httpServer = app.listen(port, () => {
-        console.log(`[Server] KhetSaarthi AI API listening on http://localhost:${port}`);
-      });
-      httpServer.on('error', (err) => {
-        if (err.code === 'EADDRINUSE') {
-          console.error(
-            `[Startup Error] Port ${port} is already in use. Stop the existing server process before starting another instance.`
-          );
-        } else {
-          console.error('[Server Error]', err);
-        }
-        process.exit(1);
-      });
-    })
-    .catch((err) => {
-      console.error('[Startup Error] Failed to connect to MongoDB Atlas:', err.message);
+  function startHttpServer() {
+    const app = createApp();
+    httpServer = app.listen(port, () => {
+      console.log(`[Server] KhetSaarthi AI API listening on http://localhost:${port}`);
+    });
+    httpServer.on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(
+          `[Startup Error] Port ${port} is already in use. Stop the existing server process before starting another instance.`
+        );
+      } else {
+        console.error('[Server Error]', err);
+      }
       process.exit(1);
     });
+  }
+
+  // If Atlas is temporarily unreachable (network change, IP not allowlisted yet,
+  // paused cluster) the API still starts so /api/health is honest and login
+  // returns a clear 503 instead of the browser receiving a raw driver error.
+  // A background loop keeps trying, so no manual restart is needed once access
+  // is restored. Missing configuration such as JWT_SECRET still fails fast above.
+  let reconnectTimer = null;
+  function scheduleDatabaseReconnect() {
+    if (reconnectTimer) return;
+    reconnectTimer = setTimeout(async () => {
+      reconnectTimer = null;
+      if (mongoose.connection.readyState === 1) return;
+      try {
+        await connectDatabase();
+        console.log('[MongoDB] Background reconnection succeeded. Authentication is available again.');
+      } catch (err) {
+        console.error('[MongoDB] Background reconnection failed:', err.message);
+        scheduleDatabaseReconnect();
+      }
+    }, 30000);
+    reconnectTimer.unref?.();
+  }
+
+  (async () => {
+    try {
+      await connectDatabase();
+    } catch (err) {
+      console.error('[Startup Error] Failed to connect to MongoDB Atlas:', err.message);
+      console.error('[Startup Hint] Technical detail:', err.stack || err);
+      console.error(
+        '[Startup Hint] If the error mentions an SSL alert (for example alert number 80) or server selection, this machine is probably not allowed in the Atlas cluster. Add the current public IP under MongoDB Atlas > Network Access, then wait for the automatic retry or restart. If it mentions querySrv/getaddrinfo, DNS resolution is failing.'
+      );
+      scheduleDatabaseReconnect();
+    }
+
+    startHttpServer();
+  })();
 }

@@ -77,7 +77,7 @@ export default function MarketPriceIntelligence() {
             type="text"
             readOnly
             value={activeMarket.location}
-            className="input-base bg-[#EDF2EE]/70"
+            className="input-base bg-[#EAE3D6]/70"
           />
         </FormField>
 
@@ -100,49 +100,49 @@ export default function MarketPriceIntelligence() {
       {/* Indicative Price Summary */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="surface-card p-5">
-          <p className="text-xs font-medium text-[#173F2A]/60 uppercase">
+          <p className="text-xs font-medium text-[#2D4838]/60 uppercase">
             {t('bachatAI.prices.indicativePrice')}
           </p>
-          <p className="mt-2 text-2xl font-bold text-[#173F2A]">
+          <p className="mt-2 text-2xl font-bold text-[#2D4838]">
             {formatCurrency(activeMarket.indicativePricePerKg)} {t('common.perKg')}
           </p>
-          <p className="mt-1.5 text-xs text-[#173F2A]/65">
+          <p className="mt-1.5 text-xs text-[#2D4838]/65">
             {t('bachatAI.prices.source')}: {activeMarket.source}
           </p>
         </div>
 
         <div className="surface-card p-5">
-          <p className="text-xs font-medium text-[#173F2A]/60 uppercase">
+          <p className="text-xs font-medium text-[#2D4838]/60 uppercase">
             {t('bachatAI.prices.suggestedRange')}
           </p>
-          <p className="mt-2 text-2xl font-bold text-[#286B45]">
+          <p className="mt-2 text-2xl font-bold text-[#2D4838]">
             {formatCurrency(activeMarket.suggestedRange[0])} – {formatCurrency(activeMarket.suggestedRange[1])}
           </p>
-          <p className="mt-1.5 text-xs text-[#173F2A]/65">
+          <p className="mt-1.5 text-xs text-[#2D4838]/65">
             {t('bachatAI.prices.lastUpdated')}: {formatDateTime(activeMarket.lastUpdated)}
           </p>
         </div>
 
         <div className="surface-card p-5">
-          <p className="text-xs font-medium text-[#173F2A]/60 uppercase">
+          <p className="text-xs font-medium text-[#2D4838]/60 uppercase">
             {t('bachatAI.prices.trend')}
           </p>
           <div className="mt-2 flex items-center gap-2">
             <TrendIcon
               className={`h-5 w-5 ${
                 activeMarket.trend === 'up'
-                  ? 'text-[#286B45]'
+                  ? 'text-[#2D4838]'
                   : activeMarket.trend === 'down'
-                  ? 'text-[#B91C1C]'
-                  : 'text-[#173F2A]/70'
+                  ? 'text-[#A83324]'
+                  : 'text-[#2D4838]/70'
               }`}
             />
-            <span className="text-2xl font-bold text-[#173F2A]">
+            <span className="text-2xl font-bold text-[#2D4838]">
               {activeMarket.trendPercent > 0 ? '+' : ''}
               {activeMarket.trendPercent}%
             </span>
           </div>
-          <p className="mt-1.5 text-xs text-[#173F2A]/65">
+          <p className="mt-1.5 text-xs text-[#2D4838]/65">
             Demo benchmark trend (not live mandi feed)
           </p>
         </div>
@@ -158,16 +158,16 @@ export default function MarketPriceIntelligence() {
           >
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={activeMarket.weeklyHistory}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#173F2A18" />
-                <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#173F2A' }} />
-                <YAxis tick={{ fontSize: 12, fill: '#173F2A' }} domain={['dataMin - 3', 'dataMax + 3']} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#2D483818" />
+                <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#2D4838' }} />
+                <YAxis tick={{ fontSize: 12, fill: '#2D4838' }} domain={['dataMin - 3', 'dataMax + 3']} />
                 <Tooltip />
                 <Line
                   type="monotone"
                   dataKey="price"
-                  stroke="#286B45"
+                  stroke="#2D4838"
                   strokeWidth={2.5}
-                  dot={{ r: 4, fill: '#173F2A' }}
+                  dot={{ r: 4, fill: '#2D4838' }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -176,20 +176,20 @@ export default function MarketPriceIntelligence() {
 
         <div className="lg:col-span-5 space-y-4">
           <div className="surface-card p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-[#173F2A]">
+            <h3 className="text-sm font-semibold text-[#2D4838]">
               {t('bachatAI.prices.buyerOffers')}
             </h3>
             <div className="space-y-2.5">
               {activeMarket.buyerOffers.map((offer, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between rounded-lg border border-[#173F2A]/10 bg-[#EDF2EE]/60 px-3.5 py-2.5 text-xs"
+                  className="flex items-center justify-between rounded-lg border border-[#2D4838]/10 bg-[#EAE3D6]/60 px-3.5 py-2.5 text-xs"
                 >
                   <div>
-                    <p className="font-semibold text-[#173F2A]">{offer.buyerName}</p>
-                    <p className="text-[#173F2A]/65">Need: {formatQuantity(offer.requiredQtyKg)}</p>
+                    <p className="font-semibold text-[#2D4838]">{offer.buyerName}</p>
+                    <p className="text-[#2D4838]/65">Need: {formatQuantity(offer.requiredQtyKg)}</p>
                   </div>
-                  <span className="text-sm font-bold text-[#286B45]">
+                  <span className="text-sm font-bold text-[#2D4838]">
                     {formatCurrency(offer.offeredPrice)} {t('common.perKg')}
                   </span>
                 </div>
@@ -199,14 +199,14 @@ export default function MarketPriceIntelligence() {
 
           {cropMarkets.length > 1 && (
             <div className="surface-card p-5 space-y-2.5">
-              <h3 className="text-sm font-semibold text-[#173F2A]">Market Comparison ({selectedCrop})</h3>
+              <h3 className="text-sm font-semibold text-[#2D4838]">Market Comparison ({selectedCrop})</h3>
               {cropMarkets.map((m) => (
                 <div
                   key={m.id}
-                  className="flex items-center justify-between text-xs border-b border-[#173F2A]/10 pb-2 last:border-0 last:pb-0"
+                  className="flex items-center justify-between text-xs border-b border-[#2D4838]/10 pb-2 last:border-0 last:pb-0"
                 >
-                  <span className="text-[#173F2A]/80">{m.market}</span>
-                  <span className="font-semibold text-[#173F2A]">
+                  <span className="text-[#2D4838]/80">{m.market}</span>
+                  <span className="font-semibold text-[#2D4838]">
                     {formatCurrency(m.indicativePricePerKg)} {t('common.perKg')}
                   </span>
                 </div>
@@ -216,7 +216,7 @@ export default function MarketPriceIntelligence() {
         </div>
       </div>
 
-      <p className="text-xs text-[#173F2A]/60">{t('common.estimateDisclaimer')}</p>
+      <p className="text-xs text-[#2D4838]/60">{t('common.estimateDisclaimer')}</p>
     </div>
   );
 }

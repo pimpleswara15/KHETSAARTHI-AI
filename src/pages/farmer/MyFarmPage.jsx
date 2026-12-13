@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BadgeCheck, Edit2, Eye, Plus, ShieldCheck, Trash2, User } from 'lucide-react';
 import { CROP_CATEGORIES, CROP_STATUSES } from '../../data/demoCrops';
 import { useAppData } from '../../context/AppDataContext';
@@ -58,6 +59,18 @@ export default function MyFarmPage() {
 
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+
+  // The global voice assistant opens this page with ?add=1 to request the
+  // existing add-crop form, then the parameter is cleared so a refresh or a
+  // back-navigation does not reopen it unexpectedly.
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get('add') !== '1') return;
+    setQuickAddOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('add');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [editingCropId, setEditingCropId] = useState(null);
   const [viewingCrop, setViewingCrop] = useState(null);
   const [passportCrop, setPassportCrop] = useState(null);
@@ -205,8 +218,8 @@ export default function MyFarmPage() {
       label: t('myFarm.cropName'),
       render: (r) => (
         <div>
-          <p className="font-semibold text-[#0F1F18]">{r.cropName}</p>
-          <p className="text-xs text-[#64748B]">{r.category}</p>
+          <p className="font-semibold text-[#2D4838]">{r.cropName}</p>
+          <p className="text-xs text-[#5E6B5F]">{r.category}</p>
         </div>
       ),
     },
@@ -240,7 +253,7 @@ export default function MyFarmPage() {
             }
           }}
           aria-label={t('myFarm.updateAvailability').replace('{crop}', r.cropName)}
-          className="min-h-[44px] rounded-lg border border-[#0F1F18]/15 bg-white px-2 py-1 text-xs font-medium text-[#0F1F18] focus:border-[#173F2A] focus:outline-none"
+          className="min-h-[44px] rounded-lg border border-[#2D4838]/15 bg-white px-2 py-1 text-xs font-medium text-[#2D4838] focus:border-[#2D4838] focus:outline-none"
         >
           {CROP_STATUSES.map((s) => (
             <option key={s} value={s}>
@@ -259,7 +272,7 @@ export default function MyFarmPage() {
           <button
             type="button"
             onClick={() => setViewingCrop(r)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#0F1F18]/70 hover:bg-[#F6F8F5] hover:text-[#0F1F18]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#2D4838]/70 hover:bg-[#F3EDE2] hover:text-[#2D4838]"
             aria-label={t('myFarm.viewCrop').replace('{crop}', r.cropName)}
           >
             <Eye className="h-4 w-4" />
@@ -267,7 +280,7 @@ export default function MyFarmPage() {
           <button
             type="button"
             onClick={() => setPassportCrop(r)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#173F2A] hover:bg-[#D1FAE5]/50"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#2D4838] hover:bg-[#D9E7DC]/50"
             aria-label={`${t('farmerDashboard.openPassport')} — ${r.cropName}`}
             title={t('farmerDashboard.openPassport')}
           >
@@ -276,7 +289,7 @@ export default function MyFarmPage() {
           <button
             type="button"
             onClick={() => openEditModal(r)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#173F2A] hover:bg-[#D1FAE5]/50"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#2D4838] hover:bg-[#D9E7DC]/50"
             aria-label={t('myFarm.editCrop').replace('{crop}', r.cropName)}
           >
             <Edit2 className="h-4 w-4" />
@@ -284,7 +297,7 @@ export default function MyFarmPage() {
           <button
             type="button"
             onClick={() => setCropToDelete(r)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#B91C1C] hover:bg-[#FEF2F2]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#A83324] hover:bg-[#F9EAE4]"
             aria-label={t('myFarm.deleteCrop').replace('{crop}', r.cropName)}
           >
             <Trash2 className="h-4 w-4" />
@@ -317,7 +330,7 @@ export default function MyFarmPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7 surface-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#0F1F18]">{t('myFarm.profileSection')}</h2>
+            <h2 className="text-base font-semibold text-[#2D4838]">{t('myFarm.profileSection')}</h2>
             <button
               type="button"
               onClick={() => {
@@ -332,17 +345,17 @@ export default function MyFarmPage() {
           </div>
 
           {profileSuccess && (
-            <p className="text-xs font-medium text-[#173F2A]">
+            <p className="text-xs font-medium text-[#2D4838]">
               Farmer profile saved{isAuthenticated ? ' to MongoDB' : ' in local demo state'}.
             </p>
           )}
           {profileError && (
-            <p className="text-xs font-medium text-[#B91C1C]">{profileError}</p>
+            <p className="text-xs font-medium text-[#A83324]">{profileError}</p>
           )}
 
           {!editingProfile ? (
             <div className="flex flex-col sm:flex-row gap-4 items-start">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#D1FAE5]/60 text-[#173F2A] shrink-0 border border-[#34D399]/40">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#D9E7DC]/60 text-[#2D4838] shrink-0 border border-[#8FBF9E]/40">
                 <User className="h-7 w-7" />
               </div>
               <div className="grid gap-2 sm:grid-cols-2 flex-1 text-xs sm:text-sm">
@@ -419,27 +432,27 @@ export default function MyFarmPage() {
         <div className="lg:col-span-5 surface-card p-5 space-y-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#173F2A]" />
-              <h2 className="text-base font-semibold text-[#0F1F18]">
+              <ShieldCheck className="h-4 w-4 text-[#2D4838]" />
+              <h2 className="text-base font-semibold text-[#2D4838]">
                 Verify Farmer Profile (Optional)
               </h2>
             </div>
             <StatusBadge status={farmerProfile.verificationStatus} />
           </div>
 
-          <p className="text-xs text-[#64748B] leading-relaxed">
+          <p className="text-xs text-[#5E6B5F] leading-relaxed">
             {t('myFarm.verificationNotice')}
           </p>
 
           {verificationDetails?.submittedAt && (
-            <p className="text-xs text-[#0F1F18]/75">
+            <p className="text-xs text-[#2D4838]/75">
               Last submitted: {formatDate(verificationDetails.submittedAt)}
               {verificationDetails.hasSubmittedDocument ? ` ${t('myFarm.privateFileStored')}` : ''}
             </p>
           )}
 
-          <div className="rounded-lg border border-[#0F1F18]/10 bg-[#F6F8F5] p-3 text-xs space-y-2">
-            <label htmlFor="ver-doc-file" className="block font-medium text-[#0F1F18]">
+          <div className="rounded-lg border border-[#2D4838]/10 bg-[#F3EDE2] p-3 text-xs space-y-2">
+            <label htmlFor="ver-doc-file" className="block font-medium text-[#2D4838]">
               {t('myFarm.documentLabel')}
             </label>
             <input
@@ -447,17 +460,17 @@ export default function MyFarmPage() {
               type="file"
               accept=".pdf,.jpg,.jpeg,.png,.webp"
               onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              className="block w-full text-xs text-[#64748B] file:mr-3 file:rounded-md file:border file:border-[#0F1F18]/20 file:bg-white file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#0F1F18]"
+              className="block w-full text-xs text-[#5E6B5F] file:mr-3 file:rounded-md file:border file:border-[#2D4838]/20 file:bg-white file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#2D4838]"
             />
             {selectedFile && (
-              <p className="text-xs text-[#173F2A]">
+              <p className="text-xs text-[#2D4838]">
                 {t('myFarm.selectedFile').replace('{name}', selectedFile.name)}
               </p>
             )}
           </div>
 
-          {verErr && <p className="text-xs text-[#B91C1C]">{verErr}</p>}
-          {verMsg && <p className="text-xs text-[#173F2A] font-medium">{verMsg}</p>}
+          {verErr && <p className="text-xs text-[#A83324]">{verErr}</p>}
+          {verMsg && <p className="text-xs text-[#2D4838] font-medium">{verMsg}</p>}
 
           <button
             type="button"
@@ -472,8 +485,8 @@ export default function MyFarmPage() {
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[#0F1F18]">{t('myFarm.cropsSection')}</h2>
-          <span className="text-xs text-[#64748B]">
+          <h2 className="text-base font-semibold text-[#2D4838]">{t('myFarm.cropsSection')}</h2>
+          <span className="text-xs text-[#5E6B5F]">
             {isAuthenticated ? t('myFarm.syncedLive') : t('myFarm.localDemo')}
           </span>
         </div>
@@ -482,8 +495,8 @@ export default function MyFarmPage() {
           <LoadingState message={t('myFarm.loadingCrops')} />
         ) : farmerCrops.length === 0 ? (
           <div className="surface-card p-6 text-center">
-            <p className="text-sm font-semibold text-[#0F1F18]">{t('decide.noCropsTitle')}</p>
-            <p className="mx-auto mt-1 max-w-sm text-xs text-[#64748B]">{t('decide.noCropsBody')}</p>
+            <p className="text-sm font-semibold text-[#2D4838]">{t('decide.noCropsTitle')}</p>
+            <p className="mx-auto mt-1 max-w-sm text-xs text-[#5E6B5F]">{t('decide.noCropsBody')}</p>
             <button type="button" onClick={openAddModal} className="btn-primary mt-4">
               <Plus className="h-4 w-4" aria-hidden="true" />
               {t('decide.addFirstCrop')}
@@ -496,44 +509,44 @@ export default function MyFarmPage() {
               {farmerCrops.map((crop) => (
                 <article
                   key={crop.id}
-                  className="rounded-xl border border-[#0F1F18]/10 bg-white p-4 space-y-3"
+                  className="rounded-xl border border-[#2D4838]/10 bg-white p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-semibold text-[#0F1F18]">{crop.cropName}</p>
-                      <p className="text-xs text-[#64748B]">{crop.category}</p>
+                      <p className="font-semibold text-[#2D4838]">{crop.cropName}</p>
+                      <p className="text-xs text-[#5E6B5F]">{crop.category}</p>
                     </div>
                     <StatusBadge status={crop.status} />
                   </div>
                   <dl className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <dt className="text-[#64748B]">{t('myFarm.availableQty')}</dt>
-                      <dd className="font-semibold text-[#0F1F18]">
+                      <dt className="text-[#5E6B5F]">{t('myFarm.availableQty')}</dt>
+                      <dd className="font-semibold text-[#2D4838]">
                         {formatQuantity(crop.availableQtyKg)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#64748B]">{t('myFarm.sellingPrice')}</dt>
-                      <dd className="font-semibold text-[#0F1F18]">
+                      <dt className="text-[#5E6B5F]">{t('myFarm.sellingPrice')}</dt>
+                      <dd className="font-semibold text-[#2D4838]">
                         {formatCurrency(crop.sellingPricePerKg)} / kg
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#64748B]">{t('myFarm.harvestDate')}</dt>
-                      <dd className="font-medium text-[#0F1F18]">{formatDate(crop.harvestDate)}</dd>
+                      <dt className="text-[#5E6B5F]">{t('myFarm.harvestDate')}</dt>
+                      <dd className="font-medium text-[#2D4838]">{formatDate(crop.harvestDate)}</dd>
                     </div>
                     <div>
-                      <dt className="text-[#64748B]">{t('myFarm.harvestedQty')}</dt>
-                      <dd className="font-medium text-[#0F1F18]">
+                      <dt className="text-[#5E6B5F]">{t('myFarm.harvestedQty')}</dt>
+                      <dd className="font-medium text-[#2D4838]">
                         {formatQuantity(crop.harvestedQtyKg)}
                       </dd>
                     </div>
                   </dl>
-                  <div className="flex flex-wrap items-center gap-1 border-t border-[#0F1F18]/10 pt-2">
+                  <div className="flex flex-wrap items-center gap-1 border-t border-[#2D4838]/10 pt-2">
                     <button
                       type="button"
                       onClick={() => setViewingCrop(crop)}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#0F1F18]/70 hover:bg-[#F6F8F5]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#2D4838]/70 hover:bg-[#F3EDE2]"
                       aria-label={t('myFarm.viewCrop').replace('{crop}', crop.cropName)}
                     >
                       <Eye className="h-4 w-4" />
@@ -541,7 +554,7 @@ export default function MyFarmPage() {
                     <button
                       type="button"
                       onClick={() => setPassportCrop(crop)}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#173F2A] hover:bg-[#D1FAE5]/50"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#2D4838] hover:bg-[#D9E7DC]/50"
                       aria-label={`${t('farmerDashboard.openPassport')} — ${crop.cropName}`}
                     >
                       <BadgeCheck className="h-4 w-4" />
@@ -549,7 +562,7 @@ export default function MyFarmPage() {
                     <button
                       type="button"
                       onClick={() => openEditModal(crop)}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#173F2A] hover:bg-[#D1FAE5]/50"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#2D4838] hover:bg-[#D9E7DC]/50"
                       aria-label={t('myFarm.editCrop').replace('{crop}', crop.cropName)}
                     >
                       <Edit2 className="h-4 w-4" />
@@ -557,7 +570,7 @@ export default function MyFarmPage() {
                     <button
                       type="button"
                       onClick={() => setCropToDelete(crop)}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#B91C1C] hover:bg-[#FEF2F2]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#A83324] hover:bg-[#F9EAE4]"
                       aria-label={t('myFarm.deleteCrop').replace('{crop}', crop.cropName)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -588,7 +601,7 @@ export default function MyFarmPage() {
       >
         <form onSubmit={handleSaveCrop} className="space-y-3.5">
           {cropError && (
-            <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+            <div className="rounded-lg border border-[#E3A392] bg-[#F9EAE4] px-3 py-2 text-xs text-[#A83324]">
               {cropError}
             </div>
           )}
@@ -752,46 +765,46 @@ export default function MyFarmPage() {
         title={viewingCrop ? t('myFarm.cropDetails').replace('{crop}', viewingCrop.cropName) : ''}
       >
         {viewingCrop && (
-          <div className="space-y-2.5 text-sm text-[#0F1F18]">
+          <div className="space-y-2.5 text-sm text-[#2D4838]">
             <div className="flex justify-between">
-              <span className="text-[#64748B]">{t('ui.category')}</span>
+              <span className="text-[#5E6B5F]">{t('ui.category')}</span>
               <span className="font-medium">{viewingCrop.category}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#64748B]">{t('ui.harvestDate')}</span>
+              <span className="text-[#5E6B5F]">{t('ui.harvestDate')}</span>
               <span className="font-medium">{formatDate(viewingCrop.harvestDate)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#64748B]">{t('ui.harvested')}</span>
+              <span className="text-[#5E6B5F]">{t('ui.harvested')}</span>
               <span className="font-medium">
                 {viewingCrop.harvestedQtyKg} {viewingCrop.unit || 'kg'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#64748B]">{t('ui.committedSold')}</span>
+              <span className="text-[#5E6B5F]">{t('ui.committedSold')}</span>
               <span className="font-medium">
                 {viewingCrop.committedQtyKg || 0} {viewingCrop.unit || 'kg'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#64748B]">{t('ui.availableUnsold')}</span>
-              <span className="font-semibold text-[#173F2A]">
+              <span className="text-[#5E6B5F]">{t('ui.availableUnsold')}</span>
+              <span className="font-semibold text-[#2D4838]">
                 {viewingCrop.availableQtyKg} {viewingCrop.unit || 'kg'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#64748B]">{t('ui.expectedSellingPrice')}</span>
+              <span className="text-[#5E6B5F]">{t('ui.expectedSellingPrice')}</span>
               <span className="font-semibold">
                 {formatCurrency(viewingCrop.sellingPricePerKg)} / {viewingCrop.unit || 'kg'}
               </span>
             </div>
             {viewingCrop.description && (
-              <p className="text-xs text-[#64748B] border-t border-[#0F1F18]/10 pt-2">
+              <p className="text-xs text-[#5E6B5F] border-t border-[#2D4838]/10 pt-2">
                 {viewingCrop.description}
               </p>
             )}
             <div className="flex justify-between items-center pt-1">
-              <span className="text-[#64748B]">{t('ui.status')}</span>
+              <span className="text-[#5E6B5F]">{t('ui.status')}</span>
               <StatusBadge status={viewingCrop.status} />
             </div>
             <button

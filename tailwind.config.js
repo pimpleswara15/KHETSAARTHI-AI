@@ -4,48 +4,67 @@ export default {
   theme: {
     extend: {
       colors: {
-        // KhetSaarthi 2.0 identity
-        canopy: '#0B291E',
-        forest: {
-          DEFAULT: '#173F2A',
-          deep: '#0B291E',
-          light: '#1F5C43',
+        // KhetSaarthi palette: cream (surfaces) / forest (structure) /
+        // coral (action) / sage (AI highlights).
+        cream: {
+          DEFAULT: '#F3EDE2',
+          soft: '#FBF8F1',
+          deep: '#EAE3D6',
         },
+        forest: {
+          DEFAULT: '#2D4838',
+          deep: '#1E3227',
+          light: '#3F5F4B',
+        },
+        coral: {
+          DEFAULT: '#E27D60',
+          hover: '#EE9075',
+          ink: '#A9522F',
+          deep: '#8F4223',
+          soft: '#F7DCD1',
+        },
+        sage: {
+          DEFAULT: '#D9E7DC',
+          light: '#E9F1EA',
+          pale: '#EAE3D6',
+          muted: '#E9F1EA',
+          soft: '#E9F1EA',
+          mid: '#8FBF9E',
+        },
+        // Warm card white so surfaces read as cream rather than stark white.
+        white: '#FBF8F1',
+        positive: '#3F6B52',
+        danger: '#A83324',
+        // legacy aliases kept so existing classes keep working
+        canopy: '#1E3227',
         emerald: {
-          DEFAULT: '#10B981',
-          soft: '#D1FAE5',
+          DEFAULT: '#5F9174',
+          soft: '#D9E7DC',
         },
         leaf: {
-          DEFAULT: '#286B45',
-          hover: '#215A3A',
-          soft: '#E7F6EF',
+          DEFAULT: '#2D4838',
+          hover: '#3F5F4B',
+          soft: '#E9F1EA',
         },
         harvest: {
-          DEFAULT: '#F59E0B',
-          deep: '#B45309',
-          soft: '#FEF3C7',
+          DEFAULT: '#E27D60',
+          deep: '#A9522F',
+          soft: '#F7DCD1',
         },
         terracotta: {
-          DEFAULT: '#EF4444',
-          deep: '#B91C1C',
-          soft: '#FEF2F2',
+          DEFAULT: '#C9503A',
+          deep: '#A83324',
+          soft: '#F9EAE4',
         },
-        ivory: '#F6F8F5',
-        ink: '#0F1F18',
-        slate2: '#475569',
-        mutedink: '#94A3B8',
-        // legacy aliases kept so existing classes keep working
-        sage: {
-          DEFAULT: '#34D399',
-          light: '#D1FAE5',
-          pale: '#DCE6D8',
-          muted: '#F1F7F3',
-        },
-        charcoal: '#0F1F18',
-        champagne: '#F59E0B',
-        amberRisk: '#F59E0B',
-        muted: '#94A3B8',
-        canvas: '#EDF2EE',
+        ivory: '#F3EDE2',
+        ink: '#2D4838',
+        slate2: '#566356',
+        mutedink: '#7C8A7E',
+        charcoal: '#2D4838',
+        champagne: '#E27D60',
+        amberRisk: '#E27D60',
+        muted: '#7C8A7E',
+        canvas: '#EAE3D6',
       },
       fontFamily: {
         sans: [
@@ -61,8 +80,8 @@ export default {
         display: ['Fraunces', 'Noto Sans Devanagari', 'Georgia', 'serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(11,41,30,0.05), 0 8px 24px -12px rgba(11,41,30,0.18)',
-        lift: '0 18px 40px -18px rgba(11,41,30,0.35)',
+        card: '0 1px 2px rgba(45,72,56,0.05), 0 8px 24px -12px rgba(45,72,56,0.18)',
+        lift: '0 18px 40px -18px rgba(45,72,56,0.35)',
       },
     },
   },

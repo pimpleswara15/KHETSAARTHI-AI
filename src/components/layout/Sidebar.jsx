@@ -45,17 +45,17 @@ export default function Sidebar({
         className={({ isActive }) =>
           `flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
             isActive
-              ? 'bg-[#173F2A] text-white border border-[#F59E0B]/40'
+              ? 'bg-[#2D4838] text-white border border-[#E27D60]/40'
               : 'text-white/80 hover:bg-white/10 hover:text-white'
           }`
         }
       >
         <span className="flex items-center gap-3">
-          <Icon className="h-4 w-4 shrink-0 text-[#D1FAE5]" aria-hidden="true" />
+          <Icon className="h-4 w-4 shrink-0 text-[#D9E7DC]" aria-hidden="true" />
           <span>{item.label}</span>
         </span>
         {item.showUnreadBadge && unreadCount > 0 && (
-          <span className="rounded-full bg-[#F59E0B] px-2 py-0.5 text-xs font-bold text-[#0F1F18]">
+          <span className="rounded-full bg-[#E27D60] px-2 py-0.5 text-xs font-bold text-[#1E3227]">
             {unreadCount}
           </span>
         )}
@@ -64,16 +64,16 @@ export default function Sidebar({
   };
 
   const sidebarBody = (
-    <div className="flex h-full flex-col justify-between bg-[#0F1F18] text-white border-r border-white/10">
+    <div className="flex h-full flex-col justify-between bg-[#1E3227] text-white border-r border-white/10">
       <div>
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <Link to="/" className="flex items-center gap-2.5" onClick={onCloseMobile}>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#173F2A] text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3EDE2] text-[#2D4838]">
               <Sprout className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="leading-tight">
               <span className="block text-sm font-bold tracking-tight">KhetSaarthi AI</span>
-              <span className="block text-xs text-[#F59E0B]">{t('brand.poweredBy')}</span>
+              <span className="block text-xs text-[#D9E7DC]">{t('brand.poweredBy')}</span>
             </div>
           </Link>
           {onCloseMobile && (
@@ -89,7 +89,7 @@ export default function Sidebar({
         </div>
 
         <div className="px-5 pt-4 pb-2">
-          <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-[#F59E0B] uppercase tracking-wider">
+          <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-[#D9E7DC] uppercase tracking-wider">
             {t(`common.${role}`)} · {t('common.workspace')}
           </span>
         </div>
@@ -117,7 +117,7 @@ export default function Sidebar({
                   type="button"
                   onClick={() => handleRoleChange(r)}
                   className={`min-h-[44px] rounded-md py-1 text-xs font-medium transition-colors ${
-                    role === r ? 'bg-[#F59E0B] text-[#0F1F18] font-semibold' : 'text-white/75 hover:text-white'
+                    role === r ? 'bg-[#E27D60] text-[#1E3227] font-semibold' : 'text-white/75 hover:text-white'
                   }`}
                 >
                   {t(`common.${r}`)}
@@ -152,7 +152,7 @@ export default function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0F1F18]/45"
+            className="fixed inset-0 bg-[#2D4838]/45"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

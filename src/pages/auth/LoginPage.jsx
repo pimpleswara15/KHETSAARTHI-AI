@@ -5,6 +5,7 @@ import FormField from '../../components/common/FormField';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useAuth } from '../../context/AuthContext';
+import { userSafeMessage } from '../../services/errorMessages';
 
 // Remembers the role chosen for a real sign-in. Older builds stored this under a
 // "demo role" name, which was misleading: the demo session lives elsewhere.
@@ -94,7 +95,7 @@ export default function LoginPage() {
       });
       redirectByRole(data.user.role);
     } catch (err) {
-      setFormBanner(err.message || t('auth.signInFailed'));
+      setFormBanner(userSafeMessage(err.message, t('auth.signInFailed')));
     } finally {
       setIsSubmitting(false);
     }
@@ -110,19 +111,19 @@ export default function LoginPage() {
   const displayedError = formBanner || authError;
 
   return (
-    <div className="rounded-2xl border border-[#0F1F18]/10 bg-white p-6 sm:p-8 shadow-[0_8px_28px_rgba(15,31,24,0.06)] space-y-6">
+    <div className="rounded-2xl border border-[#2D4838]/10 bg-white p-6 sm:p-8 shadow-[0_8px_28px_rgba(15,31,24,0.06)] space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-[#0F1F18]">{t('authRedesign.welcomeHeading')}</h1>
-        <p className="text-xs sm:text-sm text-[#64748B]">{t('authRedesign.welcomeSub')}</p>
+        <h1 className="text-2xl font-bold text-[#2D4838]">{t('authRedesign.welcomeHeading')}</h1>
+        <p className="text-xs sm:text-sm text-[#5E6B5F]">{t('authRedesign.welcomeSub')}</p>
       </div>
 
       {/* Judge demo entry — the fastest path into a working cockpit */}
-      <div className="rounded-2xl border border-[#f59e0b]/40 bg-[#fffbeb] p-3.5">
+      <div className="rounded-2xl border border-[#e27d60]/40 bg-[#fbf4ec] p-3.5">
         <div className="flex items-center gap-2">
-          <Zap className="h-4 w-4 text-[#b45309]" aria-hidden="true" />
-          <p className="text-xs font-bold text-[#7c2d12]">{t('demo.judgeMode')}</p>
+          <Zap className="h-4 w-4 text-[#a9522f]" aria-hidden="true" />
+          <p className="text-xs font-bold text-[#8a3d26]">{t('demo.judgeMode')}</p>
         </div>
-        <p className="mt-1 text-xs leading-relaxed text-[#7c2d12]/80">
+        <p className="mt-1 text-xs leading-relaxed text-[#8a3d26]/80">
           {t('auth.offlinePreviewNote')}
         </p>
         <button
@@ -137,7 +138,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => handleOfflineDemo('buyer')}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b45309]/30 bg-white px-2 text-xs font-semibold text-[#7c2d12] hover:bg-[#fef3c7]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#a9522f]/30 bg-white px-2 text-xs font-semibold text-[#8a3d26] hover:bg-[#f7dcd1]"
           >
             <Store className="h-3.5 w-3.5" aria-hidden="true" />
             {t('common.buyer')} · {t('demo.label')}
@@ -145,7 +146,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => handleOfflineDemo('admin')}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#b45309]/30 bg-white px-2 text-xs font-semibold text-[#7c2d12] hover:bg-[#fef3c7]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#a9522f]/30 bg-white px-2 text-xs font-semibold text-[#8a3d26] hover:bg-[#f7dcd1]"
           >
             <Shield className="h-3.5 w-3.5" aria-hidden="true" />
             {t('common.admin')}
@@ -155,7 +156,7 @@ export default function LoginPage() {
 
       {/* Role Selection */}
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">{t('auth.selectRole')}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#5E6B5F]">{t('auth.selectRole')}</p>
         <div className="grid grid-cols-3 gap-2">
           {[
             {
@@ -186,18 +187,18 @@ export default function LoginPage() {
                 onClick={() => setLoginRole(role.id)}
                 className={`rounded-xl border p-2.5 text-left transition-all flex items-start gap-2 ${
                   active
-                    ? 'border-[#173F2A] bg-[#D1FAE5]/45'
-                    : 'border-[#0F1F18]/12 bg-[#F6F8F5]/50 hover:bg-[#F6F8F5]'
+                    ? 'border-[#2D4838] bg-[#D9E7DC]/45'
+                    : 'border-[#2D4838]/12 bg-[#F3EDE2]/50 hover:bg-[#F3EDE2]'
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 mt-0.5 shrink-0 ${
-                    active ? 'text-[#173F2A]' : 'text-[#64748B]'
+                    active ? 'text-[#2D4838]' : 'text-[#5E6B5F]'
                   }`}
                 />
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#0F1F18] truncate">{role.label}</p>
-                  <p className="text-xs text-[#64748B] truncate">{role.sub}</p>
+                  <p className="text-xs font-bold text-[#2D4838] truncate">{role.label}</p>
+                  <p className="text-xs text-[#5E6B5F] truncate">{role.sub}</p>
                 </div>
               </button>
             );
@@ -206,7 +207,7 @@ export default function LoginPage() {
       </div>
 
       {displayedError && (
-        <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]">
+        <div className="rounded-lg border border-[#E3A392] bg-[#F9EAE4] px-3.5 py-2.5 text-xs text-[#A83324]">
           {displayedError}
         </div>
       )}
@@ -248,7 +249,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-lg p-1 text-[#64748B] hover:text-[#0F1F18]"
+              className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-lg p-1 text-[#5E6B5F] hover:text-[#2D4838]"
               aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -257,16 +258,16 @@ export default function LoginPage() {
         </FormField>
 
         <div className="flex items-center justify-between text-xs">
-          <label className="inline-flex items-center gap-2 text-[#0F1F18]/80 cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-[#2D4838]/80 cursor-pointer">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="accent-[#173F2A]"
+              className="accent-[#2D4838]"
             />
             <span>{t('authRedesign.rememberMe')}</span>
           </label>
-          <span className="text-xs text-[#64748B]">{t('auth.demoEntryHint')}</span>
+          <span className="text-xs text-[#5E6B5F]">{t('auth.demoEntryHint')}</span>
         </div>
 
         <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
@@ -288,16 +289,16 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <div className="border-t border-[#0F1F18]/10 pt-4 flex flex-col gap-1.5 text-xs text-center text-[#64748B]">
+      <div className="border-t border-[#2D4838]/10 pt-4 flex flex-col gap-1.5 text-xs text-center text-[#5E6B5F]">
         <p>
           {t('auth.needFarmerAccount')}{' '}
-          <Link to="/register" className="inline-flex min-h-[44px] items-center font-semibold text-[#173F2A] hover:underline">
+          <Link to="/register" className="inline-flex min-h-[44px] items-center font-semibold text-[#2D4838] hover:underline">
             {t('landing.ctaRegister')}
           </Link>
         </p>
         <p>
           {t('auth.needBuyerAccount')}{' '}
-          <Link to="/buyer/register" className="inline-flex min-h-[44px] items-center font-semibold text-[#173F2A] hover:underline">
+          <Link to="/buyer/register" className="inline-flex min-h-[44px] items-center font-semibold text-[#2D4838] hover:underline">
             {t('landing.ctaBuyerRegister')}
           </Link>
         </p>

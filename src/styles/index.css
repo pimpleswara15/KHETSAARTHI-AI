@@ -6,15 +6,15 @@
   html {
     scroll-behavior: smooth;
     font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
-    background-color: #f6f8f5;
-    color: #0f1f18;
+    background-color: #f3ede2;
+    color: #2d4838;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
   }
 
   body {
-    background-color: #f6f8f5;
-    color: #0f1f18;
+    background-color: #f3ede2;
+    color: #2d4838;
     margin: 0;
     min-height: 100vh;
     overflow-x: hidden;
@@ -36,75 +36,83 @@
   }
 
   ::selection {
-    background-color: #fde68a;
-    color: #0f1f18;
+    background-color: #d9e7dc;
+    color: #2d4838;
   }
 
   :focus-visible {
-    outline: 2px solid #10b981;
+    outline: 2px solid #e27d60;
     outline-offset: 2px;
   }
 }
 
 @layer components {
   .surface-card {
-    @apply bg-white border border-[#173f2a]/10 rounded-xl shadow-card transition-colors;
+    @apply bg-[#fbf8f1] border border-[#2d4838]/10 rounded-xl shadow-card transition-colors;
   }
 
   .ivory-glass-panel {
-    @apply bg-[#f6f8f5]/85 backdrop-blur-md border border-[#f59e0b]/30 rounded-2xl text-[#0f1f18] shadow-[0_12px_32px_rgba(15,31,24,0.10)];
+    @apply bg-[#f3ede2]/85 backdrop-blur-md border border-[#e27d60]/30 rounded-2xl text-[#2d4838] shadow-[0_12px_32px_rgba(30,50,39,0.10)];
   }
 
   .white-glass-panel {
-    @apply bg-white/85 backdrop-blur-md border border-[#0f1f18]/10 rounded-2xl text-[#0f1f18] shadow-[0_12px_32px_rgba(15,31,24,0.10)];
+    @apply bg-[#fbf8f1]/85 backdrop-blur-md border border-[#2d4838]/10 rounded-2xl text-[#2d4838] shadow-[0_12px_32px_rgba(30,50,39,0.10)];
   }
 
   .ai-dark-panel {
-    @apply bg-[#0b291e] text-white border border-white/10 rounded-2xl shadow-[0_18px_44px_-20px_rgba(11,41,30,0.65)];
+    @apply bg-[#1e3227] text-[#f3ede2] border border-white/10 rounded-2xl shadow-[0_18px_44px_-20px_rgba(30,50,39,0.65)];
   }
 
   .glass-panel {
-    @apply bg-[#0b291e]/75 backdrop-blur-md border border-[#34d399]/25 rounded-2xl text-white;
+    @apply bg-[#1e3227]/75 backdrop-blur-md border border-[#d9e7dc]/25 rounded-2xl text-[#f3ede2];
   }
 
   /* Every primary control is a comfortable 44px+ touch target */
   .btn-primary,
   .btn-secondary,
   .btn-champagne,
+  .btn-outline,
   .btn-danger {
     @apply min-h-[44px];
   }
 
+  /* Coral action button: forest-deep label keeps 4.76:1 contrast on coral. */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#286b45] px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[#173f2a] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#e27d60] px-4 py-2.5 text-sm font-semibold text-[#1e3227] transition-all hover:bg-[#ee9075] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#dcd5c8] disabled:text-[#8a9289];
   }
 
+  /* Forest outline button for quiet actions and cancellations. */
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#173f2a]/20 bg-white px-4 py-2.5 text-sm font-medium text-[#173f2a] transition-all hover:bg-[#f6f8f5] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#2d4838]/35 bg-[#fbf8f1] px-4 py-2.5 text-sm font-medium text-[#2d4838] transition-all hover:border-[#2d4838]/60 hover:bg-[#e9f1ea] active:scale-[0.99] disabled:cursor-not-allowed disabled:border-[#dcd5c8] disabled:bg-[#efeae0] disabled:text-[#8a9289];
   }
 
+  /* Forest filled button: cream text on forest is 8.6:1. */
   .btn-champagne {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#f59e0b] px-4 py-2.5 text-sm font-semibold text-[#0f1f18] transition-all hover:bg-[#d97706] active:scale-[0.99];
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#2d4838] px-4 py-2.5 text-sm font-semibold text-[#f3ede2] transition-all hover:bg-[#3f5f4b] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#dcd5c8] disabled:text-[#8a9289];
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#2d4838] bg-transparent px-4 py-2.5 text-sm font-semibold text-[#2d4838] transition-all hover:bg-[#2d4838] hover:text-[#f3ede2] active:scale-[0.99];
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#b91c1c] px-4 py-2.5 text-sm font-medium text-white transition-all hover:bg-[#991b1b] disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#a83324] px-4 py-2.5 text-sm font-medium text-[#fbf8f1] transition-all hover:bg-[#8c2a1d] disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .input-base {
-    @apply w-full min-h-[44px] rounded-lg border border-[#173f2a]/20 bg-white px-3.5 py-2.5 text-sm text-[#173f2a] placeholder:text-[#64748B] transition-colors focus:border-[#286b45] focus:outline-none focus:ring-2 focus:ring-[#10b981]/25;
+    @apply w-full min-h-[44px] rounded-lg border border-[#2d4838]/20 bg-[#fbf8f1] px-3.5 py-2.5 text-sm text-[#2d4838] placeholder:text-[#5e6b5f] transition-colors focus:border-[#2d4838] focus:outline-none focus:ring-2 focus:ring-[#e27d60]/30;
   }
 
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.14em] text-[#b45309];
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-[#a9522f];
   }
 
   .money-positive {
-    @apply text-[#059669] tnum;
+    @apply text-[#3f6b52] tnum;
   }
 
   .money-negative {
-    @apply text-[#ef4444] tnum;
+    @apply text-[#a83324] tnum;
   }
 }
 

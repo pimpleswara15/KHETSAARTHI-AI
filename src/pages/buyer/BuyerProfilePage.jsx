@@ -154,9 +154,9 @@ export default function BuyerProfilePage() {
 
         <div className="flex items-center justify-between pt-2">
           {saveError ? (
-            <span className="text-xs font-medium text-[#B91C1C]">{saveError}</span>
+            <span className="text-xs font-medium text-[#A83324]">{saveError}</span>
           ) : saved ? (
-            <span className="text-xs font-medium text-[#173F2A]">
+            <span className="text-xs font-medium text-[#2D4838]">
               {isAuthenticated ? 'Saved to MongoDB.' : 'Updated in demo state.'}
             </span>
           ) : (

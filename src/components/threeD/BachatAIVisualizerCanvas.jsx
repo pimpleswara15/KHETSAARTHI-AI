@@ -50,12 +50,12 @@ function CoreAssembly({ aiState }) {
 
   const coreColor =
     aiState === 'error'
-      ? '#F59E0B'
+      ? '#E27D60'
       : aiState === 'completed'
-      ? '#34D399'
+      ? '#8FBF9E'
       : aiState === 'processing'
-      ? '#4EBA7D'
-      : '#286B45';
+      ? '#6F9E80'
+      : '#2D4838';
 
   return (
     <group>
@@ -74,7 +74,7 @@ function CoreAssembly({ aiState }) {
 
       <mesh ref={outerRef}>
         <icosahedronGeometry args={[0.92, 1]} />
-        <meshStandardMaterial color="#34D399" wireframe transparent opacity={0.38} />
+        <meshStandardMaterial color="#8FBF9E" wireframe transparent opacity={0.38} />
       </mesh>
 
       <points ref={ringRef}>
@@ -83,7 +83,7 @@ function CoreAssembly({ aiState }) {
         </bufferGeometry>
         <pointsMaterial
           size={aiState === 'processing' ? 0.09 : 0.06}
-          color={aiState === 'error' ? '#F59E0B' : '#D1FAE5'}
+          color={aiState === 'error' ? '#E27D60' : '#D9E7DC'}
           transparent
           opacity={0.85}
         />
@@ -95,9 +95,9 @@ function CoreAssembly({ aiState }) {
 export default function BachatAIVisualizerCanvas({ aiState = 'idle' }) {
   return (
     <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.5, 3.2], fov: 40 }}>
-      <color attach="background" args={['#0B1F14']} />
+      <color attach="background" args={['#1B2C22']} />
       <ambientLight intensity={0.45} />
-      <directionalLight position={[3, 4, 3]} intensity={0.85} color="#D1FAE5" />
+      <directionalLight position={[3, 4, 3]} intensity={0.85} color="#D9E7DC" />
       <CoreAssembly aiState={aiState} />
     </Canvas>
   );

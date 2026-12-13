@@ -154,17 +154,17 @@ export default function HarvestSimulator({
   };
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#0F1F18]/12 bg-white">
+    <section className="overflow-hidden rounded-2xl border border-[#2D4838]/12 bg-white">
       <div className="space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-lg font-bold text-[#0F1F18] sm:text-xl">
+            <h1 className="text-lg font-bold text-[#2D4838] sm:text-xl">
               {t('decide.inputTitle')}
             </h1>
-            <p className="mt-1 text-sm text-[#64748B]">{t('decide.inputHint')}</p>
+            <p className="mt-1 text-sm text-[#5E6B5F]">{t('decide.inputHint')}</p>
           </div>
-          <span className="rounded-full border border-[#0F1F18]/10 bg-[#F6F8F5] px-3 py-1 text-xs font-medium text-[#475569]">
-            <TrendingUp className="mr-1 inline h-3.5 w-3.5 text-[#173F2A]" aria-hidden="true" />
+          <span className="rounded-full border border-[#2D4838]/10 bg-[#F3EDE2] px-3 py-1 text-xs font-medium text-[#566356]">
+            <TrendingUp className="mr-1 inline h-3.5 w-3.5 text-[#2D4838]" aria-hidden="true" />
             {asOf
               ? fill(t('decide.sourceChip'), { date: formatDate(asOf) })
               : t('decide.sourceFallback')}
@@ -172,7 +172,7 @@ export default function HarvestSimulator({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block text-sm font-medium text-[#0F1F18]">
+          <label className="block text-sm font-medium text-[#2D4838]">
             {t('decide.cropLabel')}
             <input
               type="text"
@@ -188,7 +188,7 @@ export default function HarvestSimulator({
               ))}
             </datalist>
           </label>
-          <label className="block text-sm font-medium text-[#0F1F18]">
+          <label className="block text-sm font-medium text-[#2D4838]">
             {t('decide.quantityLabel')}
             <input
               type="number"
@@ -199,7 +199,7 @@ export default function HarvestSimulator({
               className="input-base mt-1.5 w-full"
             />
           </label>
-          <label className="block text-sm font-medium text-[#0F1F18]">
+          <label className="block text-sm font-medium text-[#2D4838]">
             {t('decide.dateLabel')}
             <input
               type="date"
@@ -216,7 +216,7 @@ export default function HarvestSimulator({
             type="button"
             onClick={() => setShowMore((value) => !value)}
             aria-expanded={showMore}
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#173F2A] hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#2D4838] hover:underline"
           >
             <ChevronDown
               className={`h-4 w-4 transition-transform ${showMore ? 'rotate-180' : ''}`}
@@ -226,7 +226,7 @@ export default function HarvestSimulator({
           </button>
           {showMore && (
             <div className="mt-2 grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-[#0F1F18]">
+              <label className="block text-sm font-medium text-[#2D4838]">
                 {t('decide.askingLabel')}
                 <input
                   type="number"
@@ -238,7 +238,7 @@ export default function HarvestSimulator({
                   className="input-base mt-1.5 w-full"
                 />
               </label>
-              <label className="block text-sm font-medium text-[#0F1F18]">
+              <label className="block text-sm font-medium text-[#2D4838]">
                 {t('decide.productionLabel')}
                 <input
                   type="number"
@@ -253,8 +253,8 @@ export default function HarvestSimulator({
           )}
         </div>
 
-        <div className="space-y-2 border-t border-[#0F1F18]/10 pt-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+        <div className="space-y-2 border-t border-[#2D4838]/10 pt-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#5E6B5F]">
             {t('decide.demoChips')}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -265,21 +265,21 @@ export default function HarvestSimulator({
                 onClick={() => selectDemo(preset)}
                 className={`inline-flex min-h-[44px] items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                   activeDemo === preset.id
-                    ? 'border-[#286B45] bg-[#E7F6EF] text-[#173F2A]'
-                    : 'border-[#173F2A]/15 bg-white text-[#173F2A] hover:bg-[#EDF2EE]'
+                    ? 'border-[#2D4838] bg-[#E9F1EA] text-[#2D4838]'
+                    : 'border-[#2D4838]/15 bg-white text-[#2D4838] hover:bg-[#EAE3D6]'
                 }`}
               >
-                <FlaskConical className="mr-1.5 h-3.5 w-3.5 text-[#286B45]" aria-hidden="true" />
+                <FlaskConical className="mr-1.5 h-3.5 w-3.5 text-[#2D4838]" aria-hidden="true" />
                 {preset.cropName} · {formatQuantity(preset.qtyKg)}
               </button>
             ))}
           </div>
-          <p className="text-xs text-[#64748B]">{t('decide.demoChipNote')}</p>
+          <p className="text-xs text-[#5E6B5F]">{t('decide.demoChipNote')}</p>
         </div>
 
         {savedCrops.length > 0 && (
-          <div className="space-y-2 border-t border-[#0F1F18]/10 pt-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+          <div className="space-y-2 border-t border-[#2D4838]/10 pt-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#5E6B5F]">
               {t('decide.yourLots')}
             </p>
             <div className="flex gap-2 overflow-x-auto pb-1">
@@ -290,35 +290,35 @@ export default function HarvestSimulator({
                   onClick={() => selectLot(crop)}
                   className={`min-h-[44px] shrink-0 rounded-lg border px-3 py-1.5 text-left text-xs font-medium transition-colors ${
                     activeLotId === String(crop.id)
-                      ? 'border-[#286B45] bg-[#E7F6EF] text-[#173F2A]'
-                      : 'border-[#0F1F18]/12 bg-white text-[#0F1F18] hover:bg-[#F6F8F5]'
+                      ? 'border-[#2D4838] bg-[#E9F1EA] text-[#2D4838]'
+                      : 'border-[#2D4838]/12 bg-white text-[#2D4838] hover:bg-[#F3EDE2]'
                   }`}
                 >
                   {crop.cropName}
-                  <span className="block text-xs font-normal text-[#64748B]">
+                  <span className="block text-xs font-normal text-[#5E6B5F]">
                     {formatQuantity(crop.availableQtyKg)}
                   </span>
                 </button>
               ))}
             </div>
-            <p className="text-xs text-[#64748B]">{t('decide.yourLotsHint')}</p>
+            <p className="text-xs text-[#5E6B5F]">{t('decide.yourLotsHint')}</p>
           </div>
         )}
       </div>
 
       {/* Dominant comparison panel: one number, three paths */}
-      <div className="border-t border-[#0F1F18]/10 bg-[#0B291E] p-5 text-white sm:p-6">
+      <div className="border-t border-[#2D4838]/10 bg-[#1E3227] p-5 text-white sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#34D399]">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#8FBF9E]">
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
             {t('decide.pathsTitle')}
           </p>
           {!mandiAvailable && (
-            <span className="text-xs text-[#FCD34D]">{t('decide.noBenchmark')}</span>
+            <span className="text-xs text-[#F0BBA4]">{t('decide.noBenchmark')}</span>
           )}
         </div>
 
-        <p className="mt-4 text-3xl font-bold leading-tight tracking-tight text-[#34D399] sm:text-4xl">
+        <p className="mt-4 text-3xl font-bold leading-tight tracking-tight text-[#8FBF9E] sm:text-4xl">
           {hasSavings ? `+${formatCurrency(savings)}` : formatCurrency(bestPath?.netRevenue || 0)}
         </p>
         <p className="mt-1 max-w-2xl text-sm text-white/85">
@@ -342,7 +342,7 @@ export default function HarvestSimulator({
                 key={pathId}
                 className={`rounded-xl border p-3.5 ${
                   isBest
-                    ? 'border-[#34D399]/60 bg-[#173F2A]'
+                    ? 'border-[#8FBF9E]/60 bg-[#2D4838]'
                     : 'border-white/15 bg-white/5'
                 }`}
               >
@@ -351,7 +351,7 @@ export default function HarvestSimulator({
                     {t(`decide.${pathId}`)}
                   </p>
                   {isBest && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#34D399]/20 px-2 py-0.5 text-xs font-bold text-[#34D399]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#8FBF9E]/20 px-2 py-0.5 text-xs font-bold text-[#8FBF9E]">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       {t('decide.best')}
                     </span>
@@ -373,7 +373,7 @@ export default function HarvestSimulator({
                     </div>
                     <div className="flex items-baseline justify-between gap-2 border-t border-white/10 pt-1.5">
                       <dt className="text-white/65">{t('common.netEarnings')}</dt>
-                      <dd className="text-sm font-bold text-[#34D399]">
+                      <dd className="text-sm font-bold text-[#8FBF9E]">
                         {formatCurrency(path.netRevenue)}
                       </dd>
                     </div>
@@ -398,7 +398,7 @@ export default function HarvestSimulator({
           <button
             type="button"
             onClick={() => onLockDeal?.(simulatedCrop, plan)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#34D399] px-4 py-2 text-sm font-semibold text-[#0B291E] hover:bg-[#6EE7B7]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#8FBF9E] px-4 py-2 text-sm font-semibold text-[#1E3227] hover:bg-[#BCD9C4]"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
             {t('decide.ctaLock')}

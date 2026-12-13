@@ -12,8 +12,10 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinkClass = ({ isActive }) =>
-    `transition-colors ${
-      isActive ? 'text-[#173f2a] font-semibold' : 'text-[#0f1f18]/75 hover:text-[#0f1f18]'
+    `border-b-2 pb-1 transition-colors ${
+      isActive
+        ? 'border-[#e27d60] text-[#f3ede2] font-semibold'
+        : 'border-transparent text-[#f3ede2]/75 hover:text-[#f3ede2]'
     }`;
 
   const startDemo = () => {
@@ -23,17 +25,17 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#0f1f18]/10 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[#1e3227]/40 bg-[#2d4838] text-[#f3ede2] backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#173f2a] text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f3ede2] text-[#2d4838]">
             <Sprout className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="leading-tight">
-            <span className="block text-base font-bold tracking-tight text-[#0f1f18]">
+            <span className="block text-base font-bold tracking-tight text-[#f3ede2]">
               KhetSaarthi AI
             </span>
-            <span className="block text-xs font-medium text-[#b45309]">
+            <span className="block text-xs font-medium text-[#d9e7dc]">
               {t('brand.poweredBy')}
             </span>
           </div>
@@ -56,13 +58,13 @@ export default function Header() {
           <button
             type="button"
             onClick={startDemo}
-            className="btn-champagne py-2 px-3.5 text-sm"
+            className="btn-secondary py-2 px-3.5 text-sm"
           >
             <Zap className="h-4 w-4" aria-hidden="true" />
             <span className="hidden lg:inline">{t('demo.judgeMode')}</span>
             <span className="lg:hidden">{t('common.demoBadge')}</span>
           </button>
-          <Link to="/login" className="btn-secondary py-2 px-3.5 text-sm">
+          <Link to="/login" className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-[#f3ede2] transition-colors hover:bg-white/10">
             {t('nav.login')}
           </Link>
           <Link to="/register" className="btn-primary py-2 px-4 text-sm">
@@ -75,7 +77,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="min-h-[44px] min-w-[44px] rounded-lg border border-[#0f1f18]/15 p-2 text-[#0f1f18]"
+            className="min-h-[44px] min-w-[44px] rounded-lg border border-[#f3ede2]/30 p-2 text-[#f3ede2]"
             aria-label={t('common.openMenu')}
             aria-expanded={mobileOpen}
           >
@@ -85,23 +87,23 @@ export default function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#0f1f18]/10 bg-white px-4 py-4 md:hidden space-y-3">
-          <nav className="flex flex-col gap-1 text-sm font-medium text-[#0f1f18]">
-            <Link to="/" onClick={() => setMobileOpen(false)} className="min-h-[44px] rounded-lg px-3 py-2.5 hover:bg-[#f6f8f5]">
+        <div className="border-t border-[#1e3227]/40 bg-[#2d4838] px-4 py-4 md:hidden space-y-3">
+          <nav className="flex flex-col gap-1 text-sm font-medium text-[#f3ede2]">
+            <Link to="/" onClick={() => setMobileOpen(false)} className="min-h-[44px] rounded-lg px-3 py-2.5 hover:bg-white/10">
               {t('nav.home')}
             </Link>
-            <Link to="/about" onClick={() => setMobileOpen(false)} className="min-h-[44px] rounded-lg px-3 py-2.5 hover:bg-[#f6f8f5]">
+            <Link to="/about" onClick={() => setMobileOpen(false)} className="min-h-[44px] rounded-lg px-3 py-2.5 hover:bg-white/10">
               {t('nav.about')}
             </Link>
-            <Link to="/features" onClick={() => setMobileOpen(false)} className="min-h-[44px] rounded-lg px-3 py-2.5 hover:bg-[#f6f8f5]">
+            <Link to="/features" onClick={() => setMobileOpen(false)} className="min-h-[44px] rounded-lg px-3 py-2.5 hover:bg-white/10">
               {t('nav.features')}
             </Link>
           </nav>
-          <button type="button" onClick={startDemo} className="btn-champagne w-full min-h-[48px]">
+          <button type="button" onClick={startDemo} className="btn-secondary w-full min-h-[48px]">
             <Zap className="h-4 w-4" aria-hidden="true" />
             {t('demo.start')}
           </button>
-          <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#0f1f18]/10">
+          <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#f3ede2]/15">
             <Link to="/login" onClick={() => setMobileOpen(false)} className="btn-secondary text-center">
               {t('nav.login')}
             </Link>

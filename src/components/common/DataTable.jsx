@@ -8,14 +8,14 @@ export default function DataTable({ columns, rows, emptyTitle, emptyDescription,
   return (
     <div className="surface-card overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-[#173F2A]/10 text-left text-sm">
-          <thead className="bg-[#EDF2EE]/80">
+        <table className="min-w-full divide-y divide-[#2D4838]/10 text-left text-sm">
+          <thead className="bg-[#EAE3D6]/80">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
-                  className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#173F2A]/70 whitespace-nowrap ${
+                  className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#2D4838]/70 whitespace-nowrap ${
                     col.align === 'right' ? 'text-right' : 'text-left'
                   }`}
                 >
@@ -24,13 +24,13 @@ export default function DataTable({ columns, rows, emptyTitle, emptyDescription,
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#173F2A]/10 bg-white">
+          <tbody className="divide-y divide-[#2D4838]/10 bg-white">
             {rows.map((row, idx) => (
-              <tr key={row[keyField] ?? idx} className="hover:bg-[#EDF2EE]/50 transition-colors">
+              <tr key={row[keyField] ?? idx} className="hover:bg-[#EAE3D6]/50 transition-colors">
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-4 py-3.5 text-[#173F2A] align-middle ${
+                    className={`px-4 py-3.5 text-[#2D4838] align-middle ${
                       col.align === 'right' ? 'text-right' : 'text-left'
                     }`}
                   >

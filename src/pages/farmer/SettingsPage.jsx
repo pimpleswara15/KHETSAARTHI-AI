@@ -27,29 +27,29 @@ export default function SettingsPage() {
       <PageHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
 
       <div className="surface-card p-6 space-y-4">
-        <h2 className="text-base font-semibold text-[#173F2A]">{t('settings.languagePref')}</h2>
-        <p className="text-xs text-[#64748B]">{t('settings.languageNote')}</p>
+        <h2 className="text-base font-semibold text-[#2D4838]">{t('settings.languagePref')}</h2>
+        <p className="text-xs text-[#5E6B5F]">{t('settings.languageNote')}</p>
         <LanguageSelector />
       </div>
 
       <div className="surface-card p-6 space-y-4">
-        <h2 className="text-base font-semibold text-[#173F2A]">{t('ui.browserVoiceTest')}</h2>
-        <p className="text-xs text-[#64748B]">{t('settings.voiceNote')}</p>
+        <h2 className="text-base font-semibold text-[#2D4838]">{t('ui.browserVoiceTest')}</h2>
+        <p className="text-xs text-[#5E6B5F]">{t('settings.voiceNote')}</p>
         <VoiceInputButton
           onSendText={(text) => {
             setVoiceTestOutput(text);
           }}
         />
         {voiceTestOutput && (
-          <div className="rounded-lg border border-[#34D399]/50 bg-[#F1F7F3] px-3.5 py-2.5 text-xs text-[#173F2A]">
+          <div className="rounded-lg border border-[#8FBF9E]/50 bg-[#E9F1EA] px-3.5 py-2.5 text-xs text-[#2D4838]">
             <span className="font-semibold">{t('ui.lastRecognized')}:</span> {voiceTestOutput}
           </div>
         )}
       </div>
 
       <div className="surface-card p-6 space-y-3">
-        <h2 className="text-base font-semibold text-[#173F2A]">{t('settings.accountPref')}</h2>
-        <div className="grid gap-2 sm:grid-cols-2 text-xs text-[#173F2A]/80">
+        <h2 className="text-base font-semibold text-[#2D4838]">{t('settings.accountPref')}</h2>
+        <div className="grid gap-2 sm:grid-cols-2 text-xs text-[#2D4838]/80">
           <p>
             <span className="font-semibold">{t('ui.nameLabel')}:</span> {farmerProfile.fullName}
           </p>
@@ -66,8 +66,8 @@ export default function SettingsPage() {
       </div>
 
       <div className="surface-card p-6 space-y-3">
-        <h2 className="text-base font-semibold text-[#173F2A]">{t('ui.demoEnvironment')}</h2>
-        <p className="text-xs text-[#64748B]">{t('settings.resetNote')}</p>
+        <h2 className="text-base font-semibold text-[#2D4838]">{t('ui.demoEnvironment')}</h2>
+        <p className="text-xs text-[#5E6B5F]">{t('settings.resetNote')}</p>
         <button
           type="button"
           onClick={() => setConfirmOpen(true)}
@@ -76,7 +76,7 @@ export default function SettingsPage() {
           <RotateCcw className="h-3.5 w-3.5" />
           <span>{t('settings.resetDemo')}</span>
         </button>
-        {resetNotice && <p className="text-xs font-medium text-[#286B45]">{t('settings.resetConfirm')}</p>}
+        {resetNotice && <p className="text-xs font-medium text-[#2D4838]">{t('settings.resetConfirm')}</p>}
       </div>
 
       <ConfirmModal

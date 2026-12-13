@@ -4,7 +4,7 @@ import Footer from '../components/layout/Footer';
 
 export default function PublicLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#EDF2EE] text-[#173F2A]">
+    <div className="min-h-screen flex flex-col bg-[#F3EDE2] text-[#2D4838]">
       <Header />
       <main className="flex-1">
         <Outlet />

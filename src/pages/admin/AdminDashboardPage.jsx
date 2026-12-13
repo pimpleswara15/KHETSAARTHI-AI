@@ -42,10 +42,10 @@ export default function AdminDashboardPage() {
 
       <div className="surface-card p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[#173F2A]">{t('ui.recentVerificationQueue')}</h2>
+          <h2 className="text-sm font-semibold text-[#2D4838]">{t('ui.recentVerificationQueue')}</h2>
           <Link
             to="/admin/verifications"
-            className="inline-flex min-h-[44px] items-center text-xs font-medium text-[#286B45] hover:underline"
+            className="inline-flex min-h-[44px] items-center text-xs font-medium text-[#2D4838] hover:underline"
           >
             {t('common.reviewAll')}
           </Link>
@@ -55,13 +55,13 @@ export default function AdminDashboardPage() {
           {verifications.map((item) => (
             <div
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#173F2A]/10 bg-[#EDF2EE]/50 px-4 py-3 text-xs"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2D4838]/10 bg-[#EAE3D6]/50 px-4 py-3 text-xs"
             >
               <div>
-                <p className="font-semibold text-[#173F2A]">
+                <p className="font-semibold text-[#2D4838]">
                   {item.farmerName} • {item.farmName}
                 </p>
-                <p className="text-[#173F2A]/65">
+                <p className="text-[#2D4838]/65">
                   {item.location} • {t('adminPortal.referenceLine').replace('{reference}', item.referenceMask)}
                 </p>
               </div>

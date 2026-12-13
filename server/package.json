@@ -8,10 +8,11 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node utils/seedDemo.js",
-    "test": "node tests/engine.test.mjs && node tests/phaseBEngine.test.mjs && node tests/phaseBEdgeCases.test.mjs && node tests/phase2.test.mjs && node tests/phase3.test.mjs",
+    "test": "node tests/engine.test.mjs && node tests/phaseBEngine.test.mjs && node tests/phaseBEdgeCases.test.mjs && node tests/phase2.test.mjs && node tests/phase3.test.mjs && node tests/loginErrorHandling.test.mjs",
     "test:engine": "node tests/engine.test.mjs && node tests/phaseBEngine.test.mjs",
     "test:phase2": "node tests/phase2.test.mjs",
-    "test:phase3": "node tests/phase3.test.mjs"
+    "test:phase3": "node tests/phase3.test.mjs",
+    "test:authErrors": "node tests/loginErrorHandling.test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

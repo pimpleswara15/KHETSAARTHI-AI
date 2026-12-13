@@ -69,16 +69,16 @@ export default function CropShowcase3D({ onSelectCrop }) {
     <div className="surface-card p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sprout className="h-4 w-4 text-[#286B45]" />
-          <h3 className="text-sm font-semibold text-[#173F2A]">{t('ui.interactiveShowcase')}</h3>
+          <Sprout className="h-4 w-4 text-[#2D4838]" />
+          <h3 className="text-sm font-semibold text-[#2D4838]">{t('ui.interactiveShowcase')}</h3>
         </div>
-        <span className="text-xs font-medium text-[#64748B] bg-[#EDF2EE] px-2.5 py-0.5 rounded-full">
+        <span className="text-xs font-medium text-[#5E6B5F] bg-[#EAE3D6] px-2.5 py-0.5 rounded-full">
           6 Procedural 3D Models • Drag to rotate • Scroll to zoom
         </span>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 items-center">
-        <div className="h-[270px] rounded-xl overflow-hidden border border-[#173F2A]/10">
+        <div className="h-[270px] rounded-xl overflow-hidden border border-[#2D4838]/10">
           <WebGLCanvasBoundary fallbackTitle={`${selectedName} 3D Preview Fallback`}>
             <Suspense fallback={<LoadingState message={`Loading 3D ${selectedName} model...`} />}>
               <CropShowcaseCanvas cropName={selectedName} />
@@ -95,8 +95,8 @@ export default function CropShowcase3D({ onSelectCrop }) {
                 onClick={() => handleSelect(crop.name)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors ${
                   crop.name === selectedName
-                    ? 'border-[#286B45] bg-[#286B45] text-white'
-                    : 'border-[#173F2A]/15 bg-white text-[#173F2A] hover:bg-[#EDF2EE]'
+                    ? 'border-[#2D4838] bg-[#2D4838] text-white'
+                    : 'border-[#2D4838]/15 bg-white text-[#2D4838] hover:bg-[#EAE3D6]'
                 }`}
               >
                 {crop.name}
@@ -104,36 +104,36 @@ export default function CropShowcase3D({ onSelectCrop }) {
             ))}
           </div>
 
-          <div className="rounded-xl border border-[#173F2A]/10 bg-[#EDF2EE]/60 p-4 text-xs space-y-2">
+          <div className="rounded-xl border border-[#2D4838]/10 bg-[#EAE3D6]/60 p-4 text-xs space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-[#173F2A]">{activeInfo.name}</p>
-              <span className="rounded-full bg-white border border-[#173F2A]/10 px-2 py-0.5 text-xs text-[#64748B]">
+              <p className="text-sm font-semibold text-[#2D4838]">{activeInfo.name}</p>
+              <span className="rounded-full bg-white border border-[#2D4838]/10 px-2 py-0.5 text-xs text-[#5E6B5F]">
                 {activeInfo.category}
               </span>
             </div>
-            <p className="text-[#173F2A]/80">
+            <p className="text-[#2D4838]/80">
               <span className="font-semibold">{t('ui.handlingWindow')}:</span> {activeInfo.window}
             </p>
-            <p className="text-[#64748B] leading-relaxed">{activeInfo.note}</p>
+            <p className="text-[#5E6B5F] leading-relaxed">{activeInfo.note}</p>
 
             {matchedLot ? (
-              <div className="border-t border-[#173F2A]/10 pt-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[#173F2A]">
+              <div className="border-t border-[#2D4838]/10 pt-2 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[#2D4838]">
                   In Demo Inventory:{' '}
-                  <strong className="text-[#286B45]">
+                  <strong className="text-[#2D4838]">
                     {formatQuantity(matchedLot.availableQtyKg)}
                   </strong>
                 </span>
-                <span className="font-semibold text-[#286B45]">
+                <span className="font-semibold text-[#2D4838]">
                   {formatCurrency(matchedLot.sellingPricePerKg)} / kg
                 </span>
               </div>
             ) : marketBench ? (
-              <p className="border-t border-[#173F2A]/10 pt-2 text-[#286B45] font-medium">
+              <p className="border-t border-[#2D4838]/10 pt-2 text-[#2D4838] font-medium">
                 Demo Market Benchmark: {formatCurrency(marketBench.indicativePricePerKg)} / kg
               </p>
             ) : (
-              <p className="border-t border-[#173F2A]/10 pt-2 text-[#64748B]">
+              <p className="border-t border-[#2D4838]/10 pt-2 text-[#5E6B5F]">
                 Not currently listed in My Farm demo inventory.
               </p>
             )}

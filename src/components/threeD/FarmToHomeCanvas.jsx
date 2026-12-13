@@ -313,9 +313,9 @@ function Stage1Farm({ soilTex }) {
       <PersonFigure
         position={[-14.8, 0, 1.9]}
         rotationY={Math.PI}
-        shirtColor="#F6F8F5"
+        shirtColor="#F3EDE2"
         pantsColor="#5A4B3C"
-        headwearColor="#F59E0B"
+        headwearColor="#E27D60"
         animateMode="harvest"
       />
 
@@ -426,21 +426,21 @@ function ProduceTransportVehicle({ scrollProgress, woodTex }) {
       {/* Chassis & Front Bumper */}
       <mesh position={[0, 0.44, 0]} castShadow>
         <boxGeometry args={[2.86, 0.18, 1.32]} />
-        <meshStandardMaterial color="#0F1F18" roughness={0.6} />
+        <meshStandardMaterial color="#2D4838" roughness={0.6} />
       </mesh>
       <mesh position={[1.44, 0.43, 0]} castShadow>
         <boxGeometry args={[0.1, 0.16, 1.36]} />
-        <meshStandardMaterial color="#F59E0B" roughness={0.45} metalness={0.4} />
+        <meshStandardMaterial color="#E27D60" roughness={0.45} metalness={0.4} />
       </mesh>
 
       {/* Cab & Roof Visor */}
       <mesh position={[0.82, 0.92, 0]} castShadow>
         <boxGeometry args={[1.05, 0.84, 1.26]} />
-        <meshStandardMaterial color="#F6F8F5" roughness={0.38} metalness={0.12} />
+        <meshStandardMaterial color="#F3EDE2" roughness={0.38} metalness={0.12} />
       </mesh>
       <mesh position={[0.86, 1.36, 0]} castShadow>
         <boxGeometry args={[1.1, 0.07, 1.3]} />
-        <meshStandardMaterial color="#173F2A" roughness={0.5} />
+        <meshStandardMaterial color="#2D4838" roughness={0.5} />
       </mesh>
       {/* Windshield & Side Mirrors */}
       <mesh position={[1.28, 1.02, 0]} rotation={[0, 0, -0.18]}>
@@ -450,7 +450,7 @@ function ProduceTransportVehicle({ scrollProgress, woodTex }) {
       {[-0.68, 0.68].map((z, idx) => (
         <mesh key={idx} position={[1.22, 0.98, z]}>
           <boxGeometry args={[0.08, 0.14, 0.06]} />
-          <meshStandardMaterial color="#0F1F18" />
+          <meshStandardMaterial color="#2D4838" />
         </mesh>
       ))}
 
@@ -489,7 +489,7 @@ function ProduceTransportVehicle({ scrollProgress, woodTex }) {
           </mesh>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.16, 0.16, 0.24, 12]} />
-            <meshStandardMaterial color="#F59E0B" roughness={0.4} metalness={0.5} />
+            <meshStandardMaterial color="#E27D60" roughness={0.4} metalness={0.5} />
           </mesh>
         </group>
       ))}
@@ -526,7 +526,7 @@ function Stage4BuyerMarket({ woodTex, terracottaTex, plasterTex }) {
 
       <mesh position={[0, 2.38, 0.38]}>
         <boxGeometry args={[3.2, 0.36, 0.08]} />
-        <meshStandardMaterial color="#173F2A" roughness={0.5} />
+        <meshStandardMaterial color="#2D4838" roughness={0.5} />
       </mesh>
 
       <pointLight position={[0, 1.75, 0.9]} color="#FFDCA0" intensity={1.1} distance={6} />
@@ -544,15 +544,15 @@ function Stage4BuyerMarket({ woodTex, terracottaTex, plasterTex }) {
         rotationY={-Math.PI / 3}
         shirtColor="#FFFFFF"
         pantsColor="#2E3833"
-        apronColor="#173F2A"
+        apronColor="#2D4838"
         animateMode="greet"
       />
       <PersonFigure
         position={[-0.22, 0.06, 1.85]}
         rotationY={Math.PI / 2.6}
-        shirtColor="#F6F8F5"
+        shirtColor="#F3EDE2"
         pantsColor="#5A4B3C"
-        headwearColor="#F59E0B"
+        headwearColor="#E27D60"
         animateMode="idle"
       />
     </group>
@@ -630,8 +630,8 @@ function Stage5CustomerHome({ woodTex, terracottaTex, plasterTex }) {
       <PersonFigure
         position={[0.98, 0.06, 0.85]}
         rotationY={-Math.PI / 2.2}
-        shirtColor="#D1FAE5"
-        pantsColor="#0F1F18"
+        shirtColor="#D9E7DC"
+        pantsColor="#2D4838"
         animateMode="welcome"
       />
     </group>
@@ -656,11 +656,11 @@ function SoftCloud({ position, speed = 0.05 }) {
       </mesh>
       <mesh position={[0.9, -0.15, 0.1]}>
         <sphereGeometry args={[0.8, 10, 8]} />
-        <meshStandardMaterial color="#FCECD0" transparent opacity={0.78} roughness={1} />
+        <meshStandardMaterial color="#FBF0E6" transparent opacity={0.78} roughness={1} />
       </mesh>
       <mesh position={[-0.85, -0.18, -0.05]}>
         <sphereGeometry args={[0.75, 10, 8]} />
-        <meshStandardMaterial color="#FCECD0" transparent opacity={0.78} roughness={1} />
+        <meshStandardMaterial color="#FBF0E6" transparent opacity={0.78} roughness={1} />
       </mesh>
     </group>
   );
@@ -820,7 +820,7 @@ export default function FarmToHomeCanvas({ scrollProgress = 0 }) {
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <hemisphereLight args={['#FCE9C3', '#173F2A', 0.45]} />
+      <hemisphereLight args={['#FCE9C3', '#2D4838', 0.45]} />
 
       <mesh position={[28, 10, -24]}>
         <sphereGeometry args={[2.2, 16, 16]} />

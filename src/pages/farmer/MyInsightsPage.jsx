@@ -38,7 +38,7 @@ export default function MyInsightsPage() {
     {
       key: 'estimatedImpact',
       label: t('insights.indicativeImpact'),
-      render: (r) => <span className="font-semibold text-[#286B45]">{r.estimatedImpact}</span>,
+      render: (r) => <span className="font-semibold text-[#2D4838]">{r.estimatedImpact}</span>,
     },
   ];
 
@@ -77,16 +77,16 @@ export default function MyInsightsPage() {
       >
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={profitRecords}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#173F2A18" />
-            <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#173F2A' }} />
-            <YAxis tick={{ fontSize: 12, fill: '#173F2A' }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#2D483818" />
+            <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#2D4838' }} />
+            <YAxis tick={{ fontSize: 12, fill: '#2D4838' }} />
             <Tooltip />
             <Area
               type="monotone"
               dataKey="potentialLossAvoided"
               name={t('insights.lossAvoidedSeries')}
-              stroke="#286B45"
-              fill="#34D399"
+              stroke="#2D4838"
+              fill="#8FBF9E"
               fillOpacity={0.35}
             />
           </AreaChart>
@@ -94,11 +94,11 @@ export default function MyInsightsPage() {
       </ChartContainer>
 
       <div className="space-y-3">
-        <h2 className="text-base font-semibold text-[#173F2A]">{t('insights.historyTitle')}</h2>
+        <h2 className="text-base font-semibold text-[#2D4838]">{t('insights.historyTitle')}</h2>
         <DataTable columns={historyColumns} rows={analysesHistory} />
       </div>
 
-      <p className="text-xs text-[#64748B]">{t('common.estimateDisclaimer')}</p>
+      <p className="text-xs text-[#5E6B5F]">{t('common.estimateDisclaimer')}</p>
     </div>
   );
 }

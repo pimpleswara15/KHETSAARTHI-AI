@@ -1,4 +1,5 @@
 import { API_CONFIG } from './apiConfig';
+import { userSafeMessage } from './errorMessages';
 
 const TOKEN_STORAGE_KEY = 'khetsaarthi_token';
 
@@ -53,15 +54,16 @@ export async function apiRequest(endpoint, { method = 'GET', body, isFormData = 
     });
   } catch (err) {
     if (err?.name === 'AbortError') {
+      console.error('[API] Request timed out:', targetUrl);
       throw new ApiError(
-        'Backend API request timed out after 15 seconds. Verify the Express server is healthy on port 5000.',
+        'The server is taking too long to respond. Please try again.',
         0,
         true
       );
     }
-    const detail = err?.message ? ` (${err.message})` : '';
+    console.error('[API] Network request failed:', targetUrl, err);
     throw new ApiError(
-      `Unable to reach the backend API server at ${API_CONFIG.baseUrl}. Verify the Express server is running on port 5000.${detail}`,
+      'Unable to connect to the server. Please check your connection and try again.',
       0,
       true
     );
@@ -77,7 +79,12 @@ export async function apiRequest(endpoint, { method = 'GET', body, isFormData = 
   }
 
   if (!response.ok || (payload && payload.success === false)) {
-    const message = payload?.message || `Request failed with status ${response.status}`;
+    // Second line of defence: even if a technical string slips past the server,
+    // it must not reach a screen.
+    const message = userSafeMessage(
+      payload?.message,
+      'Something went wrong. Please try again.'
+    );
     if (response.status === 401 && authToken) {
       setStoredToken(null);
     }

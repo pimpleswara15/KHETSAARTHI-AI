@@ -32,8 +32,8 @@ export default function AdminVerificationsPage() {
       label: t('adminPortal.farmerAndFarm'),
       render: (r) => (
         <div>
-          <p className="font-semibold text-[#0F1F18]">{r.farmerName}</p>
-          <p className="text-xs text-[#64748B]">
+          <p className="font-semibold text-[#2D4838]">{r.farmerName}</p>
+          <p className="text-xs text-[#5E6B5F]">
             {r.farmName} • {r.location}
           </p>
         </div>
@@ -44,8 +44,8 @@ export default function AdminVerificationsPage() {
       label: t('adminPortal.maskedReference'),
       render: (r) => (
         <div>
-          <p className="text-xs font-medium text-[#0F1F18]">{r.documentType}</p>
-          <p className="text-xs text-[#64748B]">{r.referenceMask}</p>
+          <p className="text-xs font-medium text-[#2D4838]">{r.documentType}</p>
+          <p className="text-xs text-[#5E6B5F]">{r.referenceMask}</p>
         </div>
       ),
     },
@@ -82,7 +82,7 @@ export default function AdminVerificationsPage() {
             type="button"
             onClick={() => handleReview(r.id, 'Not Verified')}
             disabled={r.status === 'Not Verified'}
-            className="btn-secondary min-h-[44px] py-1 px-2.5 text-xs text-[#B91C1C]"
+            className="btn-secondary min-h-[44px] py-1 px-2.5 text-xs text-[#A83324]"
           >
             {t('adminPortal.markNotVerified')}
           </button>
@@ -100,13 +100,13 @@ export default function AdminVerificationsPage() {
 
       {dataError && <ErrorState message={dataError} onRetry={syncFromBackend} />}
       {actionError && (
-        <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-2.5 text-xs text-[#B91C1C]">
+        <div className="rounded-lg border border-[#E3A392] bg-[#F9EAE4] px-4 py-2.5 text-xs text-[#A83324]">
           {actionError}
         </div>
       )}
 
-      <div className="rounded-xl border border-[#0F1F18]/10 bg-white p-4 flex items-start gap-3 text-xs text-[#0F1F18]/80">
-        <ShieldCheck className="h-4 w-4 text-[#173F2A] mt-0.5 shrink-0" />
+      <div className="rounded-xl border border-[#2D4838]/10 bg-white p-4 flex items-start gap-3 text-xs text-[#2D4838]/80">
+        <ShieldCheck className="h-4 w-4 text-[#2D4838] mt-0.5 shrink-0" />
         <p>{t('adminPortal.privacyScopeRule')}</p>
       </div>
 

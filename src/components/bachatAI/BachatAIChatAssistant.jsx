@@ -406,9 +406,9 @@ export default function BachatAIChatAssistant({ onStateChange }) {
 
   return (
     <div className="surface-card overflow-hidden flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#173F2A]/10 bg-[#0B291E] text-white px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2D4838]/10 bg-[#1E3227] text-white px-5 py-3.5">
         <div className="flex items-center gap-2">
-          <Bot className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
+          <Bot className="h-4 w-4 text-[#8FBF9E]" aria-hidden="true" />
           <h3 className="text-sm font-semibold">{t('copilot.title')}</h3>
         </div>
         <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/75">
@@ -416,28 +416,28 @@ export default function BachatAIChatAssistant({ onStateChange }) {
         </span>
       </div>
 
-      <div className="border-b border-[#173F2A]/10 bg-[#F1F7F3] px-5 py-2.5 flex items-start gap-2 text-xs text-[#173F2A]/85">
-        <Info className="mt-0.5 h-3.5 w-3.5 text-[#286B45] shrink-0" aria-hidden="true" />
+      <div className="border-b border-[#2D4838]/10 bg-[#E9F1EA] px-5 py-2.5 flex items-start gap-2 text-xs text-[#2D4838]/85">
+        <Info className="mt-0.5 h-3.5 w-3.5 text-[#2D4838] shrink-0" aria-hidden="true" />
         <span>{t('copilot.intro')}</span>
       </div>
 
       {serviceNote && (
-        <div className="border-b border-[#F59E0B]/40 bg-[#FEF3C7] px-5 py-2 text-xs text-[#7C2D12]" role="status">
+        <div className="border-b border-[#E27D60]/40 bg-[#F7DCD1] px-5 py-2 text-xs text-[#8A3D26]" role="status">
           {serviceNote}
         </div>
       )}
 
-      <div className="border-b border-[#173F2A]/10 bg-white px-5 py-4">
+      <div className="border-b border-[#2D4838]/10 bg-white px-5 py-4">
         <VoiceInputButton variant="hero" onSendText={(spokenText) => sendMessage(spokenText)} />
-        <div className="mt-3 rounded-lg bg-[#F6F8F5] px-3 py-2 text-center text-xs text-[#64748B]">
-          <p className="font-semibold text-[#0F1F18]">{t('copilot.helpTitle')}</p>
+        <div className="mt-3 rounded-lg bg-[#F3EDE2] px-3 py-2 text-center text-xs text-[#5E6B5F]">
+          <p className="font-semibold text-[#2D4838]">{t('copilot.helpTitle')}</p>
           <p className="mt-0.5">{t('copilot.helpExample')}</p>
           <p className="mt-1">{t('copilot.commandHelp')}</p>
         </div>
       </div>
 
-      <div className="border-b border-[#173F2A]/10 px-5 py-3 bg-white">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+      <div className="border-b border-[#2D4838]/10 px-5 py-3 bg-white">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#5E6B5F]">
           {t('copilot.suggestedTitle')}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -446,7 +446,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
               key={key}
               type="button"
               onClick={() => sendMessage(t(key))}
-              className="min-h-[44px] rounded-full border border-[#173F2A]/15 bg-[#EDF2EE] px-3 py-1.5 text-xs text-[#173F2A] hover:bg-[#E7F6EF] transition-colors"
+              className="min-h-[44px] rounded-full border border-[#2D4838]/15 bg-[#EAE3D6] px-3 py-1.5 text-xs text-[#2D4838] hover:bg-[#E9F1EA] transition-colors"
             >
               {t(key)}
             </button>
@@ -454,7 +454,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
         </div>
       </div>
 
-      <div className="min-h-[280px] max-h-[420px] overflow-y-auto bg-[#EDF2EE]/40 p-5 space-y-4">
+      <div className="min-h-[280px] max-h-[420px] overflow-y-auto bg-[#EAE3D6]/40 p-5 space-y-4">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -463,8 +463,8 @@ export default function BachatAIChatAssistant({ onStateChange }) {
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full shrink-0 ${
                 msg.sender === 'user'
-                  ? 'bg-[#173F2A] text-white'
-                  : 'bg-[#D1FAE5] text-[#173F2A]'
+                  ? 'bg-[#2D4838] text-white'
+                  : 'bg-[#D9E7DC] text-[#2D4838]'
               }`}
             >
               {msg.sender === 'user' ? (
@@ -476,14 +476,14 @@ export default function BachatAIChatAssistant({ onStateChange }) {
             <div
               className={`max-w-[82%] rounded-2xl border px-4 py-3 text-sm leading-relaxed ${
                 msg.sender === 'user'
-                  ? 'bg-[#173F2A] text-white border-[#173F2A]'
+                  ? 'bg-[#2D4838] text-white border-[#2D4838]'
                   : msg.outcome === 'error'
-                  ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FCA5A5]'
-                  : 'bg-white text-[#173F2A] border-[#173F2A]/10'
+                  ? 'bg-[#F9EAE4] text-[#A83324] border-[#E3A392]'
+                  : 'bg-white text-[#2D4838] border-[#2D4838]/10'
               }`}
             >
               {msg.kind === 'confirm' && !msg.resolved && (
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#286B45]">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#2D4838]">
                   {t('copilot.confirmTitle')}
                 </p>
               )}
@@ -494,7 +494,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
                   <button
                     type="button"
                     onClick={() => confirmHarvest(msg)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#173F2A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0B291E]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#2D4838] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1E3227]"
                   >
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('copilot.confirmAdd')}
@@ -502,7 +502,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
                   <button
                     type="button"
                     onClick={() => cancelHarvest(msg)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#173F2A]/20 px-3 py-1.5 text-xs font-semibold text-[#173F2A] hover:bg-[#EDF2EE]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#2D4838]/20 px-3 py-1.5 text-xs font-semibold text-[#2D4838] hover:bg-[#EAE3D6]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('copilot.confirmCancel')}
@@ -512,7 +512,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
 
               <p
                 className={`mt-1 text-xs ${
-                  msg.sender === 'user' ? 'text-white/65' : 'text-[#64748B]'
+                  msg.sender === 'user' ? 'text-white/65' : 'text-[#5E6B5F]'
                 }`}
               >
                 {msg.timestamp}
@@ -524,7 +524,7 @@ export default function BachatAIChatAssistant({ onStateChange }) {
         {loading && <LoadingState message={t('copilot.thinking')} />}
       </div>
 
-      <div className="border-t border-[#173F2A]/10 bg-white p-4">
+      <div className="border-t border-[#2D4838]/10 bg-white p-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();

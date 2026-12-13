@@ -53,7 +53,7 @@ function SurplusFieldRows({
     });
   });
 
-  const borderColor = potentialSurplus > 0 ? '#F59E0B' : '#286B45';
+  const borderColor = potentialSurplus > 0 ? '#E27D60' : '#2D4838';
   const borderPoints = [
     [-1.85, 0.08, -1.3],
     [1.85, 0.08, -1.3],
@@ -76,12 +76,12 @@ function SurplusFieldRows({
         {plants.map((p, idx) => {
           const color =
             p.zone === 'committed'
-              ? '#34D399'
+              ? '#8FBF9E'
               : p.zone === 'surplus'
-              ? '#F59E0B'
-              : '#286B45';
+              ? '#E27D60'
+              : '#2D4838';
           const emissive =
-            p.zone === 'surplus' ? (riskLevel === 'high' ? '#F59E0B' : '#8A5A00') : '#000000';
+            p.zone === 'surplus' ? (riskLevel === 'high' ? '#E27D60' : '#8F4223') : '#000000';
           return (
             <group key={idx} position={[p.x, 0.24, p.z]}>
               <mesh castShadow>
@@ -100,7 +100,7 @@ function SurplusFieldRows({
 
       {potentialSurplus > 0 && (
         <Html position={[0, 1.0, 0]} center distanceFactor={8} zIndexRange={[10, 0]}>
-          <div className="rounded-lg border border-[#F59E0B] bg-[#0B291E]/90 px-2.5 py-1 text-xs font-semibold text-[#FBE5B0] whitespace-nowrap shadow">
+          <div className="rounded-lg border border-[#E27D60] bg-[#1E3227]/90 px-2.5 py-1 text-xs font-semibold text-[#FBE5B0] whitespace-nowrap shadow">
             Surplus Highlight: {potentialSurplus} kg
           </div>
         </Html>
@@ -123,7 +123,7 @@ export default function SurplusFieldCanvas({
       camera={{ position: [3.2, 2.5, 3.6], fov: 40 }}
       style={{ width: '100%', height: '100%' }}
     >
-      <color attach="background" args={['#EDF2EE']} />
+      <color attach="background" args={['#EAE3D6']} />
       <ambientLight intensity={0.7} />
       <directionalLight position={[4, 6, 3]} intensity={1.1} castShadow />
 

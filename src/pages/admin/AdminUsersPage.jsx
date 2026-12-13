@@ -34,7 +34,7 @@ export default function AdminUsersPage() {
       label: t('adminPortal.verification'),
       render: (r) =>
         r.verificationStatus === 'N/A' ? (
-          <span className="text-xs text-[#173F2A]/50">{t('common.notAvailable')}</span>
+          <span className="text-xs text-[#2D4838]/50">{t('common.notAvailable')}</span>
         ) : (
           <StatusBadge status={r.verificationStatus} />
         ),
@@ -56,14 +56,14 @@ export default function AdminUsersPage() {
           className="input-base max-w-sm"
         />
 
-        <div className="inline-flex rounded-lg border border-[#173F2A]/15 bg-[#EDF2EE] p-1">
+        <div className="inline-flex rounded-lg border border-[#2D4838]/15 bg-[#EAE3D6] p-1">
           {['All', 'Farmer', 'Buyer'].map((role) => (
             <button
               key={role}
               type="button"
               onClick={() => setRoleFilter(role)}
               className={`min-h-[44px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                roleFilter === role ? 'bg-white text-[#173F2A]' : 'text-[#173F2A]/70'
+                roleFilter === role ? 'bg-white text-[#2D4838]' : 'text-[#2D4838]/70'
               }`}
             >
               {role === 'All' ? t('common.all') : role === 'Farmer' ? t('common.farmer') : t('common.buyer')}

@@ -54,7 +54,7 @@ export default function NotificationsPage() {
             onClick={markAllNotificationsRead}
             className="btn-secondary min-h-[44px] text-xs"
           >
-            <CheckCheck className="h-4 w-4 text-[#286B45]" />
+            <CheckCheck className="h-4 w-4 text-[#2D4838]" />
             <span>{t('notifications.markAllRead')}</span>
           </button>
         }
@@ -70,8 +70,8 @@ export default function NotificationsPage() {
               onClick={() => setSelectedCategory(option.value)}
               className={`min-h-[44px] rounded-full px-3 py-1.5 text-xs font-medium border transition-colors ${
                 selectedCategory === option.value
-                  ? 'border-[#286B45] bg-[#286B45] text-white'
-                  : 'border-[#173F2A]/15 bg-white text-[#173F2A]/80 hover:bg-[#EDF2EE]'
+                  ? 'border-[#2D4838] bg-[#2D4838] text-white'
+                  : 'border-[#2D4838]/15 bg-white text-[#2D4838]/80 hover:bg-[#EAE3D6]'
               }`}
             >
               {t(option.key)}
@@ -79,12 +79,12 @@ export default function NotificationsPage() {
           ))}
         </div>
 
-        <label className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[#173F2A] cursor-pointer">
+        <label className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[#2D4838] cursor-pointer">
           <input
             type="checkbox"
             checked={unreadOnly}
             onChange={(e) => setUnreadOnly(e.target.checked)}
-            className="accent-[#286B45]"
+            className="accent-[#2D4838]"
           />
           <span>{t('notifications.unreadOnly')}</span>
         </label>
@@ -99,20 +99,20 @@ export default function NotificationsPage() {
             <div
               key={n.id}
               className={`surface-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                !n.read ? 'border-[#286B45]/40 bg-[#F1F7F3]/50' : ''
+                !n.read ? 'border-[#2D4838]/40 bg-[#E9F1EA]/50' : ''
               }`}
             >
               <div className="flex items-start gap-3">
                 <div
                   className={`mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg shrink-0 ${
-                    !n.read ? 'bg-[#286B45] text-white' : 'bg-[#EDF2EE] text-[#173F2A]/60'
+                    !n.read ? 'bg-[#2D4838] text-white' : 'bg-[#EAE3D6] text-[#2D4838]/60'
                   }`}
                 >
                   <Bell className="h-4 w-4" />
                 </div>
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-white border border-[#173F2A]/15 px-2 py-0.5 text-xs font-medium text-[#173F2A]/80">
+                    <span className="rounded-full bg-white border border-[#2D4838]/15 px-2 py-0.5 text-xs font-medium text-[#2D4838]/80">
                       {t(
                         `notifications.categories.${
                           CATEGORY_KEY_BY_VALUE[n.category] || 'all'
@@ -120,14 +120,14 @@ export default function NotificationsPage() {
                         n.category
                       )}
                     </span>
-                    <span className="text-xs text-[#173F2A]/55">
+                    <span className="text-xs text-[#2D4838]/55">
                       {formatDateTime(n.timestamp)}
                     </span>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#173F2A]">
+                  <h3 className="text-sm font-semibold text-[#2D4838]">
                     {fill(t(n.titleKey, n.title), n.titleParams)}
                   </h3>
-                  <p className="text-xs text-[#173F2A]/75">
+                  <p className="text-xs text-[#2D4838]/75">
                     {fill(t(n.descriptionKey, n.description), n.descriptionParams)}
                   </p>
                 </div>
@@ -145,7 +145,7 @@ export default function NotificationsPage() {
                 <button
                   type="button"
                   onClick={() => toggleNotificationRead(n.id)}
-                  className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#286B45] hover:bg-[#E7F6EF]"
+                  className="inline-flex min-h-[44px] items-center rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#2D4838] hover:bg-[#E9F1EA]"
                 >
                   {n.read ? t('notifications.markUnread') : t('notifications.markRead')}
                 </button>

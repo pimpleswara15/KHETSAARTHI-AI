@@ -76,13 +76,13 @@ export default function SurplusLossDetection({ onStateChange }) {
   const hasCropQuantityData = result.effectiveAvailable > 0 || result.committed > 0;
 
   const breakdownChartData = [
-    { name: 'Committed / Sold', qty: result.committed, color: '#34D399' },
+    { name: 'Committed / Sold', qty: result.committed, color: '#8FBF9E' },
     {
       name: 'Covered by Demand',
       qty: Math.min(result.effectiveAvailable, result.expectedDemand),
-      color: '#286B45',
+      color: '#2D4838',
     },
-    { name: 'Potential Surplus', qty: result.potentialSurplus, color: '#F59E0B' },
+    { name: 'Potential Surplus', qty: result.potentialSurplus, color: '#E27D60' },
   ];
 
   const handleRun = (e) => {
@@ -116,7 +116,7 @@ export default function SurplusLossDetection({ onStateChange }) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       <form onSubmit={handleRun} className="lg:col-span-5 surface-card p-5 space-y-4">
-        <h3 className="text-base font-semibold text-[#173F2A]">{t('bachatAI.surplus.title')}</h3>
+        <h3 className="text-base font-semibold text-[#2D4838]">{t('bachatAI.surplus.title')}</h3>
 
         <FormField label={t('bachatAI.surplus.useFarmCrop')} htmlFor="sur-farm-crop">
           {farmerCrops.length > 0 ? (
@@ -133,7 +133,7 @@ export default function SurplusLossDetection({ onStateChange }) {
               ))}
             </select>
           ) : (
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#5E6B5F]">
               No crops in My Farm yet. Enter custom values below or add a crop in My Farm.
             </p>
           )}
@@ -219,7 +219,7 @@ export default function SurplusLossDetection({ onStateChange }) {
         </button>
 
         {savedFeedback && (
-          <p className="text-xs font-medium text-[#286B45] text-center">
+          <p className="text-xs font-medium text-[#2D4838] text-center">
             Analysis logged to Insights history.
           </p>
         )}
@@ -237,17 +237,17 @@ export default function SurplusLossDetection({ onStateChange }) {
             <div className="surface-card p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#173F2A]">
+                  <h3 className="text-sm font-semibold text-[#2D4838]">
                     3D Surplus Field Visualization ({form.cropName || 'Crop'})
                   </h3>
-                  <p className="text-xs text-[#64748B]">
-                    Green = covered by demand • Sage = committed • Amber = potential surplus
+                  <p className="text-xs text-[#5E6B5F]">
+                    Forest = covered by demand • Sage = committed • Coral = potential surplus
                   </p>
                 </div>
                 <StatusBadge status={result.riskLevel} />
               </div>
 
-              <div className="h-[240px] rounded-xl overflow-hidden border border-[#173F2A]/10">
+              <div className="h-[240px] rounded-xl overflow-hidden border border-[#2D4838]/10">
                 <WebGLCanvasBoundary fallbackTitle="3D Surplus Field Fallback">
                   <Suspense fallback={<LoadingState message="Rendering 3D Surplus Field..." />}>
                     <SurplusFieldCanvas
@@ -264,42 +264,42 @@ export default function SurplusLossDetection({ onStateChange }) {
 
             <div className="surface-card p-5 space-y-4">
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-[#173F2A]/10 bg-[#EDF2EE]/70 p-4">
-                  <p className="text-xs text-[#64748B]">{t('bachatAI.surplus.effectiveAvailable')}</p>
-                  <p className="mt-1 text-xl font-bold text-[#173F2A]">
+                <div className="rounded-xl border border-[#2D4838]/10 bg-[#EAE3D6]/70 p-4">
+                  <p className="text-xs text-[#5E6B5F]">{t('bachatAI.surplus.effectiveAvailable')}</p>
+                  <p className="mt-1 text-xl font-bold text-[#2D4838]">
                     {formatQuantity(result.effectiveAvailable)}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#F59E0B]/60 bg-[#FBF4E2] p-4">
-                  <p className="text-xs text-[#8A5A00]">{t('bachatAI.surplus.potentialSurplus')}</p>
-                  <p className="mt-1 text-xl font-bold text-[#8A5A00]">
+                <div className="rounded-xl border border-[#E27D60]/60 bg-[#FBF8F1] p-4">
+                  <p className="text-xs text-[#8F4223]">{t('bachatAI.surplus.potentialSurplus')}</p>
+                  <p className="mt-1 text-xl font-bold text-[#8F4223]">
                     {formatQuantity(result.potentialSurplus)}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#173F2A]/10 bg-[#EDF2EE]/70 p-4">
-                  <p className="text-xs text-[#64748B]">{t('bachatAI.surplus.valueAtRisk')}</p>
-                  <p className="mt-1 text-xl font-bold text-[#286B45]">
+                <div className="rounded-xl border border-[#2D4838]/10 bg-[#EAE3D6]/70 p-4">
+                  <p className="text-xs text-[#5E6B5F]">{t('bachatAI.surplus.valueAtRisk')}</p>
+                  <p className="mt-1 text-xl font-bold text-[#2D4838]">
                     {formatCurrency(result.valueAtRisk)}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#173F2A]/10 bg-[#EDF2EE] px-3.5 py-2.5 text-xs text-[#173F2A]/80">
+              <div className="rounded-lg border border-[#2D4838]/10 bg-[#EAE3D6] px-3.5 py-2.5 text-xs text-[#2D4838]/80">
                 <span className="font-semibold">{t('ui.formula')}:</span> Potential surplus = max(0, available
                 uncommitted stock − expected remaining demand) = max(0, {result.effectiveAvailable} −{' '}
                 {result.expectedDemand}) ={' '}
                 <span className="font-bold">{result.potentialSurplus} kg</span>.
               </div>
 
-              <div className="rounded-xl border border-[#34D399]/50 bg-[#F1F7F3] p-4 flex items-start gap-3">
+              <div className="rounded-xl border border-[#8FBF9E]/50 bg-[#E9F1EA] p-4 flex items-start gap-3">
                 {result.potentialSurplus > 0 ? (
-                  <AlertTriangle className="h-4 w-4 text-[#F59E0B] mt-0.5 shrink-0" />
+                  <AlertTriangle className="h-4 w-4 text-[#A9522F] mt-0.5 shrink-0" />
                 ) : (
-                  <CheckCircle2 className="h-4 w-4 text-[#286B45] mt-0.5 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-[#2D4838] mt-0.5 shrink-0" />
                 )}
-                <div className="text-xs text-[#173F2A]/85 space-y-1">
+                <div className="text-xs text-[#2D4838]/85 space-y-1">
                   <p className="font-semibold">{t('bachatAI.surplus.nextAction')}</p>
                   <p>{suggestedAction}</p>
                 </div>
@@ -313,9 +313,9 @@ export default function SurplusLossDetection({ onStateChange }) {
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={breakdownChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#173F2A18" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#173F2A' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#173F2A' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#2D483818" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#2D4838' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#2D4838' }} />
                   <Tooltip />
                   <Bar dataKey="qty" name="Quantity (kg)" radius={[4, 4, 0, 0]}>
                     {breakdownChartData.map((entry, idx) => (
@@ -328,7 +328,7 @@ export default function SurplusLossDetection({ onStateChange }) {
           </>
         )}
 
-        <p className="text-xs text-[#64748B]">{t('common.estimateDisclaimer')}</p>
+        <p className="text-xs text-[#5E6B5F]">{t('common.estimateDisclaimer')}</p>
       </div>
     </div>
   );

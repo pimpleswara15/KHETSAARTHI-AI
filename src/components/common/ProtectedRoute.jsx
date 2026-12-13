@@ -10,7 +10,7 @@ export default function ProtectedRoute({ allowedRoles = [], children }) {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f6f8f5] p-6">
+      <div className="min-h-screen flex items-center justify-center bg-[#f3ede2] p-6">
         <div className="w-full max-w-sm">
           <LoadingState message={t('common.verifyingSession')} />
         </div>

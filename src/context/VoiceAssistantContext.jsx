@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { useAppData } from './AppDataContext';
 import { useTranslation } from '../hooks/useTranslation';
-import { parseVoiceCommand, speechCodeFor, VOICE_LANGUAGES } from '../services/voiceIntents';
+import { parseVoiceCommand, resolveRolePath, speechCodeFor, VOICE_LANGUAGES } from '../services/voiceIntents';
 
 const VoiceAssistantContext = createContext(null);
 
@@ -138,7 +138,11 @@ export function VoiceAssistantProvider({ children }) {
 
       if (result.type === 'navigate') {
         navigate(result.path);
-        report(`Opening ${result.label}.`, 'success');
+        // A login redirect is not a success: say why we are opening sign-in.
+        report(
+          result.message || `Opening ${result.label}.`,
+          result.requiresAuth ? 'warn' : 'success'
+        );
         return;
       }
 
@@ -171,14 +175,18 @@ export function VoiceAssistantProvider({ children }) {
             report('Only a farmer account can add crops.', 'error');
             return;
           }
-          navigate('/farmer/harvest');
+          // Open the existing crops page with its add-crop form requested.
+          navigate('/farmer/harvest?add=1');
           report('Opening the add crop form.', 'success');
           return;
         }
 
         if (result.action === 'update-profile') {
-          const path =
-            role === 'buyer' ? '/buyer/profile' : role === 'admin' ? '/admin/dashboard' : '/farmer/settings';
+          const path = resolveRolePath('profile', role);
+          if (!path) {
+            report('I could not work out which profile to open. Please sign in again.', 'error');
+            return;
+          }
           navigate(path);
           report('Opening your profile.', 'success');
           return;

@@ -33,8 +33,8 @@ import AdminVerificationsPage from '../pages/admin/AdminVerificationsPage';
 function NotFoundPage() {
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
-      <h1 className="text-3xl font-bold text-[#0F1F18]">404 — Page Not Found</h1>
-      <p className="text-sm text-[#64748B]">
+      <h1 className="text-3xl font-bold text-[#2D4838]">404 — Page Not Found</h1>
+      <p className="text-sm text-[#5E6B5F]">
         The requested route does not exist in KhetSaarthi AI.
       </p>
       <Link to="/" className="btn-primary">

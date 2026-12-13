@@ -153,7 +153,7 @@ export default function SmartSellingSimulator({ onStateChange }) {
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5 surface-card p-5 space-y-4">
-          <h3 className="text-base font-semibold text-[#173F2A]">{t('bachatAI.simulator.title')}</h3>
+          <h3 className="text-base font-semibold text-[#2D4838]">{t('bachatAI.simulator.title')}</h3>
 
           <FormField label={t('bachatAI.surplus.useFarmCrop')} htmlFor="sim-crop">
             <select
@@ -289,32 +289,32 @@ export default function SmartSellingSimulator({ onStateChange }) {
         <div className="lg:col-span-7 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             {[
-              { title: scenarios.labelA, data: scenarios.a, accent: 'border-[#173F2A]/15' },
+              { title: scenarios.labelA, data: scenarios.a, accent: 'border-[#2D4838]/15' },
               {
                 title: scenarios.labelB,
                 data: scenarios.b,
-                accent: 'border-[#286B45]/40 bg-[#F1F7F3]/50',
+                accent: 'border-[#2D4838]/40 bg-[#E9F1EA]/50',
               },
             ].map((card, i) => (
               <div key={i} className={`surface-card p-5 space-y-3 ${card.accent}`}>
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-sm font-semibold text-[#173F2A]">{card.title}</h4>
-                  <span className="text-xs text-[#64748B]">{formatQuantity(card.data.qty)}</span>
+                  <h4 className="text-sm font-semibold text-[#2D4838]">{card.title}</h4>
+                  <span className="text-xs text-[#5E6B5F]">{formatQuantity(card.data.qty)}</span>
                 </div>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-[#64748B]">{t('bachatAI.simulator.grossRevenue')}</span>
+                    <span className="text-[#5E6B5F]">{t('bachatAI.simulator.grossRevenue')}</span>
                     <span className="font-semibold">{formatCurrency(card.data.grossRevenue)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#64748B]">{t('bachatAI.simulator.totalExpenses')}</span>
+                    <span className="text-[#5E6B5F]">{t('bachatAI.simulator.totalExpenses')}</span>
                     <span className="font-semibold">{formatCurrency(card.data.totalExpenses)}</span>
                   </div>
-                  <div className="border-t border-[#173F2A]/10 pt-2 flex justify-between text-sm">
-                    <span className="font-semibold text-[#173F2A]">{t('bachatAI.simulator.netProfit')}</span>
+                  <div className="border-t border-[#2D4838]/10 pt-2 flex justify-between text-sm">
+                    <span className="font-semibold text-[#2D4838]">{t('bachatAI.simulator.netProfit')}</span>
                     <span
                       className={`font-bold ${
-                        card.data.netProfit >= 0 ? 'text-[#286B45]' : 'text-[#B91C1C]'
+                        card.data.netProfit >= 0 ? 'text-[#2D4838]' : 'text-[#A83324]'
                       }`}
                     >
                       {formatCurrency(card.data.netProfit)}
@@ -325,9 +325,9 @@ export default function SmartSellingSimulator({ onStateChange }) {
             ))}
           </div>
 
-          <div className="rounded-xl border border-[#34D399]/50 bg-[#F1F7F3] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#173F2A]">
+          <div className="rounded-xl border border-[#8FBF9E]/50 bg-[#E9F1EA] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#2D4838]">
             <span className="font-medium">Difference between scenarios (B − A):</span>
-            <span className={`font-bold ${profitDiff >= 0 ? 'text-[#286B45]' : 'text-[#B91C1C]'}`}>
+            <span className={`font-bold ${profitDiff >= 0 ? 'text-[#2D4838]' : 'text-[#A83324]'}`}>
               {profitDiff >= 0 ? '+' : ''}
               {formatCurrency(profitDiff)} estimated net margin
             </span>
@@ -340,21 +340,21 @@ export default function SmartSellingSimulator({ onStateChange }) {
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#173F2A18" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#173F2A' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#173F2A' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#2D483818" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#2D4838' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#2D4838' }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="Revenue" fill="#34D399" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="TotalCost" name="Total Cost" fill="#64748B" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="NetProfit" name="Net Profit" fill="#286B45" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Revenue" fill="#8FBF9E" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="TotalCost" name="Total Cost" fill="#5E6B5F" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="NetProfit" name="Net Profit" fill="#2D4838" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartContainer>
         </div>
       </div>
 
-      <p className="text-xs text-[#64748B]">{t('common.estimateDisclaimer')}</p>
+      <p className="text-xs text-[#5E6B5F]">{t('common.estimateDisclaimer')}</p>
     </div>
   );
 }

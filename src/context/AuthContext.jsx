@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
+import AuthContext from './authContextDefinition';
 import { API_CONFIG } from '../services/apiConfig';
 import { apiRequest, getStoredToken, setStoredToken } from '../services/apiClient';
-
-const AuthContext = createContext(null);
+import { userSafeMessage } from '../services/errorMessages';
 
 // Demo mode must survive an accidental refresh on stage. sessionStorage keeps it
 // for the tab, but logging in (or closing the tab) still clears it.
@@ -59,7 +59,9 @@ export function AuthProvider({ children }) {
       setUser(null);
       setProfile(null);
       if (err.status === 401) {
-        setAuthError(err.message || 'Session expired. Please sign in again.');
+        setAuthError(
+          userSafeMessage(err.message, 'Your session expired. Please sign in again.')
+        );
       }
       return null;
     } finally {
@@ -158,6 +160,8 @@ export function AuthProvider({ children }) {
   );
 }
 
+// The context object itself lives in authContextDefinition.js so that editing
+// this provider file during development never swaps the context instance.
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {

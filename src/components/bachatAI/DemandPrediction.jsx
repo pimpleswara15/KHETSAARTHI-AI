@@ -163,25 +163,25 @@ export default function DemandPrediction({ onStateChange }) {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-4">
           <div className="surface-card p-5 space-y-1.5">
-            <span className="inline-block rounded-full bg-[#EDF2EE] px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
+            <span className="inline-block rounded-full bg-[#EAE3D6] px-2.5 py-0.5 text-xs font-medium text-[#5E6B5F]">
               {t('bachatAI.demand.demoEstimateTag')}
             </span>
-            <p className="text-xs text-[#64748B] pt-1">{t('bachatAI.demand.estimatedDemand')}</p>
-            <p className="text-2xl font-bold text-[#173F2A]">
+            <p className="text-xs text-[#5E6B5F] pt-1">{t('bachatAI.demand.estimatedDemand')}</p>
+            <p className="text-2xl font-bold text-[#2D4838]">
               {formatQuantity(estimate.estimatedDemand)}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="surface-card p-4 space-y-1">
-              <p className="text-xs text-[#64748B]">{t('bachatAI.demand.oversupply')}</p>
-              <p className="text-xl font-bold text-[#B91C1C]">
+              <p className="text-xs text-[#5E6B5F]">{t('bachatAI.demand.oversupply')}</p>
+              <p className="text-xl font-bold text-[#A83324]">
                 {formatQuantity(estimate.potentialOversupply)}
               </p>
             </div>
             <div className="surface-card p-4 space-y-1">
-              <p className="text-xs text-[#64748B]">{t('bachatAI.demand.recommendedQty')}</p>
-              <p className="text-xl font-bold text-[#286B45]">
+              <p className="text-xs text-[#5E6B5F]">{t('bachatAI.demand.recommendedQty')}</p>
+              <p className="text-xl font-bold text-[#2D4838]">
                 {formatQuantity(estimate.recommendedSellQty)}
               </p>
             </div>
@@ -197,11 +197,11 @@ export default function DemandPrediction({ onStateChange }) {
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#173F2A18" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#173F2A' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#173F2A' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#2D483818" />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#2D4838' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#2D4838' }} />
                 <Tooltip />
-                <Bar dataKey="kg" name="Quantity (kg)" fill="#286B45" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="kg" name="Quantity (kg)" fill="#2D4838" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartContainer>
@@ -211,12 +211,12 @@ export default function DemandPrediction({ onStateChange }) {
       {/* Assumptions & Limitations */}
       <div className="surface-card p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-sm font-semibold text-[#173F2A] flex items-center gap-2">
-            <Info className="h-4 w-4 text-[#286B45]" />
+          <h4 className="text-sm font-semibold text-[#2D4838] flex items-center gap-2">
+            <Info className="h-4 w-4 text-[#2D4838]" />
             {t('bachatAI.demand.assumptionsTitle')}
           </h4>
           <div className="flex items-center gap-2">
-            {saved && <span className="text-xs font-medium text-[#286B45]">{t('ui.savedToInsights')}</span>}
+            {saved && <span className="text-xs font-medium text-[#2D4838]">{t('ui.savedToInsights')}</span>}
             <button type="button" onClick={handleLogEstimate} className="btn-secondary py-1.5 px-3 text-xs">
               Save Snapshot to Insights
             </button>
@@ -224,23 +224,23 @@ export default function DemandPrediction({ onStateChange }) {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3 text-xs">
-          <div className="rounded-lg bg-[#EDF2EE] p-3">
-            <p className="font-semibold text-[#173F2A]">{t('bachatAI.demand.historicalTag')}</p>
-            <p className="mt-1 text-[#64748B]">
+          <div className="rounded-lg bg-[#EAE3D6] p-3">
+            <p className="font-semibold text-[#2D4838]">{t('bachatAI.demand.historicalTag')}</p>
+            <p className="mt-1 text-[#5E6B5F]">
               Demo regional daily absorption baseline for {cropName}: ~
               {formatQuantity(marketBaseline.baselineDailyDemandKg)}/day.
             </p>
           </div>
-          <div className="rounded-lg bg-[#EDF2EE] p-3">
-            <p className="font-semibold text-[#173F2A]">{t('bachatAI.demand.demoEstimateTag')}</p>
-            <p className="mt-1 text-[#64748B]">
+          <div className="rounded-lg bg-[#EAE3D6] p-3">
+            <p className="font-semibold text-[#2D4838]">{t('bachatAI.demand.demoEstimateTag')}</p>
+            <p className="mt-1 text-[#5E6B5F]">
               Deterministic formula: baseline × {periodObj.value} days × factor ({periodObj.factor}).
               Covers ~{estimate.coveragePercent}% of your available stock.
             </p>
           </div>
-          <div className="rounded-lg bg-[#F1F7F3] border border-[#34D399]/40 p-3">
-            <p className="font-semibold text-[#173F2A]">{t('bachatAI.demand.aiPlaceholderTag')}</p>
-            <p className="mt-1 text-[#64748B]">
+          <div className="rounded-lg bg-[#E9F1EA] border border-[#8FBF9E]/40 p-3">
+            <p className="font-semibold text-[#2D4838]">{t('bachatAI.demand.aiPlaceholderTag')}</p>
+            <p className="mt-1 text-[#5E6B5F]">
               Confidence is illustrative only — no trained ML model is connected yet. Treat outputs as
               planning benchmarks.
             </p>

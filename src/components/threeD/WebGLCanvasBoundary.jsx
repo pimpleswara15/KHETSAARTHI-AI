@@ -67,21 +67,21 @@ export default function WebGLCanvasBoundary({ fallbackTitle, fallbackDescription
   }, []);
 
   const fallbackUI = (
-    <div className="flex h-full min-h-[260px] flex-col items-center justify-center rounded-xl border border-[#173F2A]/10 bg-[#EDF2EE] p-6 text-center">
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#286B45] border border-[#173F2A]/10">
+    <div className="flex h-full min-h-[260px] flex-col items-center justify-center rounded-xl border border-[#2D4838]/10 bg-[#EAE3D6] p-6 text-center">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#2D4838] border border-[#2D4838]/10">
         <Box className="h-5 w-5" aria-hidden="true" />
       </div>
-      <p className="mt-3 text-sm font-semibold text-[#173F2A]">
+      <p className="mt-3 text-sm font-semibold text-[#2D4838]">
         {fallbackTitle || 'Interactive 3D Fallback'}
       </p>
-      <p className="mt-1 max-w-sm text-xs text-[#64748B]">
+      <p className="mt-1 max-w-sm text-xs text-[#5E6B5F]">
         {fallbackDescription ||
           'WebGL rendering is unavailable on this device or browser. Core agricultural intelligence tools remain fully functional.'}
       </p>
       <button
         type="button"
         onClick={retry}
-        className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#173F2A]/15 bg-white px-3 text-xs font-semibold text-[#173F2A] hover:bg-[#F6F8F5]"
+        className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#2D4838]/15 bg-white px-3 text-xs font-semibold text-[#2D4838] hover:bg-[#F3EDE2]"
       >
         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
         Retry 3D scene

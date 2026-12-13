@@ -136,23 +136,23 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
       />
 
       {view === 'buyers' && (
-        <p className="rounded-xl border border-[#0F1F18]/10 bg-white px-4 py-2.5 text-xs text-[#64748B]">
+        <p className="rounded-xl border border-[#2D4838]/10 bg-white px-4 py-2.5 text-xs text-[#5E6B5F]">
           {t('buyers.demoNote')}
         </p>
       )}
       {view === 'deals' && (
-        <p className="rounded-xl border border-[#0F1F18]/10 bg-white px-4 py-2.5 text-xs text-[#64748B]">
+        <p className="rounded-xl border border-[#2D4838]/10 bg-white px-4 py-2.5 text-xs text-[#5E6B5F]">
           {t('deals.negotiationNote')}
         </p>
       )}
 
       {!focused && (
-        <div className="inline-flex rounded-xl border border-[#173F2A]/10 bg-white p-1.5">
+        <div className="inline-flex rounded-xl border border-[#2D4838]/10 bg-white p-1.5">
           <button
             type="button"
             onClick={() => setActiveTab('buyers')}
             className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
-              activeTab === 'buyers' ? 'bg-[#286B45] text-white' : 'text-[#173F2A]/75 hover:bg-[#EDF2EE]'
+              activeTab === 'buyers' ? 'bg-[#2D4838] text-white' : 'text-[#2D4838]/75 hover:bg-[#EAE3D6]'
             }`}
           >
             {t('findBuyers.buyersTab')} ({filteredBuyers.length})
@@ -161,7 +161,7 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
             type="button"
             onClick={() => setActiveTab('enquiries')}
             className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
-              activeTab === 'enquiries' ? 'bg-[#286B45] text-white' : 'text-[#173F2A]/75 hover:bg-[#EDF2EE]'
+              activeTab === 'enquiries' ? 'bg-[#2D4838] text-white' : 'text-[#2D4838]/75 hover:bg-[#EAE3D6]'
             }`}
           >
             {t('findBuyers.enquiriesTab')} ({farmerEnquiries.length})
@@ -172,7 +172,7 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
       {focused && (
         <Link
           to={view === 'buyers' ? '/farmer/deals' : '/farmer/buyers'}
-          className="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[#173F2A] underline underline-offset-2"
+          className="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-[#2D4838] underline underline-offset-2"
         >
           {view === 'buyers'
             ? `${t('deals.title')} · ${farmerEnquiries.length} ${t('nav.enquiries')}`
@@ -243,25 +243,25 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E7F6EF] text-[#286B45] shrink-0">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9F1EA] text-[#2D4838] shrink-0">
                             <Store className="h-5 w-5" />
                           </div>
                           <div>
-                            <h3 className="text-base font-semibold text-[#173F2A]">
+                            <h3 className="text-base font-semibold text-[#2D4838]">
                               {buyer.businessName}
                             </h3>
-                            <p className="text-xs text-[#64748B]">{buyer.businessType}</p>
+                            <p className="text-xs text-[#5E6B5F]">{buyer.businessType}</p>
                           </div>
                         </div>
                         {matchedCropLot && (
-                          <span className="rounded-full bg-[#D1FAE5] px-2.5 py-0.5 text-xs font-semibold text-[#173F2A]">
+                          <span className="rounded-full bg-[#D9E7DC] px-2.5 py-0.5 text-xs font-semibold text-[#2D4838]">
                             {t('buyers.matchesCrop').replace('{crop}', matchedCropLot.cropName)}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-                        <MapPin className="h-3.5 w-3.5 text-[#286B45]" />
+                      <div className="flex items-center gap-1.5 text-xs text-[#5E6B5F]">
+                        <MapPin className="h-3.5 w-3.5 text-[#2D4838]" />
                         <span>
                           {buyer.location} • {buyer.distanceHint}
                         </span>
@@ -271,25 +271,25 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
                         {buyer.requiredCrops.map((crop) => (
                           <span
                             key={crop}
-                            className="rounded-md bg-[#EDF2EE] border border-[#173F2A]/10 px-2.5 py-1 text-xs font-medium text-[#173F2A]"
+                            className="rounded-md bg-[#EAE3D6] border border-[#2D4838]/10 px-2.5 py-1 text-xs font-medium text-[#2D4838]"
                           >
                             {crop}
                           </span>
                         ))}
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#EDF2EE]/70 p-3 text-xs">
+                      <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#EAE3D6]/70 p-3 text-xs">
                         <div>
-                          <p className="text-[#64748B]">{t('ui.requiredQty')}</p>
+                          <p className="text-[#5E6B5F]">{t('ui.requiredQty')}</p>
                           <p className="font-semibold">{formatQuantity(buyer.requiredQuantityKg)}</p>
                         </div>
                         <div>
-                          <p className="text-[#64748B]">{t('ui.indicativeRange')}</p>
-                          <p className="font-semibold text-[#286B45]">{buyer.indicativeOfferRange}</p>
+                          <p className="text-[#5E6B5F]">{t('ui.indicativeRange')}</p>
+                          <p className="font-semibold text-[#2D4838]">{buyer.indicativeOfferRange}</p>
                         </div>
                       </div>
 
-                      <p className="text-xs text-[#64748B]">{buyer.notes}</p>
+                      <p className="text-xs text-[#5E6B5F]">{buyer.notes}</p>
                     </div>
 
                     <button
@@ -317,13 +317,13 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
               <div key={enq.id} className="surface-card p-5 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-base font-semibold text-[#173F2A]">
+                    <h3 className="text-base font-semibold text-[#2D4838]">
                       {enq.buyerName}{' '}
-                      <span className="text-xs font-normal text-[#64748B]">
+                      <span className="text-xs font-normal text-[#5E6B5F]">
                         ({enq.buyerType} • {enq.buyerLocation})
                       </span>
                     </h3>
-                    <p className="mt-0.5 text-xs text-[#64748B]">
+                    <p className="mt-0.5 text-xs text-[#5E6B5F]">
                       {enq.cropName} • {formatQuantity(enq.requestedQtyKg)}
                       {enq.proposedPricePerKg
                         ? ` • ${t('deals.proposedPrice').replace(
@@ -338,7 +338,7 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
                   <StatusBadge status={enq.status} />
                 </div>
 
-                <p className="rounded-lg bg-[#EDF2EE]/70 p-3 text-xs text-[#173F2A]/85">
+                <p className="rounded-lg bg-[#EAE3D6]/70 p-3 text-xs text-[#2D4838]/85">
                   {enq.message}
                 </p>
 
@@ -355,7 +355,7 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
                       <button
                         type="button"
                         onClick={() => setRejectTarget(enq)}
-                        className="btn-secondary py-1.5 px-3 text-xs text-[#B91C1C]"
+                        className="btn-secondary py-1.5 px-3 text-xs text-[#A83324]"
                       >
                         {t('findBuyers.reject')}
                       </button>
@@ -389,7 +389,7 @@ export default function FindBuyersPage({ initialTab = 'buyers', view = 'findBuye
       >
         <form onSubmit={handleSubmitEnquiry} className="space-y-4">
           {enqError && (
-            <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+            <div className="rounded-lg border border-[#E3A392] bg-[#F9EAE4] px-3 py-2 text-xs text-[#A83324]">
               {enqError}
             </div>
           )}

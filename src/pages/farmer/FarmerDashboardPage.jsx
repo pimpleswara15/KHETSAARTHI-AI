@@ -89,13 +89,13 @@ export default function FarmerDashboardPage() {
   return (
     <div className="space-y-5">
       <header className="space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#286B45]">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#2D4838]">
           {t('decide.title')} · {farmerProfile.farmName || farmerProfile.location}
         </p>
-        <h1 className="text-2xl font-bold leading-tight text-[#0F1F18] sm:text-3xl">
+        <h1 className="text-2xl font-bold leading-tight text-[#2D4838] sm:text-3xl">
           {t('decide.heading')}
         </h1>
-        <p className="max-w-2xl text-sm text-[#64748B]">{t('decide.subtitle')}</p>
+        <p className="max-w-2xl text-sm text-[#5E6B5F]">{t('decide.subtitle')}</p>
       </header>
 
       {/* Dominant element: harvest input plus the rupee difference between paths. */}
@@ -110,7 +110,7 @@ export default function FarmerDashboardPage() {
       {pendingEnquiries.length > 0 && (
         <Link
           to="/farmer/deals"
-          className="flex min-h-[52px] items-center gap-3 rounded-xl border border-[#F59E0B]/45 bg-[#FBF4E2] px-4 py-3 text-sm text-[#713F12] hover:bg-[#FDF6E3]"
+          className="flex min-h-[52px] items-center gap-3 rounded-xl border border-[#E27D60]/45 bg-[#FBF8F1] px-4 py-3 text-sm text-[#7A4230] hover:bg-[#FBF8F1]"
         >
           <Handshake className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span className="flex-1 font-medium">
@@ -125,12 +125,12 @@ export default function FarmerDashboardPage() {
         {statItems.map((item) => (
           <div
             key={item.key}
-            className="flex items-center justify-between gap-3 rounded-xl border border-[#0F1F18]/10 bg-white px-4 py-3"
+            className="flex items-center justify-between gap-3 rounded-xl border border-[#2D4838]/10 bg-white px-4 py-3"
           >
-            <p className="text-xs font-medium uppercase tracking-wide text-[#64748B]">
+            <p className="text-xs font-medium uppercase tracking-wide text-[#5E6B5F]">
               {item.label}
             </p>
-            <p className="text-base font-bold text-[#0F1F18]">{item.value}</p>
+            <p className="text-base font-bold text-[#2D4838]">{item.value}</p>
           </div>
         ))}
       </div>
@@ -141,9 +141,9 @@ export default function FarmerDashboardPage() {
       )}
 
       {!topPlan && farmerCrops.length === 0 && (
-        <section className="rounded-xl border border-[#0F1F18]/10 bg-white px-5 py-4 text-sm text-[#64748B]">
+        <section className="rounded-xl border border-[#2D4838]/10 bg-white px-5 py-4 text-sm text-[#5E6B5F]">
           <p className="flex items-start gap-2">
-            <Sprout className="mt-0.5 h-4 w-4 shrink-0 text-[#286B45]" aria-hidden="true" />
+            <Sprout className="mt-0.5 h-4 w-4 shrink-0 text-[#2D4838]" aria-hidden="true" />
             <span>
               {t('decide.noCropsBody')}{' '}
               <button
@@ -152,7 +152,7 @@ export default function FarmerDashboardPage() {
                   setQuickAddPrefill(null);
                   setQuickAddOpen(true);
                 }}
-                className="font-semibold text-[#173F2A] underline"
+                className="font-semibold text-[#2D4838] underline"
               >
                 {t('decide.addFirstCrop')}
               </button>
@@ -163,7 +163,7 @@ export default function FarmerDashboardPage() {
 
       {/* Copilot sits on the decision screen, with the hero microphone. */}
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[#0F1F18]">{t('decide.copilotTitle')}</h2>
+        <h2 className="text-lg font-bold text-[#2D4838]">{t('decide.copilotTitle')}</h2>
         <BachatAIChatAssistant />
       </section>
 
@@ -184,21 +184,21 @@ export default function FarmerDashboardPage() {
       >
         {lockedPlan && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-[#34D399]/50 bg-[#F1F7F3] px-4 py-3">
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#286B45]">
+            <div className="rounded-xl border border-[#8FBF9E]/50 bg-[#E9F1EA] px-4 py-3">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#2D4838]">
                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {t(`decide.${lockedPlan.plan.bestPathId || 'mandi'}`)}
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#0F1F18]">
+              <p className="mt-1 text-2xl font-bold text-[#2D4838]">
                 {formatCurrency(lockedPlan.plan.bestNetRevenue)}
               </p>
-              <p className="text-xs text-[#64748B]">{t('common.netEarnings')}</p>
-              <p className="mt-2 text-xs text-[#475569]">
+              <p className="text-xs text-[#5E6B5F]">{t('common.netEarnings')}</p>
+              <p className="mt-2 text-xs text-[#566356]">
                 {lockedPlan.crop.cropName} · {formatQuantity(lockedPlan.crop.availableQtyKg)}
               </p>
             </div>
-            <p className="flex items-start gap-2 text-xs leading-relaxed text-[#64748B]">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#286B45]" aria-hidden="true" />
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-[#5E6B5F]">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2D4838]" aria-hidden="true" />
               <span>{t('decide.lockBody')}</span>
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
@@ -221,7 +221,7 @@ export default function FarmerDashboardPage() {
             <button
               type="button"
               onClick={() => navigate('/farmer/deals')}
-              className="w-full text-center text-xs font-semibold text-[#173F2A] underline"
+              className="w-full text-center text-xs font-semibold text-[#2D4838] underline"
             >
               {t('decide.lockViewDeals')}
             </button>
